@@ -93,9 +93,17 @@ $$c_{R,K}=\sum_{r=1}^R\sum_{s=0}^{r-1}2^{-r-s-2}p_{rs}^{(K)}.$$
 
 Then
 
-$$\boxed{|c-c_{R,K}|\le 2^{-R-1}+2^{1-K}.}$$
+The sharper outer-tail estimate is
 
-Proof: terms with r>R sum to at most 2^{-R-1}. For retained terms write each
+$$B_R=\frac{3R+4}{18\,4^R(1-2^{-R-2})},\qquad
+\boxed{|c-c_{R,K}|\le B_R+2^{1-K}.}$$
+
+Indeed, p_rs <= lambda_s E[S_r], and
+E[S_r] <= 2^{-r}/(1-2^{-r-1}). Since lambda_s < 2^{s+1},
+the entire r-th row is at most r 4^{-r}/(2(1-2^{-r-1})). Summing r>R
+and using sum_{r>R}r4^{-r}=(3R+4)/(9*4^R) gives B_R.
+This replaces the earlier, valid but loose bound 2^{-R-1}.
+For retained terms write each
 infinite sum as its finite part plus an independent tail U. Because
 
 $$\mathbb E U=\sum_{k>K}(2^{k+1}-1)^{-1}\le2^{-K},$$

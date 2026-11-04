@@ -71,11 +71,11 @@ At a transition of rates a,b, the lower endpoint is the floor of the positive
 weighted sum divided by a+b, and the upper endpoint is its ceiling. Induction
 therefore encloses the exact probability at every state. The final weighted
 sum is rounded outward, then enlarged by the previously proved truncation
-bound 2^{-R-1}+2^{1-K}, also represented exactly.
+bound B_R+2^{1-K} from the mean note, rounded outward exactly.
 
-With R=48, K=80 and B=160, the resulting outward-rounded decimal bounds are
+With R=26, K=80 and B=160, the resulting outward-rounded decimal bounds are
 
-$$\boxed{0.027545071034415105\ <\ c\ <\ 0.027545071034418658.}$$
+$$\boxed{0.027545071034415858\ <\ c\ <\ 0.027545071034417882.}$$
 
 The stored rational endpoints are the actual enclosure; the printed decimals
 are rounded farther outward. Both truncation and arithmetic rounding are
@@ -88,3 +88,9 @@ python3 mean_products.py --verify
 Tests compare every finite-product probability for 0<=s<r<=K<=8 with the exact
 phase recurrence, and check that dyadic intervals contain those exact values.
 The result is recorded in `results/mean-certified.json`.
+
+The verification also evaluates the boxed infinite-coefficient q-series directly
+using 70-digit Decimal arithmetic and q-Pochhammer products, at two cutoffs.
+Both values must lie inside the independently certified interval and agree to
+1e-18. This is an end-to-end numerical check, not the enclosure's proof. The
+refined evaluation is approximately 0.0275450710344168816415.

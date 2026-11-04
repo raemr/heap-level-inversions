@@ -95,7 +95,7 @@ as a corollary of standard adjacent-swap facts: exact consecutive-rank swap
 distance I to the set of LOHs.
 Computed: exact small distributions and moments, finite-race numerical values.
 Exact binary variances now reach n=255. Reproducible uniform-heap samples reach
-n=16,383 and support, but do not prove, an n^3 variance scale; see
+n=16,383 and illustrate the separately proved n^3 variance scale; see
 [variance-experiments.md](variance-experiments.md).
 An explicit q-series/product representation for c and exact four-path covariance
 checks are now available. Still open: reduction to a simpler named constant,

@@ -10,11 +10,9 @@ Equivalently, I is the inversion count of the breadth-first reading permutation
 minus all within-level inversions. Ignoring within-level order makes I invariant
 under tree automorphisms. Its zero set is exactly the level-ordered heaps.
 
-The mathematical question is how far a random ancestor-respecting ordering is
-from respecting the entire depth hierarchy. I also equals the shortest distance
-to level order when operations exchange consecutive-ranked values and preserve
-heap validity. This is a restricted operation model, not a claim of a useful
-general heap-conversion algorithm. No X+Y advantage follows merely from I.
+The mathematical question is how much disagreement remains between depth order
+and a uniformly chosen ancestor-respecting label order. This is a probabilistic
+combinatorics question; no algorithmic application is established.
 
 ## Main results
 
@@ -38,9 +36,10 @@ Convergence of Var(I)/n^3 and a central limit theorem remain open.
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
-| Consecutive-rank swap distance | [Conversion](notes/depth-words-and-conversion.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
 | Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
+| Open problems and literature | [Research questions](notes/literature-and-next-steps.md) |
+| Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
 | Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
 | X+Y baselines and the symmetry obstruction | [X+Y investigation](notes/xy-investigation.md) |
 

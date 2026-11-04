@@ -114,3 +114,6 @@ the matching lower bound only for perfect binary trees.
 the upper bound with all saved exact variances. It additionally integrates
 the leaf projection for h=2 analytically: g_v(x)=(1/2)e^{-3x}, whose variance
 is 9/448. The sum over four leaves is 9/112, below the full variance 9/20.
+
+The leaf projection is not a sharp-constant calculation: at h=2 it accounts
+for only (9/112)/(9/20)=5/28 of the full variance. Other projections matter.

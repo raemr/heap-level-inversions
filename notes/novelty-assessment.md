@@ -2,9 +2,7 @@
 
 This is a bounded literature check, not a novelty certificate. Search phrases
 included cross-level/depth inversions in heaps, random heap variance, weighted
-inversions, linear-extension limit laws, and heap-based X+Y selection. Both
-search engines were used; primary papers and author/publisher pages were
-preferred. A title or abstract match was not treated as a full-paper review.
+inversions, linear-extension limit laws, and heap-based X+Y selection. Primary papers and author/publisher pages were preferred. A title or abstract match was not treated as a full-paper review.
 
 ## What is already established
 
@@ -93,8 +91,9 @@ combinatorial heap on X+Y in its Eq. (1), citing Kaplan et al. It also explains
 how Frederickson's heap selection gives O(k) work after heap construction.
 Consequently skipping a full scan when inputs are already heaps is an existing
 idea, and an ordinary priority-queue implementation is a baseline, not a new
-algorithm. Our next experiments test practical regimes and the specific
-symmetry hypothesis; they do not claim to beat the general lower bound.
+algorithm. The [completed experiments](xy-investigation.md) compare four known baselines
+and establish invariance of product-heap search counts under subtree symmetries.
+They provide no new asymptotic algorithm.
 
 ## Review checklist
 

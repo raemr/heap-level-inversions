@@ -1,8 +1,8 @@
-# Concentration on perfect binary trees
+# Historical concentration proof: superseded bound
 
 Update: [sharp-variance-order.md](sharp-variance-order.md) now removes the log
 factor and proves a matching lower bound. The argument below is retained as
-the first, weaker proof; its statements about the remaining gap are historical.
+the first, weaker proof; the sharper note is the current result.
 
 This extends the [limiting mean](limiting-mean.md) to the random variable itself. All labels are distinct and the distribution is uniform over
 valid heaps on a fixed perfect binary tree.
@@ -113,10 +113,11 @@ Borel-Cantelli lemma also give almost-sure convergence along heights under
 any common coupling of these uniform heap marginals. No independence between
 different heights is needed. This does not assert a natural nested coupling.
 
-## Verification and remaining gap
+## Verification and resolution
 
 `python3 concentration.py --verify` checks the finite density-sum bound and
 subtree-size identity over a range of heights, then reports exact finite
 variances from the existing counting recurrence. These checks can detect
 algebra or implementation errors; they do not replace review of the proof.
-The gap between O(n^3 log n) and the numerically suggested n^3 scale remains.
+The gap in this original argument is closed by the joint-density estimate in
+[sharp-variance-order.md](sharp-variance-order.md), which proves Theta(n^3).

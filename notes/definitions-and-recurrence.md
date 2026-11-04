@@ -20,6 +20,10 @@ Writing level sizes as l_d and subtree sizes as t_v, known counting formulas giv
 
 $$P_T(0)=\prod_d l_d!,\qquad P_T(1)=\frac{n!}{\prod_v t_v}.$$
 
+As the standard adjacent-transposition interpretation of inversions, I is also
+the distance to a sorted depth word; heap validity does not obstruct the sorting
+path and adds no distance ([details](depth-words-and-conversion.md)).
+
 ## Frontier recurrence
 
 Assign labels in increasing order. The selected vertices form an ancestor-closed

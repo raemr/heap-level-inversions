@@ -1,3 +1,7 @@
+> Background observation: heap validity adds no distance to adjacent-rank
+> sorting. The equality below is the usual inversion-distance fact for words,
+> not an additional operational model or a separate research contribution.
+
 # An exact operational meaning: distance to level order
 
 An elementary consequence of adjacent-transposition facts for linear

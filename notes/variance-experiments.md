@@ -61,9 +61,9 @@ computed by finite-tree pair probabilities. This is a diagnostic, not a proof
 of sampler correctness. The exact distribution checks carry that role.
 
 These results are consistent with Var(I)~v n^3, perhaps with v near 0.0033.
-They do not identify v, establish that the ratio converges, exclude a slowly
-varying factor, or establish Gaussian fluctuations. The proved upper bound
-remains O(n^3 log n).
+The samples alone do not identify v, establish convergence of the ratio, or
+establish Gaussian fluctuations. Separately, the sharp variance proof gives
+Theta(n^3), including the upper bound 16n^3.
 
 ## Reproduce
 
@@ -77,6 +77,6 @@ give each run a separate seed, and records the seed in every result. Formula
 evaluations for mean diagnostics use floating-point arithmetic; the sampling
 transition weights and accumulated inversion counts use integers.
 
-The next analytical target is to remove the logarithm from the resampling
-bound, or calculate covariances between pairs more precisely. Increasing sample
-size alone will not settle that question.
+The logarithm has been removed analytically. The subsequent question is the
+limiting variance coefficient and fluctuation law; sampling alone does not
+settle those questions.
