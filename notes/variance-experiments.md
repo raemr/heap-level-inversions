@@ -1,5 +1,10 @@
 # Variance experiments and a uniform sampler
 
+Update: the order Theta(n^3) is now proved in
+[sharp-variance-order.md](sharp-variance-order.md). The numerical constant and
+convergence of Var(I)/n^3 remain conjectural. The experimental discussion below
+records what was known before that proof.
+
 Status: exact finite calculations plus Monte Carlo evidence. The sampling
 results do not prove a variance asymptotic or normality.
 

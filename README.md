@@ -19,8 +19,9 @@ among **valid min-heaps**, not by heapifying a random array.
   constant along perfect trees, with an explicit convergent series.
 - A finite approximation with a proved truncation bound; floating rounding
   error is explicitly separate.
-- A variance upper bound O(n^3 log n), proving that I/n^2 converges to the same
-  constant in L2, in probability, and almost surely along perfect-tree heights.
+- Matching variance bounds Var(I)=Theta(n^3) on perfect binary trees. I/n^2
+  converges to the mean constant in L2, in probability, and almost surely
+  along perfect-tree heights. The limiting variance coefficient is still open.
 - Extensions to perfect b-ary trees, with constants c_b satisfying
   b^2 c_b -> 1/2 as b -> infinity (after taking the height limit for each b).
 - An exact interpretation of I as the minimum number of consecutive-rank
@@ -32,6 +33,7 @@ among **valid min-heaps**, not by heapifying a random array.
 See [the definitions and recurrence](notes/definitions-and-recurrence.md),
 [the limiting-mean proof](notes/limiting-mean.md),
 [the concentration proof](notes/concentration.md),
+[the sharp variance-order proof](notes/sharp-variance-order.md),
 [the branching-factor extension](notes/branching-factor.md),
 [the variance experiments](notes/variance-experiments.md),
 [the conversion-distance interpretation](notes/depth-words-and-conversion.md), and
@@ -49,6 +51,7 @@ python concentration.py --verify --max-height 7
 python perfect_ary.py --verify
 python sample_inversions.py --verify
 python rank_swaps.py --verify
+python sharp_variance.py --verify
 ```
 
 The first command checks brute-force distributions through 8 nodes, hook-length
@@ -69,5 +72,5 @@ There is no CI workflow and no external dependency installation.
 The mathematical arguments are written out, but have not received external review.
 The statistic's relation to known weighted linear-extension enumerators remains
 unresolved. No new X+Y algorithm or runtime improvement has been established.
-The sharp variance asymptotics and a nondegenerate fluctuation law remain open;
-the concentration result above does not settle either of them.
+Convergence of Var(I)/n^3 and a nondegenerate fluctuation law remain open;
+the proved Theta(n^3) order does not settle either of them.

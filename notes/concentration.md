@@ -1,5 +1,9 @@
 # Concentration on perfect binary trees
 
+Update: [sharp-variance-order.md](sharp-variance-order.md) now removes the log
+factor and proves a matching lower bound. The argument below is retained as
+the first, weaker proof; its statements about the remaining gap are historical.
+
 Status: new derivation in this notebook; not independently reviewed, and no
 novelty claim. This extends the [limiting mean](limiting-mean.md) to the random
 variable itself. All labels are distinct and the distribution is uniform over

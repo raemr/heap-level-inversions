@@ -47,9 +47,9 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 
 - Identify the exact relationship to weighted linear-extension enumerators.
 - Improve the certified numerical enclosure of the mean constant if useful.
-- Sharpen the O(n^3 log n) variance bound in [the concentration note](concentration.md)
-  and determine a nondegenerate limiting distribution. Concentration of I/n^2
-  is now proved in these notes, subject to independent review.
+- Determine whether Var(I)/n^3 converges and establish a fluctuation law.
+  [The sharp variance note](sharp-variance-order.md) now proves Theta(n^3)
+  for perfect binary trees, subject to independent review.
 - Extend the perfect-tree results to partially filled levels. The perfect
   b-ary extension and large-branching limit are now derived in
   [branching-factor.md](branching-factor.md). Incomplete last levels may depend
@@ -80,7 +80,7 @@ match; the novelty question remains open.
 
 Proved in these notes: exact recurrence, symmetry divisibility, uniform-clock
 representation, existence and series for the limiting mean, truncation bound,
-O(n^3 log n) variance upper bound and convergence of I/n^2 to c, the perfect
+Theta(n^3) variance order for perfect binary trees and convergence of I/n^2 to c, the perfect
 b-ary analogues, and b^2 c_b -> 1/2 in the subsequent large-b limit. Also proved
 as a corollary of standard adjacent-swap facts: exact consecutive-rank swap
 distance I to the set of LOHs.
