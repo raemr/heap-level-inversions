@@ -41,6 +41,8 @@ A sharp finite-size variance expansion and extensions to incomplete trees remain
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
+| Geometric block-tail bound | [Variance tail](notes/variance-tail.md) |
+| Finite-size variance evidence | [Exact finite-size data](notes/finite-size-variance.md) |
 | Certified variance coefficient | [Interval certificate](notes/variance-certificate.md) |
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
@@ -68,6 +70,7 @@ python3 mean_correction.py --verify
 python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 variance_limit.py --verify
 python3 variance_certificate.py --verify
+python3 finite_size_variance.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```
@@ -79,8 +82,9 @@ The adjacent-swap note is deliberately linked only from the definitions note.
 
 The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
-search through eight nodes. Exact variances through 255 nodes and exploratory
-samples through 16,383 nodes are stored in `results/`; the Monte Carlo runs
+search through eight nodes. Exact variances through 511 nodes and exploratory
+samples through 16,383 nodes are stored in `results/`. The 511-node variance
+agrees exactly between the frontier and marked-path-orbit calculations. Monte Carlo runs
 serve as diagnostics and are not needed for the analytic proofs.
 
 ## Status

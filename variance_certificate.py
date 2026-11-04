@@ -116,7 +116,7 @@ def path_error(K, L):
     return 8*root_d_upper*epsilon+d*epsilon**2
 
 
-def certificate(K=80, L=224, bits=384):
+def certificate(K=48, L=176, bits=320):
     arithmetic = Dyadic(bits)
     lo, hi = recursive_variance(K, L, arithmetic)
     finite_lower, finite_upper = Fraction(lo, arithmetic.scale), Fraction(hi, arithmetic.scale)
@@ -130,8 +130,8 @@ def certificate(K=80, L=224, bits=384):
             'block_tail_bound_exact': str(tail),
             'lower_exact': str(finite_lower-path),
             'upper_exact': str(finite_upper+path+tail),
-            'lower_decimal_outward': outward_decimal(finite_lower-path, 18),
-            'upper_decimal_outward': outward_decimal(finite_upper+path+tail, 18, True),
+            'lower_decimal_outward': outward_decimal(finite_lower-path, 27),
+            'upper_decimal_outward': outward_decimal(finite_upper+path+tail, 27, True),
             'rounding_and_truncation_certified': True}
 
 
@@ -161,9 +161,9 @@ def verify():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--K', type=int, default=80)
-    parser.add_argument('--L', type=int, default=224)
-    parser.add_argument('--bits', type=int, default=384)
+    parser.add_argument('--K', type=int, default=48)
+    parser.add_argument('--L', type=int, default=176)
+    parser.add_argument('--bits', type=int, default=320)
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
     if args.bits < 1:

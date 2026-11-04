@@ -73,8 +73,9 @@ def block_variance(K, L, exact=False):
 
 
 def tail_bound(K):
-    """Proved 0 <= v-v_K <= this rational number; deliberately conservative."""
-    return Fraction(2*K*K+9*K+15, 2**(K+1))
+    """Minimum of upper-clock and root-increment remainder bounds."""
+    return min(Fraction(2*K*K+9*K+15, 2**(K+1)),
+               Fraction(28232, 3*4**K))
 
 
 def truncation_bound(K, L):

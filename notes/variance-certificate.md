@@ -7,8 +7,8 @@ $$\boxed{0.003348930699892714<v<0.003348930699892715.}$$
 Both numerical rounding and the two analytic truncations are included. The
 certificate depends on the block-limit theorem and its previously proved error
 bounds; it is not an independent proof of that theorem. A faster exact
-recurrence makes a large block cutoff practical without improving the
-conservative bound on v-v_K.
+recurrence makes a large block cutoff practical and the subsequent [increment argument](variance-tail.md) improves
+the tail to O(4^{-K}).
 
 ## 1. Finite exponential coefficients
 
@@ -74,10 +74,15 @@ $$e_{K,L}=8\,2^{\lceil(K+1)/2\rceil}\epsilon+2^{K+1}\epsilon^2,
 \qquad \epsilon=(2\lambda_{K+1}+1/2)2^{-L}.$$
 
 The power of two bounds sqrt(2^{K+1}) upward, keeping the error rational.
-Finally add 2^{-K-1}(2K^2+9K+15) only to the upper endpoint, since v>=v_K.
+Finally add min(2^{-K-1}(2K^2+9K+15), (28232/3)*4^{-K}) only to the
+upper endpoint, since v>=v_K.
 The output stores exact rational endpoints and each error component.
 
-Defaults K=80, L=224, B=384 give the displayed outward-rounded enclosure.
+Defaults K=48, L=176, B=320 give the sharper outward-rounded enclosure
+
+$$0.003348930699892714548985998<v<0.003348930699892714548986117.$$
+
+It implies the shorter enclosure displayed at the top.
 The block-tail error, rather than roundoff, controls the final width.
 
 ```sh

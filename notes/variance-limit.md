@@ -37,10 +37,11 @@ The expectation over A_K is performed separately in each g; W_K is a function
 only of the block clocks. The specification and error bound are
 
 $$\boxed{v=\lim_{K\to\infty}v_K,\qquad
-0\le v-v_K\le 2^{-K-1}(2K^2+9K+15).}$$
+0\le v-v_K\le\min\left(2^{-K-1}(2K^2+9K+15),\frac{28232}{3}4^{-K}\right).}$$
 
-The bound is conservative. A subsequent [recursive interval calculation](variance-certificate.md)
-uses it at K=80 to certify 0.003348930699892714<v<0.003348930699892715.
+The [recursive interval calculation](variance-certificate.md) uses the
+[geometric tail bound](variance-tail.md) to certify
+0.003348930699892714<v<0.003348930699892715.
 
 ## 2. Removing the upper clocks in conditional variance
 
@@ -55,8 +56,9 @@ E[(I-I^(z))^2] <= 2n^2(1+k+2k^2) for a vertex of height k. Therefore
 $$\mathbb E[(I_h-J_{h,K})^2]
 \le n^2 2^h\sum_{k>K}2^{-k}(1+k+2k^2). \tag{1}$$
 
-The sum is 2^{-K}(2K^2+9K+15). Since 2^h/n tends to 1/2, the limiting
-normalized error bound is exactly the remainder in the boxed formula.
+The sum is 2^{-K}(2K^2+9K+15). Since 2^h/n tends to 1/2, this gives
+the first bound in the boxed minimum. The sharper second bound is proved
+separately using the positive increments.
 Orthogonality also gives Var(I_h)=Var(J_{h,K})+E[(I_h-J_{h,K})^2].
 
 ## 3. Conditional expectation becomes a block U-statistic
@@ -215,10 +217,10 @@ Selected deterministic evaluations (rounded, not certified):
 | 16 | 0.003348930691 |
 | 24 | 0.003348930700 |
 
-The apparent stability suggests v is about 0.00334893. The proved remainder at
-K=24 is about 4.12e-5, much larger than the displayed changes. Stability does
-not certify the last digits. The subsequent [certificate](variance-certificate.md) reaches a larger cutoff
-with rigorous rounding and provides the precise enclosure.
+The stable values are consistent with the subsequent interval certificate.
+At K=24 the original remainder bound was about 4.12e-5; the new geometric
+bound is about 3.34e-11. Stability alone does not certify digits; the
+[certificate](variance-certificate.md) includes the proved remainder and rounding.
 
 Reproduce the saved table and its exact checks:
 

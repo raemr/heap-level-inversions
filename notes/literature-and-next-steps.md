@@ -14,7 +14,7 @@ limit centered at cn^2. Its crucial uniform approximation is
 newly written and needs separate review; exact checks validate its coefficient
 calculation, not that analytic step.
 
-Exact finite variances through n=255 and uniform samples through n=16,383
+Exact finite variances through n=511 and uniform samples through n=16,383
 illustrate the separately proved cubic order. Increasing sample size is not
 needed to establish the order or replace the block proof.
 
@@ -23,7 +23,8 @@ needed to establish the order or replace the block proof.
 1. Obtain independent review of the block approximation. The internal
    [audit](block-proof-audit.md) checks dependencies and supplies a uniform
    explicit error constant, but is not an external review.
-2. Prove a finite-size variance expansion. Exact data suggest
+2. Prove a finite-size variance expansion. The [exact data](finite-size-variance.md)
+   now reach n=511 and suggest
    Var(I)/n^3=v-O(1/n); the block theorem does not prove that rate or coefficient.
 3. Determine a rate of Gaussian approximation. The current proof takes h to
    infinity before K and gives no optimized finite-n distributional error.
@@ -36,7 +37,8 @@ needed to establish the order or replace the block proof.
    and any applicable multivariate forest formula. Further simplification of
    the q-series is optional; an elementary closed form is not required.
 
-Two earlier targets are now resolved in the notes: the variance coefficient has
+Three earlier targets are now resolved in the notes: the block variance series
+has a [4^{-K} remainder bound](variance-tail.md), the variance coefficient has
 [a narrow certificate](variance-certificate.md), and the
 [mean refinement](mean-correction.md) establishes
 E[I]=cn^2-beta*n+O((log n)^2), which justifies centering the CLT at cn^2.

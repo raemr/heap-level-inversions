@@ -58,6 +58,7 @@ Combining these gives the displayed bound, uniform in every bottom-clock value.
 
 The mean correction now justifies centering the CLT at cn^2. The variance
 coefficient now has an interval certificate based on a different finite-block
-moment recurrence. These strengthen the result without changing the block
+moment recurrence. The positive-increment argument now also gives a 4^{-K} block-tail bound.
+These strengthen the result without changing the block
 approximation's proof. Still unresolved: a finite-n expansion of the variance,
 a rate of Gaussian approximation, and extensions to incomplete tree shapes.
