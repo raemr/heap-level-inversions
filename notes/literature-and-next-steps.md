@@ -38,6 +38,10 @@ external mathematical review and a fuller prior-art check.
 
 ## X+Y limitation
 
+The [implemented investigation](xy-investigation.md) now includes four
+correctness-checked baselines, timings, and a product-tree isomorphism argument
+showing invariance of best-first operation counts under subtree symmetries.
+
 An LOH layer product L_u+M_v has min=min(L_u)+min(M_v) and
 max=max(L_u)+max(M_v). Permuting within a layer preserves the product multiset
 and both bounds. Therefore subtree symmetries alone do not yield less candidate

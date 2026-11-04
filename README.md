@@ -42,6 +42,7 @@ Convergence of Var(I)/n^3 and a central limit theorem remain open.
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
 | Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
 | Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
+| X+Y baselines and the symmetry obstruction | [X+Y investigation](notes/xy-investigation.md) |
 
 ## Reproduce
 
@@ -55,6 +56,7 @@ python3 rank_swaps.py --verify
 python3 sharp_variance.py --verify
 python3 mean_products.py --verify
 python3 covariance_races.py --verify --nodes 5 7 15 31
+python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```
 
