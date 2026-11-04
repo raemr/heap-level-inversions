@@ -47,7 +47,9 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 
 - Identify the exact relationship to weighted linear-extension enumerators.
 - Improve the certified numerical enclosure of the mean constant if useful.
-- Determine variance order and prove concentration or a limiting distribution.
+- Sharpen the O(n^3 log n) variance bound in [the concentration note](concentration.md)
+  and determine a nondegenerate limiting distribution. Concentration of I/n^2
+  is now proved in these notes, subject to independent review.
 - Generalize the limiting mean to b-ary perfect trees or partially filled levels.
   Incomplete last levels may depend on the fill fraction, so do not assume the
   perfect-tree constant extends unchanged.
@@ -58,7 +60,8 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 ## Evidence and status
 
 Proved in these notes: exact recurrence, symmetry divisibility, uniform-clock
-representation, existence and series for the limiting mean, truncation bound.
+representation, existence and series for the limiting mean, truncation bound,
+O(n^3 log n) variance upper bound and convergence of I/n^2 to c.
 Computed: exact small distributions and moments, finite-race numerical values.
 Not established: novelty, peer review, a closed form for c, variance asymptotics,
 normality, or an improved X+Y algorithm.

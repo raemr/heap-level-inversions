@@ -1,0 +1,45 @@
+{
+  "algebra_checks_passed": true,
+  "exact_variances": [
+    {
+      "height": 2,
+      "n": 7,
+      "variance": "9/20",
+      "variance_over_n_cubed": 0.0013119533527696794,
+      "variance_over_n_fourth": 0.00018742190753852562,
+      "proved_variance_upper_bound": "3185"
+    },
+    {
+      "height": 3,
+      "n": 15,
+      "variance": "5095331/686400",
+      "variance_over_n_cubed": 0.002199486747820081,
+      "variance_over_n_fourth": 0.00014663244985467207,
+      "proved_variance_upper_bound": "49725"
+    },
+    {
+      "height": 4,
+      "n": 31,
+      "variance": "42293847026385701/520533032448000",
+      "variance_over_n_cubed": 0.002727368461107479,
+      "variance_over_n_fourth": 8.79796277776606e-05,
+      "proved_variance_upper_bound": "612157"
+    },
+    {
+      "height": 5,
+      "n": 63,
+      "variance": "14315103508903332372429619373/18940334869446992461824000",
+      "variance_over_n_cubed": 0.0030226314104697684,
+      "variance_over_n_fourth": 4.797827635666299e-05,
+      "proved_variance_upper_bound": "6656013"
+    },
+    {
+      "height": 6,
+      "n": 127,
+      "variance": "29556983081458203953808670029317286171034694869413281/4536114555255027336826965692702003267836575744000",
+      "variance_over_n_cubed": 0.0031810092091888653,
+      "variance_over_n_fourth": 2.5047316607786344e-05,
+      "proved_variance_upper_bound": "67306317"
+    }
+  ]
+}

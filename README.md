@@ -19,9 +19,12 @@ among **valid min-heaps**, not by heapifying a random array.
   constant along perfect trees, with an explicit convergent series.
 - A finite approximation with a proved truncation bound; floating rounding
   error is explicitly separate.
+- A variance upper bound O(n^3 log n), proving that I/n^2 converges to the same
+  constant in L2, in probability, and almost surely along perfect-tree heights.
 
 See [the definitions and recurrence](notes/definitions-and-recurrence.md),
 [the limiting-mean proof](notes/limiting-mean.md), and
+[the concentration proof](notes/concentration.md), and
 [literature and open questions](notes/literature-and-next-steps.md).
 
 ## Reproduce
@@ -32,6 +35,7 @@ Python 3.10+; standard library only. From the repository root:
 python heap_level_inversions.py --verify
 python limit_constant.py --verify
 python limit_constant.py --R 8 --K 16 --exact
+python concentration.py --verify
 ```
 
 The first command checks brute-force distributions through 8 nodes, hook-length
@@ -48,4 +52,5 @@ There is no CI workflow and no external dependency installation.
 The limiting-mean argument is written out, but has not received external review.
 The statistic's relation to known weighted linear-extension enumerators remains
 unresolved. No new X+Y algorithm or runtime improvement has been established.
-Variance asymptotics, concentration, and a limit law remain open in these notes.
+The sharp variance asymptotics and a nondegenerate fluctuation law remain open;
+the concentration result above does not settle either of them.
