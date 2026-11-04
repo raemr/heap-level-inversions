@@ -10,6 +10,10 @@ The constants c and beta are unchanged. Directed arithmetic gives
 
 $$0.2030499036887428718403<\kappa<0.2030499036887428718404.$$
 
+The coefficient also simplifies to a [single q-product](kappa-product.md):
+kappa=(q;q^2)_infinity/[3(q^2;q^2)_infinity], q=1/2. The older
+density certificate above remains an independent check.
+
 Thus the remainder after the quadratic and linear terms diverges. This note
 proves a bounded residual after also subtracting the logarithm; it does **not**
 yet prove that this final bounded residual converges to a constant.

@@ -26,7 +26,8 @@ Read the [self-contained paper draft](paper/heap-inversions.pdf)
 For perfect binary trees with n=2^{h+1}-1:
 
 - E[I]=cn^2-beta*n+kappa*log_2(n)+O(1), with explicit coefficients;
-  kappa=(2/3)*integral rho^2 is approximately 0.2030499037.
+  kappa=(2/3)*integral rho^2 is approximately 0.2030499037 and simplifies
+  to a single q-Pochhammer product ratio.
 - A product expansion gives a q-series for c and a certified numerical enclosure.
 - Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
 - A block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
@@ -58,6 +59,7 @@ when the arrays are linearly independent. See the [weighted theorem](notes/weigh
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
+| Single-product form of the logarithmic coefficient | [kappa product](notes/kappa-product.md) |
 | Positivity for signed weights | [Strict positivity](notes/signed-positivity.md) |
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
@@ -67,6 +69,7 @@ when the arrays are linearly independent. See the [weighted theorem](notes/weigh
 | Bounded weights and joint limits | [Weighted theorem](notes/weighted-limit.md) |
 | Geometric block-tail bound | [Variance tail](notes/variance-tail.md) |
 | Exact quadratic residual and mixed covariance | [Second-order decomposition](notes/second-order-decomposition.md) |
+| Mixed covariance using only height indices | [Compressed calculation](notes/mixed-covariance-compression.md) |
 | Finite-size variance evidence | [Exact finite-size data](notes/finite-size-variance.md) |
 | Certified variance coefficient | [Interval certificate](notes/variance-certificate.md) |
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
@@ -94,6 +97,7 @@ python3 sample_inversions.py --verify --heights 7 --trials 2
 python3 mean_products.py --verify
 python3 mean_correction.py --verify
 python3 logarithmic_mean.py --verify
+python3 kappa_product.py --verify
 python3 inversion_conventions.py
 python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 variance_limit.py --verify
@@ -101,6 +105,7 @@ python3 variance_certificate.py --verify
 python3 finite_size_variance.py --verify
 python3 weighted_inversions.py --verify
 python3 variance_residual.py --verify --heights 2 3
+python3 mixed_covariance.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```

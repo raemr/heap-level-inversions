@@ -136,3 +136,11 @@ python3 variance_residual.py --verify --heights 2 3 4 5 6 7 8 > results/variance
 The independent small-case test computes tilted expectations by an entire
 vertex-frontier process, rather than the aggregated pair races. At h=2,L=3,
 both give Cov(I,W_(2,3))=11276715/244834304 exactly. The h=1 covariance is zero.
+
+## Height-index computation of the mixed term
+
+The [compressed two-path calculation](mixed-covariance-compression.md)
+removes vertex-pair enumeration from the mixed covariance. Exact fraction
+checks agree with the original algorithm, and interval reports now reach
+h=32 (n=8,589,934,591) for a_h. This extends only the mixed term, not the
+finite full variance or b_h, and does not prove a limiting value.

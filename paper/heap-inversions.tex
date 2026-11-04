@@ -316,6 +316,46 @@ Equation \eqref{eq:deltaJ} consequently becomes
 Finally $\sum_{K\ge h}K2^{-K}=2^{1-h}(h+1)$ in the mean remainder gives
 $R_h=\kappa(h+1)+O(1)$ and proves \eqref{eq:logmean}.
 
+\subsection{A single-product expression for \texorpdfstring{$\kappa$}{kappa}}
+The integral in \eqref{eq:logmean} simplifies to
+\begin{equation}\label{eq:kappaproduct}
+ \kappa=\frac{(q;q^2)_\infty}{3(q^2;q^2)_\infty},\qquad q=\tfrac12,
+\end{equation}
+where $(a;q)_\infty=\prod_{j\ge0}(1-aq^j)$. Indeed the density of
+$Y=\sum_{j\ge0}\Exp(q^{-j})$ has the partial-fraction expansion
+\[
+ \rho(t)=\sum_{k\ge0}b_ke^{-q^{-k}t},\qquad
+ b_k=\frac{(-1)^kq^{k(k-1)/2}}{(q;q)_k(q;q)_\infty}.
+\]
+The finite coefficients are dominated by a constant times $q^{k(k-1)/2}$,
+so the limiting density expansion and termwise expectation are justified by
+absolute convergence. Its Laplace transform is
+\[
+ \E e^{-q^{-k}Y}=\frac{q^{k(k+1)/2}}{(-q;q)_k(-1;q)_\infty}.
+\]
+Therefore
+\[
+ \int\rho^2=\E\rho(Y)
+ =\frac{1}{2(q^2;q^2)_\infty}
+ \sum_{k\ge0}\frac{(-1)^kq^{k^2}}{(q^2;q^2)_k}
+ =\frac{(q;q^2)_\infty}{2(q^2;q^2)_\infty}.
+\]
+The last equality is Euler's classical second sum with base $q^2$ and
+argument $q$ \cite{euler}. Multiplication by $2/3$ proves
+\eqref{eq:kappaproduct}. This is a special-function expression, not an
+assertion of an elementary closed form.
+
+For $R_N=\frac13\prod_{j=0}^{N-1}(1-q^{2j+1})/(1-q^{2j+2})$,
+positive-product tail bounds give the rational enclosure
+\[
+ R_N\left(1-\frac{q^{2N+1}}{1-q^2}\right)
+ \le\kappa\le
+ \frac{R_N}{1-q^{2N+2}/(1-q^2)}.
+\]
+At $N=80$ this lies inside the independent density-integral certificate.
+An alternating Euler-series enclosure supplies a further check of the
+single-product formula.
+
 \section{A squared-resampling estimate}
 \begin{lemma}\label{lem:resample}
 If a clock at height $k$ is independently resampled, then
@@ -840,7 +880,23 @@ $n$ & $a_h$ & $b_h$ & $2a_h+b_h$\\
 \end{center}
 
 
+The mixed term can also be computed without constructing the tree. For each
+private-path starting height $\ell$ and last shared marked height $j$, a
+positive two-path race computes all endpoint-ordering probabilities in
+$O(\ell^2)$ operations by accumulating completion flux. Symbolic endpoint
+multiplicities and exponential tilting then give the mixed covariance in
+$O(Lh^4+hL^2+L^2)$ arithmetic operations at cutoff $L$. The accompanying note
+proves the aggregation formula; exact checks agree with the vertex-pair method.
+The certified value at $h=32$, representing $n=8{,}589{,}934{,}591$, satisfies
+\[
+ -0.0387177244040605<a_{32}<-0.0387177244040604.
+\]
+This extends finite mixed-term calculations only. It neither certifies a
+limit for $a_h$ nor resolves convergence of $b_h$ or $\gamma$.
+
 \begin{thebibliography}{99}
+\bibitem{euler} NIST Digital Library of Mathematical Functions, Eq. 17.5.1,
+Euler's second sum. \url{https://dlmf.nist.gov/17.5.E1}.
 \bibitem{doberkat} E. E. Doberkat. An average case analysis of Floyd's
 algorithm to construct heaps. \emph{Information and Control} 61 (1984), 114--131.
 \bibitem{guyon} J. Guyon. Limit theorems for bifurcating Markov chains.

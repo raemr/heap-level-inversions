@@ -28,7 +28,9 @@ they do not replace the proofs. Historical samples are only diagnostics.
 2. Prove a finite-size variance expansion. The [exact data](finite-size-variance.md)
    suggest Var(I)/n^3=v-O(1/n). The [exact decomposition](second-order-decomposition.md)
    isolates the quadratic residual and mixed covariance through n=511, but
-   convergence of their combined normalization remains unproved.
+   convergence of their combined normalization remains unproved. A new
+   [height-index calculation](mixed-covariance-compression.md) extends the mixed
+   term a_h through h=32 without enumerating vertices; b_h still needs control.
 3. Improve the [quantitative Gaussian rate](quantitative-clt.md). A rate is
    now proved; an n^(-1/2) rate remains open. Skewness observations alone do
    not imply a Kolmogorov-distance bound.

@@ -1,18 +1,23 @@
 # Exact formulas, estimates, and what the mean refinement improves
 
 The parameters are defined by exact convergent formulas, with deterministic
-numerical certificates. No elementary closed forms, or reductions of all of
-them to familiar named constants, are currently established.
+numerical certificates. The logarithmic coefficient now has a compact
+standard q-Pochhammer expression. No elementary closed forms for these
+parameters, or comparable single-product reductions for c, beta, and v,
+are currently established.
 
 | Parameter | Exact representation | Approximate value |
 |---|---|---:|
 | c | Absolutely convergent q-series / independent path-race sum | 0.0275450710 |
 | beta | 2 sum_{K>=0} 2^K(c-c_KK) | 0.19472883 |
-| kappa | (2/3) integral_0^infinity rho(x)^2 dx | 0.2030499037 |
+| kappa | (q;q^2)_infinity / (3(q^2;q^2)_infinity), q=1/2 | 0.2030499037 |
 | v | Monotone block-variance series with explicit geometric tail | 0.0033489307 |
 
-Here rho is the density of sum_{j>=0} Exp(2^j). The q-series and integral
-are analytic representations, not elementary closed forms. Directed rounding
+Equivalently kappa=(2/3) integral rho^2, where rho is the density of
+sum_{j>=0} Exp(2^j). The [single-product derivation](kappa-product.md) uses
+Euler's second sum and is independently checked against that density integral.
+The q-series, product, and integral are analytic representations, not elementary
+closed forms. Directed rounding
 and proved truncation bounds give enclosures rather than statistical confidence
 intervals. The coefficients have different certificate widths; the table
 prints only useful comparable precision.
