@@ -2,7 +2,7 @@
   "R": 24,
   "K": 48,
   "estimate": 0.027545071034416682,
-  "analytic_truncation_bound": 2.2105774224947925e-14,
+  "analytic_truncation_bound": 1.5000346867348186e-14,
   "exact_value": null,
   "rounding_certified": false
 }

@@ -71,7 +71,8 @@ At a transition of rates a,b, the lower endpoint is the floor of the positive
 weighted sum divided by a+b, and the upper endpoint is its ceiling. Induction
 therefore encloses the exact probability at every state. The final weighted
 sum is rounded outward, then enlarged by the previously proved truncation
-bound B_R+2^{1-K} from the mean note, rounded outward exactly.
+bound B_R+min(2^{1-K},R(R+1)/(6*4^K)) from the
+[mean correction](mean-correction.md), rounded outward exactly.
 
 With R=26, K=80 and B=160, the resulting outward-rounded decimal bounds are
 

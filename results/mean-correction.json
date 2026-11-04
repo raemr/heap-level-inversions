@@ -1,0 +1,26 @@
+{
+  "J": 40,
+  "bits": 192,
+  "mean_R": 48,
+  "mean_K": 64,
+  "tail_bound_exact": "2099/3710851743744",
+  "lower_exact": "4125372781629720468640407008097531863711659862453272052563/21185218356930047577945789303325874154345449625066116481024",
+  "upper_exact": "16501491222384332253946307367396482975338537730392138636805/84740873427720190311783157213303496617381798500264465924096",
+  "lower_decimal_outward": "0.194728829890971617",
+  "upper_decimal_outward": "0.194728831022249200",
+  "rounding_and_truncation_certified": true,
+  "verification": {
+    "finite_mean_identity_heights": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "second_order_exact_probability_checks": true,
+    "directed_interval_checks": true
+  }
+}

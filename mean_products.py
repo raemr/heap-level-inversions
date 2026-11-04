@@ -4,7 +4,7 @@ import json
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from math import fsum, prod
-from limit_constant import outer_tail_bound
+from limit_constant import outer_tail_bound, path_tail_bound
 
 
 def product_probability(r, s, K, exact=False):
@@ -65,7 +65,7 @@ def certified_constant(R=26, K=80, bits=160):
             lower += lo//divisor
             upper += (hi+divisor-1)//divisor
     # Proven analytic bound from limiting-mean.md, represented exactly.
-    analytic_error = outer_tail_bound(R)+Fraction(2, 2**K)
+    analytic_error = outer_tail_bound(R)+path_tail_bound(R, K)
     numerator = analytic_error.numerator*(1 << bits)
     error = (numerator+analytic_error.denominator-1)//analytic_error.denominator
     return Fraction(lower-error, 1 << bits), Fraction(upper+error, 1 << bits)

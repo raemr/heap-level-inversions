@@ -91,9 +91,7 @@ For 1<=R<=K, compute
 
 $$c_{R,K}=\sum_{r=1}^R\sum_{s=0}^{r-1}2^{-r-s-2}p_{rs}^{(K)}.$$
 
-Then
-
-The sharper outer-tail estimate is
+The outer-tail estimate is
 
 $$B_R=\frac{3R+4}{18\,4^R(1-2^{-R-2})},\qquad
 \boxed{|c-c_{R,K}|\le B_R+2^{1-K}.}$$
@@ -120,7 +118,10 @@ Finally
 $$\sum_{r=1}^R\sum_{s<r}2^{-r-s-2}\lambda_s
 <\sum_{r\ge1}r2^{-r-1}=1.$$
 
-This yields the stated bound. It controls truncation, not floating-point error.
+This yields the stated bound. The subsequent [mean-correction argument](mean-correction.md)
+uses the zero mean of the tail difference to improve the path term to
+min(2^{1-K}, R(R+1)/(6*4^K)); the scripts use this sharper version.
+These bounds control truncation, not floating-point error.
 The `--exact` option uses rational arithmetic for finite exponential races and
 therefore does provide a rigorous enclosure after adding this analytic bound.
 

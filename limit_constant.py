@@ -35,6 +35,11 @@ def outer_tail_bound(R):
     return Fraction(3*R+4, 18*4**R)/(1-Fraction(1, 2**(R+2)))
 
 
+def path_tail_bound(R, K):
+    """Centered independent omitted tails give a second-order error."""
+    return min(Fraction(2, 2**K), Fraction(R*(R+1), 6*4**K))
+
+
 def constant(R=24, K=48, exact=False):
     if not 1 <= R <= K:
         raise ValueError('Require 1 <= R <= K')
@@ -43,7 +48,7 @@ def constant(R=24, K=48, exact=False):
         for s in range(r):
             weight=Fraction(1,2**(r+s+2)) if exact else 2.0**(-r-s-2)
             total += weight*probability(r,s,K,exact)
-    bound=outer_tail_bound(R)+Fraction(2,2**K)
+    bound=outer_tail_bound(R)+path_tail_bound(R, K)
     return total,bound
 
 
