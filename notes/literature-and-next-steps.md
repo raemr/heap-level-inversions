@@ -50,9 +50,10 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 - Sharpen the O(n^3 log n) variance bound in [the concentration note](concentration.md)
   and determine a nondegenerate limiting distribution. Concentration of I/n^2
   is now proved in these notes, subject to independent review.
-- Generalize the limiting mean to b-ary perfect trees or partially filled levels.
-  Incomplete last levels may depend on the fill fraction, so do not assume the
-  perfect-tree constant extends unchanged.
+- Extend the perfect-tree results to partially filled levels. The perfect
+  b-ary extension and large-branching limit are now derived in
+  [branching-factor.md](branching-factor.md). Incomplete last levels may depend
+  on the fill fraction; do not assume the perfect-tree constant extends unchanged.
 - For heap-to-LOH conversion, define an allowed operation model before asking
   whether I controls the amount of work. Inversions are not automatically a
   minimum arbitrary-swap count or a comparison lower bound.
@@ -61,7 +62,8 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 
 Proved in these notes: exact recurrence, symmetry divisibility, uniform-clock
 representation, existence and series for the limiting mean, truncation bound,
-O(n^3 log n) variance upper bound and convergence of I/n^2 to c.
+O(n^3 log n) variance upper bound and convergence of I/n^2 to c, the perfect
+b-ary analogues, and b^2 c_b -> 1/2 in the subsequent large-b limit.
 Computed: exact small distributions and moments, finite-race numerical values.
 Not established: novelty, peer review, a closed form for c, variance asymptotics,
 normality, or an improved X+Y algorithm.

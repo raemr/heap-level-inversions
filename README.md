@@ -21,10 +21,13 @@ among **valid min-heaps**, not by heapifying a random array.
   error is explicitly separate.
 - A variance upper bound O(n^3 log n), proving that I/n^2 converges to the same
   constant in L2, in probability, and almost surely along perfect-tree heights.
+- Extensions to perfect b-ary trees, with constants c_b satisfying
+  b^2 c_b -> 1/2 as b -> infinity (after taking the height limit for each b).
 
 See [the definitions and recurrence](notes/definitions-and-recurrence.md),
-[the limiting-mean proof](notes/limiting-mean.md), and
-[the concentration proof](notes/concentration.md), and
+[the limiting-mean proof](notes/limiting-mean.md),
+[the concentration proof](notes/concentration.md),
+[the branching-factor extension](notes/branching-factor.md), and
 [literature and open questions](notes/literature-and-next-steps.md).
 
 ## Reproduce
@@ -36,6 +39,7 @@ python heap_level_inversions.py --verify
 python limit_constant.py --verify
 python limit_constant.py --R 8 --K 16 --exact
 python concentration.py --verify
+python perfect_ary.py --verify
 ```
 
 The first command checks brute-force distributions through 8 nodes, hook-length
