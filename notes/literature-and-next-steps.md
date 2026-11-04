@@ -54,16 +54,36 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
   b-ary extension and large-branching limit are now derived in
   [branching-factor.md](branching-factor.md). Incomplete last levels may depend
   on the fill fraction; do not assume the perfect-tree constant extends unchanged.
-- For heap-to-LOH conversion, define an allowed operation model before asking
-  whether I controls the amount of work. Inversions are not automatically a
-  minimum arbitrary-swap count or a comparison lower bound.
+- The consecutive-rank swap model now has exact distance I; see
+  [depth-words-and-conversion.md](depth-words-and-conversion.md). Investigate a
+  different operation model only if it captures a useful algorithm. I is not
+  the minimum arbitrary-swap count or a comparison lower bound.
+
+## Follow-up prior-art check
+
+The new conversion note expresses I as the ordinary inversion count of the
+depth word of a linear extension. The associated word multiplicities matter:
+uniform heaps do not induce uniform feasible depth words. Adjacent-swap
+distance and graphs of linear extensions are established literature; the
+distance interpretation is an application of those facts, not a new claim.
+
+Reading Hivert-Reiner's introduction and main theorem more closely confirms
+that its multivariate weights are rational functions with a recursively
+labelled-forest hypothesis, not arbitrary independent weights for every pair.
+The straightforward breadth-first relabelling fails the subtree-interval
+hypothesis. This is a specific obstacle to direct use, not a proof that our
+distribution or limiting results are absent elsewhere. Targeted searches for
+cross-level, depth, and heap inversion statistics did not establish an exact
+match; the novelty question remains open.
 
 ## Evidence and status
 
 Proved in these notes: exact recurrence, symmetry divisibility, uniform-clock
 representation, existence and series for the limiting mean, truncation bound,
 O(n^3 log n) variance upper bound and convergence of I/n^2 to c, the perfect
-b-ary analogues, and b^2 c_b -> 1/2 in the subsequent large-b limit.
+b-ary analogues, and b^2 c_b -> 1/2 in the subsequent large-b limit. Also proved
+as a corollary of standard adjacent-swap facts: exact consecutive-rank swap
+distance I to the set of LOHs.
 Computed: exact small distributions and moments, finite-race numerical values.
 Exact binary variances now reach n=255. Reproducible uniform-heap samples reach
 n=16,383 and support, but do not prove, an n^3 variance scale; see

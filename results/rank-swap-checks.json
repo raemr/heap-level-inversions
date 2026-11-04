@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "n": 1,
+      "heaps_checked": 1,
+      "LOHs": 1
+    },
+    {
+      "n": 2,
+      "heaps_checked": 1,
+      "LOHs": 1
+    },
+    {
+      "n": 3,
+      "heaps_checked": 2,
+      "LOHs": 2
+    },
+    {
+      "n": 4,
+      "heaps_checked": 3,
+      "LOHs": 2
+    },
+    {
+      "n": 5,
+      "heaps_checked": 8,
+      "LOHs": 4
+    },
+    {
+      "n": 6,
+      "heaps_checked": 20,
+      "LOHs": 12
+    },
+    {
+      "n": 7,
+      "heaps_checked": 80,
+      "LOHs": 48
+    },
+    {
+      "n": 8,
+      "heaps_checked": 210,
+      "LOHs": 48
+    }
+  ],
+  "input": [
+    1,
+    2,
+    5,
+    3,
+    4
+  ],
+  "inversions": 2,
+  "final": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "swaps_zero_based": [
+    [
+      4,
+      2
+    ],
+    [
+      3,
+      2
+    ]
+  ]
+}
