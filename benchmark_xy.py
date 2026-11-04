@@ -42,7 +42,7 @@ def benchmark(sizes, repeats):
                         assert sorted(out) == oracle
                     rows.append({'n_each': n, 'family': family, 'k': k,
                                  'method': name, 'median_seconds': statistics.median(times),
-                                 'all_seconds': times, **info})
+                                 **info})
     return rows
 
 

@@ -70,7 +70,10 @@ above, rather than those examples alone, explains the result.
 Three input families (uniform, exponential, clustered), three sizes, three k
 values, four methods, and three timing repetitions were used. The full data,
 seeds implicit in the benchmark generator, Python version, operation counters,
-and individual timing samples are in `results/xy-benchmark.json`.
+and median timings are in `results/xy-benchmark.json`. Raw repetition timings
+are omitted. The saved run used Python 3.12.14 on
+Linux-6.18.57-x86_64-with-glibc2.39; these are historical measurements from that
+environment, not measurements on a reader's current machine.
 
 Selected uniform-input medians, in milliseconds:
 

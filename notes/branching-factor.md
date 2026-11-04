@@ -112,3 +112,23 @@ against the binary implementation, and checks finite means against a separate
 integer DP for b=3,4,5. The DP is also checked against the hook-length total.
 `results/branching-constants.json` records numerical constants and analytic
 truncation bounds; its floating-point rounding is not certified.
+
+## Sharper implemented truncation bound
+
+With q=b^{-2}, the scripts now use
+
+$$B_{b,R}=\frac{b-1}{b(1-b^{-R-2})}\,
+\frac{q^{R+1}((R+1)-Rq)}{(1-q)^2},$$
+
+$$|c_b-c_{b,R,K}|\le B_{b,R}+
+\min\left(\frac{2b^{-K}}{(b-1)^2},
+\frac{R(R+1)b^{-2K}}{2(b^2-1)}\right).$$
+
+For the outer rows use p_rs<=lambda_s E[S_r],
+E[S_r]<=b^{-r}/(1-b^{-r-1}) and lambda_s<=b^{s+1}/(b-1).
+For the second path bound, the omitted tail difference is centered, its variance
+is twice sum_{j>K}lambda_j^{-2}<=2*b^{-2K}/(b^2-1), and the density of the
+finite difference is Lipschitz with constant lambda_r*lambda_s. The coefficient
+of each retained pair times lambda_r*lambda_s is at most one. This is the same
+argument as in [mean-correction.md](mean-correction.md). At b=2 both terms
+reduce exactly to the binary implementation, including its rational error bound.

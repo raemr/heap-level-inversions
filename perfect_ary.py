@@ -42,6 +42,16 @@ def mean_by_pairs(b, height, exact=True):
     return total
 
 
+def truncation_bound(b, R, K):
+    """Generalized outer-row and centered path-tail bounds; exact rational."""
+    q = Fraction(1, b*b)
+    row_sum = q**(R+1)*((R+1)-R*q)/(1-q)**2
+    outer = Fraction(b-1, b)*row_sum/(1-Fraction(1, b**(R+2)))
+    path = min(Fraction(2, b**K*(b-1)**2),
+               Fraction(R*(R+1), 2*(b*b-1)*b**(2*K)))
+    return outer+path
+
+
 def constant(b, R=16, K=32, exact=False):
     if not (b >= 2 and 1 <= R <= K):
         raise ValueError("Require b >= 2 and 1 <= R <= K")
@@ -52,7 +62,7 @@ def constant(b, R=16, K=32, exact=False):
             if not exact:
                 weight = float(weight)
             total += weight*race_probability(b, r, s, K, exact)
-    error = Fraction(1, b**(R+1))+Fraction(2, b**K*(b-1)**2)
+    error = truncation_bound(b, R, K)
     return total, error
 
 
@@ -99,6 +109,10 @@ def verify():
         for s in range(r):
             assert race_probability(2, r, s, 6, True) == probability(r, s, 6, True)
     assert constant(2, 5, 8, True) == binary_constant(5, 8, True)
+    from limit_constant import outer_tail_bound, path_tail_bound
+    for R in range(1, 6):
+        for K in range(R, 8):
+            assert truncation_bound(2, R, K) == outer_tail_bound(R)+path_tail_bound(R, K)
     for b in range(2, 9):
         for h in range(7):
             for k in range(h+1):

@@ -61,6 +61,8 @@ python3 limit_constant.py --verify
 python3 perfect_ary.py --verify
 python3 rank_swaps.py --verify
 python3 sharp_variance.py --verify
+python3 concentration.py --verify
+python3 sample_inversions.py --verify --heights 7 --trials 2
 python3 mean_products.py --verify
 python3 mean_correction.py --verify
 python3 covariance_races.py --verify --nodes 5 7 15 31
@@ -69,6 +71,11 @@ python3 variance_certificate.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```
+
+The sampler command above runs its exact verification and a short smoke run.
+The full recorded sampling experiment is reproduced with
+`python3 sample_inversions.py --verify` using its default sizes and trial count.
+The adjacent-swap note is deliberately linked only from the definitions note.
 
 The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
