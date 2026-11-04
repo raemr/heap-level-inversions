@@ -1,0 +1,57 @@
+{
+  "R": 16,
+  "K": 32,
+  "rounding_certified": false,
+  "verification_passed": true,
+  "constants": [
+    {
+      "b": 2,
+      "c_estimate": 0.027545071022597893,
+      "b_squared_times_c": 0.11018028409039157,
+      "analytic_truncation_bound": 7.629860192537308e-06,
+      "exact_value": null
+    },
+    {
+      "b": 3,
+      "c_estimate": 0.018839140269172425,
+      "b_squared_times_c": 0.16955226242255184,
+      "analytic_truncation_bound": 7.743524644969355e-09,
+      "exact_value": null
+    },
+    {
+      "b": 4,
+      "c_estimate": 0.013389451796868993,
+      "b_squared_times_c": 0.21423122874990388,
+      "analytic_truncation_bound": 5.82076609255141e-11,
+      "exact_value": null
+    },
+    {
+      "b": 8,
+      "c_estimate": 0.004943750591925212,
+      "b_squared_times_c": 0.3164000378832136,
+      "analytic_truncation_bound": 4.440892098500631e-16,
+      "exact_value": null
+    },
+    {
+      "b": 16,
+      "c_estimate": 0.001538157862972645,
+      "b_squared_times_c": 0.3937684129209971,
+      "analytic_truncation_bound": 3.3881317890172014e-21,
+      "exact_value": null
+    },
+    {
+      "b": 32,
+      "c_estimate": 0.0004321403667497134,
+      "b_squared_times_c": 0.44251173555170653,
+      "analytic_truncation_bound": 2.5849394142282115e-26,
+      "exact_value": null
+    },
+    {
+      "b": 64,
+      "c_estimate": 0.00011475744867247156,
+      "b_squared_times_c": 0.4700465097624435,
+      "analytic_truncation_bound": 1.9721522630525295e-31,
+      "exact_value": null
+    }
+  ]
+}
