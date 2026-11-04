@@ -45,7 +45,7 @@ class Rational:
     ratio = staticmethod(lambda x, a, b: x*Fraction(a, b))
 
 
-def recursive_variance(K, L, arithmetic):
+def recursive_variance(K, L, arithmetic, weight=None):
     """Compute v_K,L in O(K L^2 + L^2) arithmetic operations.
 
     Coefficient matrices represent conditional covariances after a common
@@ -84,6 +84,20 @@ def recursive_variance(K, L, arithmetic):
     # Only the upper triangle is needed; off-diagonal entries are counted twice.
     covariances = [[op.zero]*(size-a) for a in range(size)]
     for height in range(K+1):
+        if weight is not None:
+            # The old fast update below remains unchanged for unit weights.
+            b = []
+            for a in range(size):
+                value = op.zero
+                for s in range(a+1):
+                    if s == height:
+                        continue
+                    w = Fraction(weight(max(s, height), min(s, height)))
+                    if s < height:
+                        w = -w
+                    value = op.add(value, op.ratio(survival[s][a],
+                                   w.numerator, w.denominator*2**(s+1)))
+                b.append(value)
         rate = rates[height]
         combined = [op.add(op.mul(b[a], shifts[a]), op.ratio(means[a], 2, 1))
                     for a in range(size)]
@@ -96,7 +110,7 @@ def recursive_variance(K, L, arithmetic):
                 covariances[a][offset] = op.add(old, noise)
         means = [op.ratio(combined[a], rate, rate+alpha)
                  for a, alpha in enumerate(rates)]
-        if height < K:
+        if height < K and weight is None:
             for k in range(size):
                 crossing = op.add(op.ratio(survival[height][k], 1, 2**(height+1)),
                                   op.ratio(survival[height+1][k], 1, 2**(height+2)))

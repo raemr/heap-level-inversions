@@ -31,6 +31,10 @@ The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
 The block limit theorem is newly derived and awaits independent proof review.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
+A bounded-weight extension gives joint Gaussian limits for finitely many
+height-weighted counts. Nonnegative, nonzero weights have positive limiting
+variance. See the [weighted theorem](notes/weighted-limit.md) for its scope.
+
 ## Read the arguments
 
 | Topic | Note |
@@ -41,6 +45,7 @@ A sharp finite-size variance expansion and extensions to incomplete trees remain
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
+| Bounded weights and joint limits | [Weighted theorem](notes/weighted-limit.md) |
 | Geometric block-tail bound | [Variance tail](notes/variance-tail.md) |
 | Finite-size variance evidence | [Exact finite-size data](notes/finite-size-variance.md) |
 | Certified variance coefficient | [Interval certificate](notes/variance-certificate.md) |
@@ -71,6 +76,7 @@ python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 variance_limit.py --verify
 python3 variance_certificate.py --verify
 python3 finite_size_variance.py --verify
+python3 weighted_inversions.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```

@@ -21,6 +21,7 @@ not an established priority claim or a publication verdict.
 | Explicit limiting c, q-series, linear mean correction, and certified enclosure | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
 | Var(I)=Theta(n^3) | Plausible statistic-specific result, proved with standard tools | Useful intermediate theorem |
 | Var(I)/n^3 -> v>0, certified coefficient, and CLT | Strongest candidate result; new proof in this revision needs separate review | The potential main theorem |
+| Fixed bounded height weights and finite-dimensional joint CLTs | A direct extension of the same proof, with a useful nondegeneracy criterion | Broadens the main theorem; not a new general weighted-inversion framework |
 | Large-b limit b^2 c_b -> 1/2 | Straightforward dominant-pair asymptotic | Secondary corollary |
 | Symmetry-based X+Y speedup | No speedup found; exact invariance for the tested search model | Negative conclusion, not an algorithms contribution |
 
@@ -118,3 +119,19 @@ linear-extension statistics, weighted inversions and symmetry, forest inversion
 limit laws, and their cited sources. No exact matching theorem was found in
 this bounded check. We have enough evidence to identify the narrow claim to
 review, but not to certify absence from the literature.
+
+## Weighted extension: scope of the added claim
+
+The [weighted theorem](weighted-limit.md) makes the candidate contribution a
+family of fluctuation laws on perfect binary tree posets. Its nonnegative-weight
+positivity proof uses the least participating height. The extension is not a
+second independent major discovery: most estimates follow by multiplying bounds
+by the sup norm of the weights, followed by Cramer-Wold.
+
+A further search on 2026-11-04 targeted weighted inversions and CLTs for linear
+extensions, random heaps, and tree-indexed U-statistics. No direct theorem was
+identified that supplies this law. Search results about weighted *sampling laws*
+for linear extensions do not address weights in the observable under a uniform
+law. This limited negative search is not evidence of priority. The main unresolved
+literature question for an expert is whether a more general dependent-pair or
+forest theorem already implies the block limit with little additional work.

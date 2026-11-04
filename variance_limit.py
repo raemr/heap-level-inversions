@@ -18,7 +18,7 @@ def pair_types(K):
                 yield r, s, t, 2**(K+t-r-s-1)
 
 
-def block_variance(K, L, exact=False):
+def block_variance(K, L, exact=False, weight=None):
     """v_K with all infinite paths cut at L; float output is not certified."""
     if not 0 <= K < L:
         raise ValueError('Require 0 <= K < L')
@@ -41,6 +41,7 @@ def block_variance(K, L, exact=False):
     for r in range(K+1):
         coefficients.append([
             add((cast(1 if s > r else -1)/cast(2**(s+1))*survival[s][k]
+                 *cast(1 if weight is None else weight(max(r,s), min(r,s)))
                  for s in range(k+1) if s != r))*laplace(K+1, L, rates[k])
             for k in range(L+1)])
 

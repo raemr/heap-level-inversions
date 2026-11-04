@@ -31,8 +31,10 @@ needed to establish the order or replace the block proof.
 4. Investigate incomplete last levels and dependence on their fill fraction.
    The fluctuation theorem is for perfect binary trees only. The
    [b-ary mean extension](branching-factor.md) does not automatically extend it.
-5. Determine whether a useful family of depth weights admits the same block
-   theorem. This could broaden the result; it is currently a question.
+5. Review the new [bounded-height-weight theorem](weighted-limit.md): fixed
+   bounded arrays now have joint Gaussian limits, with strict positivity for
+   nonnegative nonzero arrays. Unbounded weights and h-dependent arrays remain
+   outside the theorem.
 6. Compare the precise law and theorem with weighted linear-extension literature
    and any applicable multivariate forest formula. Further simplification of
    the q-series is optional; an elementary closed form is not required.
