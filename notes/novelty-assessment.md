@@ -18,9 +18,9 @@ not an established priority claim or a publication verdict.
 | Adjacent-rank distance equals I | Ordinary inversion distance; heap validity adds no obstruction | One sentence, not motivation |
 | Exact frontier recurrence and joint-race computation | Standard methods specialized to this law | Reproducibility and supporting machinery |
 | E[I]=Theta(n^2) | Weak and readily expected | Do not headline it |
-| Explicit limiting c, q-series, and certified enclosure | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
+| Explicit limiting c, q-series, linear mean correction, and certified enclosure | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
 | Var(I)=Theta(n^3) | Plausible statistic-specific result, proved with standard tools | Useful intermediate theorem |
-| Var(I)/n^3 -> v>0, explicit block formula, and CLT | Strongest candidate result; new proof in this revision needs separate review | The potential main theorem |
+| Var(I)/n^3 -> v>0, certified coefficient, and CLT | Strongest candidate result; new proof in this revision needs separate review | The potential main theorem |
 | Large-b limit b^2 c_b -> 1/2 | Straightforward dominant-pair asymptotic | Secondary corollary |
 | Symmetry-based X+Y speedup | No speedup found; exact invariance for the tested search model | Negative conclusion, not an algorithms contribution |
 
@@ -106,7 +106,8 @@ are different: a theorem can be new and still modest.
    law would demote it to an example/application. Comparing hypotheses matters
    more than whether the words "cross-level inversions" occur in a search.
 2. Independent review of the uniform O_K(n log n) block approximation is the
-   immediate mathematical priority. The review of earlier commits did not
+   immediate mathematical priority. An internal audit and interval certification
+   have since been added, but do not replace that review. The review of earlier commits did not
    cover this new proof.
 3. Direct examination of the unavailable Björner-Wachs and Degenhardt-Milne
    articles, plus a specialist's citation trail, remains necessary before

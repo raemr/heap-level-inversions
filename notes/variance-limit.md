@@ -11,8 +11,8 @@ $$\frac{\operatorname{Var}(I_h)}{n^3}\longrightarrow v\in(0,16],
 \qquad \frac{I_h-\mathbb E I_h}{n^{3/2}}
 \ \xrightarrow{d}\ N(0,v).$$
 
-The centering here is the exact expectation, not c*n^2: the latter replacement
-would require a mean-error estimate at scale o(n^{3/2}). The formula below
+The [mean correction](mean-correction.md) now proves E[I_h]-cn^2=O(n), so
+cn^2 may replace the exact expectation in the CLT. The formula below
 specifies v by a monotone sequence of finite-block variances with an explicit
 remainder bound. It does not prove a finite-n expansion v-O(1/n).
 
@@ -39,8 +39,8 @@ only of the block clocks. The specification and error bound are
 $$\boxed{v=\lim_{K\to\infty}v_K,\qquad
 0\le v-v_K\le 2^{-K-1}(2K^2+9K+15).}$$
 
-The bound is conservative. It proves effective convergence but does not turn
-the displayed floating-point approximations into certified decimals.
+The bound is conservative. A subsequent [recursive interval calculation](variance-certificate.md)
+uses it at K=80 to certify 0.003348930699892714<v<0.003348930699892715.
 
 ## 2. Removing the upper clocks in conditional variance
 
@@ -79,7 +79,9 @@ We claim that for a deterministic constant C_{h,K},
 
 $$|J_{h,K}-C_{h,K}-Q_{h,K}|\le C_K n(h+1). \tag{3}$$
 
-Here C_K may depend on K but not h or the realized bottom clocks. The following
+Here C_K may depend on K but not h or the realized bottom clocks. The
+[proof audit](block-proof-audit.md) supplies the explicit upper bound
+n*((4*lambda_{K+1}+1)*h+2^{K+1}). The following
 details are needed: an O(n^2) approximation would not suffice for the CLT.
 
 * Comparisons between upper vertices have conditional expectation independent
@@ -215,8 +217,8 @@ Selected deterministic evaluations (rounded, not certified):
 
 The apparent stability suggests v is about 0.00334893. The proved remainder at
 K=24 is about 4.12e-5, much larger than the displayed changes. Stability does
-not certify the last digits. A sharper tail bound or certified higher-cutoff
-calculation is needed for a precise enclosure comparable to that for c.
+not certify the last digits. The subsequent [certificate](variance-certificate.md) reaches a larger cutoff
+with rigorous rounding and provides the precise enclosure.
 
 Reproduce the saved table and its exact checks:
 

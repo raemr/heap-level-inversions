@@ -10,7 +10,7 @@ uniform valid heap labels.
 The mean has an explicit q-series and a certified enclosure. The cubic variance
 order follows from joint-density resampling and leaf projections. The new
 [block limit theorem](variance-limit.md) derives Var(I)/n^3 -> v>0 and a normal
-limit centered at the exact expectation. Its crucial uniform approximation is
+limit centered at cn^2. Its crucial uniform approximation is
 newly written and needs separate review; exact checks validate its coefficient
 calculation, not that analytic step.
 
@@ -20,23 +20,26 @@ needed to establish the order or replace the block proof.
 
 ## Prioritized next questions
 
-1. Independently check the O_K(n log n) conditional block approximation, including
-   the upper-vertex terms. This is the decisive step for the new limit theorem.
-2. Obtain a narrow certified numerical enclosure for v. The formula has an
-   explicit but conservative tail bound; current evaluations use binary64.
-3. Prove a finite-size expansion. Exact data suggest Var(I)/n^3=v-O(1/n), but
-   neither the cubic bound nor the block CLT proves that rate or coefficient.
-4. Bound E[I]-c*n^2 at the fluctuation scale before replacing the exact centering
-   in the CLT by c*n^2.
-5. Investigate incomplete last levels and dependence on their fill fraction.
-   The present fluctuation theorem is for perfect binary trees only. The
+1. Obtain independent review of the block approximation. The internal
+   [audit](block-proof-audit.md) checks dependencies and supplies a uniform
+   explicit error constant, but is not an external review.
+2. Prove a finite-size variance expansion. Exact data suggest
+   Var(I)/n^3=v-O(1/n); the block theorem does not prove that rate or coefficient.
+3. Determine a rate of Gaussian approximation. The current proof takes h to
+   infinity before K and gives no optimized finite-n distributional error.
+4. Investigate incomplete last levels and dependence on their fill fraction.
+   The fluctuation theorem is for perfect binary trees only. The
    [b-ary mean extension](branching-factor.md) does not automatically extend it.
-6. Determine whether a useful family of depth weights admits the same block
-   theorem. This could turn a single-statistic result into a broader statement;
-   it is currently a question, not a contribution.
-7. Compare the precise law and theorem with weighted linear-extension literature
+5. Determine whether a useful family of depth weights admits the same block
+   theorem. This could broaden the result; it is currently a question.
+6. Compare the precise law and theorem with weighted linear-extension literature
    and any applicable multivariate forest formula. Further simplification of
    the q-series is optional; an elementary closed form is not required.
+
+Two earlier targets are now resolved in the notes: the variance coefficient has
+[a narrow certificate](variance-certificate.md), and the
+[mean refinement](mean-correction.md) establishes
+E[I]=cn^2-beta*n+O((log n)^2), which justifies centering the CLT at cn^2.
 
 ## Closest reading
 

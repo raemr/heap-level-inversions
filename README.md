@@ -18,11 +18,12 @@ combinatorics question; no algorithmic application is established.
 
 For perfect binary trees with n=2^{h+1}-1:
 
-- E[I]/n^2 tends to a constant c, with an explicit convergent series.
+- E[I]=cn^2-beta*n+O((log n)^2), with explicit convergent series for c and beta.
 - A product expansion gives a q-series for c and a certified numerical enclosure.
 - Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
-- A new block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
-  for (I-E[I])/n^{3/2}, with an explicit convergent formula for v.
+- A block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
+  for (I-cn^2)/n^{3/2}. A recursive interval calculation certifies
+  0.003348930699892714 < v < 0.003348930699892715.
 - I/n^2 tends to c in L2 and in probability.
 
 The exact distribution recurrence provides checks on these calculations.
@@ -37,8 +38,11 @@ A sharp finite-size variance expansion and extensions to incomplete trees remain
 | Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
+| Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
+| Certified variance coefficient | [Interval certificate](notes/variance-certificate.md) |
+| Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
 | Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
@@ -58,8 +62,10 @@ python3 perfect_ary.py --verify
 python3 rank_swaps.py --verify
 python3 sharp_variance.py --verify
 python3 mean_products.py --verify
+python3 mean_correction.py --verify
 python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 variance_limit.py --verify
+python3 variance_certificate.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```
