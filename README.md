@@ -14,6 +14,10 @@ The mathematical question is how much disagreement remains between depth order
 and a uniformly chosen ancestor-respecting label order. This is a probabilistic
 combinatorics question; no algorithmic application is established.
 
+Standard Floyd bottom-up construction on a uniform random permutation produces
+this uniform heap law. Thus I also measures the output's residual depth disorder.
+See the [uniformity proof](notes/heapify-uniformity.md).
+
 Read the [self-contained paper draft](paper/heap-inversions.pdf)
 ([LaTeX source](paper/heap-inversions.tex)).
 
@@ -49,6 +53,8 @@ when the arrays are linearly independent. See the [weighted theorem](notes/weigh
 | Topic | Note |
 |---|---|
 | Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
+| Exact formulas and the scope of the mean refinement | [Parameter status](notes/parameter-status.md) |
+| Floyd construction and uniform sampling | [Equal-fiber proof](notes/heapify-uniformity.md) |
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
@@ -78,6 +84,7 @@ Python 3.10+; standard library only. Use `python3` from the repository root.
 
 ```sh
 python3 heap_level_inversions.py --verify
+python3 heapify_uniformity.py
 python3 limit_constant.py --verify
 python3 perfect_ary.py --verify
 python3 rank_swaps.py --verify

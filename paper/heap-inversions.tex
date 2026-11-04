@@ -47,7 +47,9 @@ Let $T_h$ be the rooted perfect binary tree of height $h$, with
 $n=2^{h+1}-1$ vertices. A heap is a bijection $A:T_h\to\{1,\ldots,n\}$ such that
 $A(u)<A(v)$ whenever $u$ is a proper ancestor of $v$. We choose $A$ uniformly
 among these bijections. This is a uniform linear extension of the ancestor
-partial order, not the output law of heapifying a uniform random array.
+partial order. Standard bottom-up Floyd heap construction on a uniform random
+permutation has exactly this output law \cite{doberkat}; the uniformity is not
+a claim about arbitrary heap update procedures.
 Write $r(u)=h-\operatorname{depth}(u)$ for height above the leaves.
 For a fixed array $w=(w_{rs}:r>s\ge0)$ with $B=\sup_{r>s}|w_{rs}|<\infty$, put
 \begin{equation}\label{eq:stat}
@@ -839,6 +841,8 @@ $n$ & $a_h$ & $b_h$ & $2a_h+b_h$\\
 
 
 \begin{thebibliography}{99}
+\bibitem{doberkat} E. E. Doberkat. An average case analysis of Floyd's
+algorithm to construct heaps. \emph{Information and Control} 61 (1984), 114--131.
 \bibitem{guyon} J. Guyon. Limit theorems for bifurcating Markov chains.
 Application to the detection of cellular aging. \emph{Ann. Appl. Probab.}
 17 (2007), 1538--1569. \href{https://arxiv.org/abs/0710.5434}{arXiv:0710.5434}.

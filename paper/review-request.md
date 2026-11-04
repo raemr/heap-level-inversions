@@ -6,7 +6,9 @@ A uniformly chosen increasing labeling of the perfect binary tree of height h
 has n=2^(h+1)-1 vertices. Count pairs whose label order disagrees with their
 depth order, excluding pairs at equal depths. More generally assign a fixed
 bounded real weight w_rs to a pair with endpoint heights r>s above the leaves.
-The sampling law is uniform over valid labelings, not random-array heapify.
+The sampling law is uniform over valid labelings. Standard Floyd bottom-up
+construction on a uniform random permutation has this same law; a previous
+draft incorrectly distinguished the two.
 
 The manuscript derives E[I_h(w)]=c(w)n^2-beta(w)n+O(log n), a cubic variance
 limit, and joint Gaussian limits. For unit weights the remainder is

@@ -23,7 +23,9 @@ to I is sum_{j>d}r_j. The identity of the particular frontier vertex can be
 discarded because both future level counts and the statistic depend only on r.
 
 This samples the marginal law of I for uniform valid heaps, without building
-an array, using floating-point clocks, or assuming random heapify is uniform.
+an array or using floating-point clocks. Standard Floyd heap construction on
+a uniform random permutation is also uniform; see the
+[equal-fiber proof and correction](heapify-uniformity.md).
 It uses O(h) memory and at most O(nh) arithmetic operations per sample. The
 seeded implementation uses Python's pseudorandom integer generator.
 

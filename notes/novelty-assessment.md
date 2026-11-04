@@ -92,6 +92,15 @@ CLTs, Adamczak-Milos's branching U-statistics, and Biggins's branching random
 walk results supply the broader context; the comparison records exactly which
 statements were inspected and which full texts were unavailable.
 
+**Floyd construction and the sampling law.** Doberkat (1984), *An Average Case
+Analysis of Floyd's Algorithm to Construct Heaps*, p. 115, explicitly states
+that standard bottom-up construction preserves uniformity, attributing this
+to Knuth. The indexed primary text was read; direct PDF retrieval was blocked.
+The [equal-fiber proof](heapify-uniformity.md) makes the relation self-contained.
+Our previous distinction between this construction's output law and uniform
+heaps was incorrect. Its construction-cost mean is a different observable
+from the residual inversion count studied here.
+
 **Probability machinery.** The new proof reduces to the classical first
 projection of a bounded order-two U-statistic. Hoeffding (1948),
 [A Class of Statistics with Asymptotically Normal Distribution](https://doi.org/10.1214/aoms/1177730196),
