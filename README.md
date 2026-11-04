@@ -49,6 +49,9 @@ height-weighted counts. Every nonzero bounded real array has positive limiting
 variance, including signed arrays; the joint limit is nonsingular exactly
 when the arrays are linearly independent. See the [weighted theorem](notes/weighted-limit.md) for its scope.
 
+The [research history](notes/research-origin.md) records the initiating questions,
+branching investigations, classical connections, and later corrections.
+
 ## Read the arguments
 
 | Topic | Note |
