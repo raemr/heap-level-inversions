@@ -18,7 +18,7 @@ probabilities below are independent unless sharing is stated explicitly.
 
 There exist c(w), beta(w), and v(w)>=0 such that
 
-$$E I_h(w)=c(w)n^2-\beta(w)n+O(B(\log n)^2),$$
+$$E I_h(w)=c(w)n^2-\beta(w)n+O(B\log n),$$
 $$\frac{\operatorname{Var}(I_h(w))}{n^3}\longrightarrow v(w),\qquad
 \frac{I_h(w)-c(w)n^2}{n^{3/2}}\xrightarrow{d}N(0,v(w)).$$
 
@@ -47,10 +47,9 @@ $$0\le v_K(w)\uparrow v(w)\le16B^2,$$
 $$0\le v(w)-v_K(w)\le B^2\min\left\{
 2^{-K-1}(2K^2+9K+15),\frac{28232}{3}4^{-K}\right\}.$$
 
-If w is nonnegative and not identically zero, then **v(w)>0**. The same holds
-for nonpositive nonzero weights by changing the overall sign. For general
-signed weights an exact criterion is v(w)=0 if and only if every W_K(w) is
-almost surely constant; no simpler classification is asserted here.
+For every nonzero bounded real array, **v(w)>0**, including signed arrays.
+The [Dirichlet-series argument](signed-positivity.md) proves this at the least
+participating height. The zero array is the only zero-variance case.
 
 For finitely many fixed bounded arrays w^(1),...,w^(m), the corresponding
 centered, n^{-3/2}-scaled statistics converge jointly to a centered Gaussian
@@ -58,11 +57,14 @@ vector. Its covariance matrix is
 
 $$\Sigma_{ij}=\frac12\{v(w^{(i)}+w^{(j)})-v(w^{(i)})-v(w^{(j)})\}.$$
 
-This statement does not assert a Gaussian process limit over all arrays.
+The covariance matrix is nonsingular exactly when the arrays are linearly
+independent. This statement does not assert a Gaussian process limit over all arrays.
 
 ## Proof, with the changes to the unweighted argument made explicit
 
-**Mean.** Group pairs by their LCA height exactly as in the mean note. The
+**Mean.** The [logarithmic-mean estimate](logarithmic-mean.md) improves the
+remainder below to O(Bh); the explicit older O(Bh^2) bound remains a valid
+coarse bound for certificates. Group pairs by their LCA height exactly as in the mean note. The
 multiplicity does not depend on weights, so
 
 $$E I_h(w)=2^{h+2}\sum_{K=0}^{h-1}2^K c_{KK}(w).$$
@@ -113,18 +115,13 @@ the remaining heights s>K give |E D_K|<=B(K+1). Consequently
 E D_K^2<=7058 B^2 d. Conditional exponential Poincare gives
 v_K-v_(K-1)<=28232 B^2 4^{-K}; summing proves the geometric bound.
 
-**Strict positivity.** Suppose w>=0 and w is nonzero. Let s_0 be the least
-height appearing in any nonzero weight. All profiles f_r with r<s_0 vanish,
-and
-
-$$f_{s_0}^w(t)=\sum_{r>s_0}p_rw_{r,s_0}(1-F_r(t)).$$
-
-At block height K=s_0, only its root contributes, so
-W_K(w)=g_{K,K}^w(X_root). At least one summand is positive for every finite
-argument, and g is continuous, positive at zero and tends to zero at infinity
-by dominated convergence. It is therefore nonconstant on the support of the
-exponential root clock. Thus v_K(w)>0 and v(w)>=v_K(w)>0. This proves
-nondegeneracy without the small numerical constant of the earlier leaf bound.
+**Strict positivity.** At the least participating height s, only the root
+contributes to W_s. Write its profile as an absolutely summable exponential
+series. If r_0>s is the least index with w_(r_0,s)!=0, the coefficient of its
+slowest exponential is L_(s+1)(lambda_(r_0)) p_(r_0) w_(r_0,s) A_(r_0,r_0),
+which is nonzero. Faster exponentials cannot cancel that term. The profile
+is therefore nonconstant on the exponential root clock's support. The full
+summability and uniqueness proof is in [signed positivity](signed-positivity.md).
 
 **Joint convergence.** For any fixed real vector a, sum_i a_i I_h(w^(i))
 is I_h(sum_i a_i w^(i)), whose array remains bounded. Apply the scalar theorem

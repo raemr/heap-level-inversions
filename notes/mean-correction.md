@@ -1,5 +1,9 @@
 # Mean error, linear correction, and CLT centering
 
+The [sharper mean theorem](logarithmic-mean.md) adds
+kappa*log_2(n)+O(1) to the quadratic and linear terms below. This note retains
+the earlier explicit bounds used in the c and beta certificates.
+
 For perfect binary trees n=2^{h+1}-1, the mean admits the refinement
 
 $$\boxed{\mathbb E I_h=cn^2-\beta n+O(h^2),\qquad
@@ -88,8 +92,10 @@ and, for h>=1,
 $$\boxed{|R_h|\le\frac4{27}(9h^2+39h+64).}$$
 
 Expanding n+1 gives E[I_h]=cn^2-beta*n-(beta+c)+R_h and the announced result.
-The remainder bound is deliberately coarse; it does not prove that R_h itself
-has a limit.
+The remainder bound is deliberately coarse. The subsequent
+[logarithmic refinement](logarithmic-mean.md) proves R_h=kappa*h+O(1),
+with kappa>0, so R_h has no finite limit. The residual after also subtracting
+this logarithm is bounded; its convergence to a constant is not proved here.
 
 ## 3. A simple explicit O(n) bound
 

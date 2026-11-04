@@ -30,9 +30,9 @@ For a uniformly chosen increasing labelling of a perfect binary tree, we study
 pairs whose label order disagrees with their depth order, excluding pairs at
 the same depth. More generally, each pair receives a fixed bounded real weight
 depending on the heights of its endpoints above the leaves. We derive a
-quadratic mean with a linear correction and prove a variance limit on the
-cubic scale, together with finite-dimensional Gaussian limits. Nonnegative
-nonzero weights give strictly positive limiting variance. The variance
+quadratic mean with linear and logarithmic corrections for unit weights and prove a variance limit on the
+cubic scale, together with finite-dimensional Gaussian limits. Every nonzero bounded real weight array gives strictly positive limiting
+variance. The variance
 coefficient is a monotone limit of block projections with an explicit
 geometric remainder. For unit weights, product formulas and directed rounding
 certify the mean and variance constants. An exact residual decomposition
@@ -64,7 +64,11 @@ Our unweighted statistic is the inversion count of that reading minus
 within-level inversions. Pair-weighted inversions, including restrictions
 to subsets of permutations, are an established framework \cite{degenhardt}.
 The tree hook formula and its forest refinements are classical \cite{bw}.
-The distribution here is not the ordinary forest $q$-hook quotient: at $n=7$
+Three distinct quantities must be separated: BFS total inversions, its
+cross-level part $I_h$, and the forest $q$-hook statistic. The subtraction
+identity above involves only the first two. BFS total inversions have degree
+9 at seven nodes, not degree 11. The distribution of $I_h$ is also not the
+ordinary forest $q$-hook quotient: at $n=7$
 its counting polynomial is $48+24q+8q^2$, with variance $9/20$, whereas
 $[7]_q!/([7]_q[3]_q^2)$ has degree $11$ and variance $23/4$.
 Thus the forest limit laws in \cite{billey} do not apply by identifying those
@@ -109,7 +113,7 @@ The expectation over $A_K$ is inside each $g$: $W_K$ depends only on block clock
 \begin{theorem}\label{thm:main}
 For every fixed bounded real array $w$,
 \begin{align}
- \E I_h(w)&=c(w)n^2-\beta(w)n+O(Bh^2),\label{eq:mean}\\
+ \E I_h(w)&=c(w)n^2-\beta(w)n+O(Bh),\label{eq:mean}\\
  \frac{\Var I_h(w)}{n^3}&\longrightarrow v(w),\qquad
  \frac{I_h(w)-c(w)n^2}{n^{3/2}}\xrightarrow{d}N(0,v(w)).\label{eq:clt}
 \end{align}
@@ -119,13 +123,13 @@ Here $\beta(w)=2\sum_{K\ge0}2^K(c(w)-c_{K,K}(w))$ converges absolutely, and
  v(w)-v_K(w)\le B^2\min\left\{
  \frac{2K^2+9K+15}{2^{K+1}},\frac{28232}{3\,4^K}\right\}.
 \end{equation}
-If $w$ is nonnegative and nonzero, then $v(w)>0$; the same holds for
-nonpositive nonzero arrays. For general signed arrays zero variance is allowed.
+We have $v(w)>0$ if and only if $w\ne0$, including signed arrays.
 For any finite collection of bounded arrays, the normalized statistics in
 \eqref{eq:clt} converge jointly to a centered Gaussian vector with covariance
 \[
  \Sigma_{ij}=\tfrac12\{v(w^{(i)}+w^{(j)})-v(w^{(i)})-v(w^{(j)})\}.
 \]
+This matrix is nonsingular exactly when the arrays are linearly independent.
 \end{theorem}
 There is no assertion here for incomplete trees, $h$-dependent weights,
 unbounded weights, or a process indexed by all arrays.
@@ -203,7 +207,98 @@ Geometric summation of \eqref{eq:meanerror} yields
  \left|\beta(w)-2\sum_{K=0}^J2^K(c(w)-c_{K,K}(w))\right|
  \le\frac{B(9J^2+57J+112)}{27\,2^J}.
 \]
-This proves \eqref{eq:mean} and allows the centering used in \eqref{eq:clt}.
+This proves the coarser $O(Bh^2)$ mean remainder and allows the centering used
+in \eqref{eq:clt}. The following refinement proves \eqref{eq:mean}.
+
+\subsection{The genuine logarithmic term}
+For unit weights there is a sharper expansion
+\begin{equation}\label{eq:logmean}
+ \E I_h=cn^2-\beta n+\kappa\log_2 n+O(1),\qquad
+ \kappa=\frac23\int_0^\infty\rho(x)^2\,dx>0,
+\end{equation}
+where $\rho$ is the density of $Y=\sum_{j\ge0}\Exp(2^j)$ with independent
+summands. Thus the remainder after only the quadratic and linear terms has
+no finite limit. We prove boundedness, but not convergence, of the residual
+after also subtracting the logarithm.
+
+Put $a_r=2^{r+1}$ and $\delta_K=c-c_{K,K}$. The omitted path variance is
+$\sigma_K^2=\sum_{j>K}\lambda_j^{-2}=1/(3a_K^2)+O(a_K^{-3})$.
+Let $f_{rs,K}$ be the density of $S_r^{(K)}-(S_s^{(K)})'$ and $f_{rs}$ its
+infinite counterpart. Uniformly for $s<r\le K$,
+\begin{equation}\label{eq:smooth}
+ \|f'_{rs,K}\|_\infty\le4a_s^2,\qquad
+ \|f''_{rs,K}\|_\infty\le32a_s^3.
+\end{equation}
+The first derivative is globally Lipschitz, with the second interpreted almost
+everywhere. To see this, differentiate an exponential density as a signed
+measure of total variation at most twice its rate. Convolution of two negative
+path phases bounds the first derivative; differentiating two of three phases
+bounds the second by $4\lambda_s\lambda_{s+1}\lambda_{s+2}\le32a_s^3$.
+The only three-phase exception is $K=r=s+1$: the second derivative of
+$\Exp(\lambda_r)-\Exp(\lambda_s)$ has a continuous part bounded by
+$\lambda_r^2\lambda_s$ and an atom of magnitude $\lambda_r\lambda_s$.
+Convolving with the remaining $-\Exp(\lambda_r)$ bounds the result by
+$2\lambda_r^2\lambda_s\le8a_s^3$.
+
+The omitted centered difference $Z=U-U'$ satisfies
+$\E Z^2=2\sigma_K^2$ and $\E|Z|^3=O(a_K^{-3})$. Taylor expansion of the CDF
+using \eqref{eq:smooth}, followed by
+$|f'_{rs,K}(0)-f'_{rs}(0)|\le32a_s^3\E|Z|$, gives
+\[
+ p_{rs}-p_{rs}^{(K)}=-\sigma_K^2 f'_{rs}(0)+O(a_s^3/a_K^3).
+\]
+The weighted error sums to $O(a_K^{-2})$, because
+$\sum_{r\le K}a_r^{-1}\sum_{s<r}a_s^2=O(a_K)$.
+Omitted rows cost $O(a_K^{-2})$ as well: the first two phases of $S_s$ give
+$\Pp(S_s<t)\le a_s^2t^2$, and $\E S_r^2=O(a_r^{-2})$, so row $r$ is
+$O(a_r^{-2})$ after summing the geometric height gaps. Therefore
+\begin{equation}\label{eq:deltaJ}
+ \delta_K=\sigma_K^2\sum_{r=1}^K J_r+O(a_K^{-2}),\qquad
+ J_r=-\sum_{s<r}p_rp_s f'_{rs}(0).
+\end{equation}
+Since $|p_rp_s f'_{rs}(0)|\le4a_s/a_r$, these arguments also show
+$|c(w)-c_{K,K}(w)|=O(B(K+1)4^{-K})$. Substitution in the exact mean identity
+improves the general weighted remainder to $O(Bh)$, as asserted in the theorem.
+
+For the unit-weight coefficient, let $\rho_\epsilon$ be the density of
+$Y_\epsilon=\sum_{j\ge0}\Exp(2^j-\epsilon)$ for $0\le\epsilon\le1/2$.
+Uniformly on this interval,
+\begin{equation}\label{eq:param}
+ \|\rho_\epsilon-\rho\|_1=O(\epsilon),\quad
+ \|\rho'_\epsilon-\rho'\|_\infty=O(\epsilon),\quad
+ \sup_\epsilon\|\rho'_\epsilon\|_\infty<\infty.
+\end{equation}
+For completeness, split off the first three phases with density $u_\epsilon$.
+Their rates lie in compact positive intervals, so differentiation of their
+finite convolutions gives uniformly bounded parameter derivatives of
+$u_\epsilon$ in $L^1$ and $u'_\epsilon$ in sup norm; $u''_\epsilon$ is uniformly
+bounded too. Couple the remaining phases as $E_j/(2^j-\epsilon)$ with
+$E_j\sim\Exp(1)$. Their total mean difference is $O(\epsilon)$.
+Translation of $u_0$ in $L^1$ costs $\|u'_0\|_1$ times that difference;
+translation of $u'_0$ in sup norm costs $\|u''_0\|_\infty$ times it.
+Averaging these estimates proves \eqref{eq:param}.
+
+Scaling $a_rS_r$ and integrating by parts now gives
+\[
+ J_r=\sum_{d=1}^r2^{-d}\int\rho_{1/a_r}(x)
+               \rho'_{1/a_{r-d}}(2^{-d}x)\,dx
+ =J_\infty+O((r+1)2^{-r}),
+\]
+where $J_\infty=\sum_{d\ge1}2^{-d}\int\rho(x)\rho'(2^{-d}x)dx$.
+Indeed the error in each retained term is
+$O(2^{-d}(a_r^{-1}+a_{r-d}^{-1}))$, and omitted gaps have a geometric bound.
+This row error is summable.
+The identity $Y=\Exp(1)+Y'/2$ yields $\rho'(x)=2\rho(2x)-\rho(x)$.
+Set $I_d=\int\rho(x)\rho(2^{-d}x)dx$. Integration by parts gives
+$2^{-d}\int\rho(x)\rho'(2^{-d}x)dx=I_d-I_{d+1}$.
+Also $I_d\to0$ by boundedness and $\rho(0)=0$, while
+$\int\rho'\rho=0$ implies $I_0=I_1$. Thus $J_\infty=\int\rho^2$.
+Equation \eqref{eq:deltaJ} consequently becomes
+\[
+ \delta_K=\frac{K}{12}4^{-K}\int\rho^2+O(4^{-K}).
+\]
+Finally $\sum_{K\ge h}K2^{-K}=2^{1-h}(h+1)$ in the mean remainder gives
+$R_h=\kappa(h+1)+O(1)$ and proves \eqref{eq:logmean}.
 
 \section{A squared-resampling estimate}
 \begin{lemma}\label{lem:resample}
@@ -341,19 +436,27 @@ height-$(K-1)$ counterpart; its own contribution becomes a constant. Hence
 \begin{equation}\label{eq:increment}
  v_K(w)-v_{K-1}(w)=\frac1d\E\Var(W_K(w)\mid\text{two child blocks})\ge0.
 \end{equation}
-Suppose $w\ge0$ is nonzero, and let $s_0$ be the least height appearing in any
-nonzero weight. Every $f_r^w$ for $r<s_0$ is zero, while
-$f_{s_0}^w(t)=\sum_{r>s_0}p_rw_{r,s_0}(1-F_r(t))$.
-Thus $W_{s_0}(w)$ consists only of the root contribution
-$g_{s_0,s_0}^w(X_{\rm root})$. This continuous function is positive at zero
-and tends to zero at infinity, by dominated convergence and the unbounded
-support of each independent $S_r$. It is nonconstant on the exponential
-clock's support. Therefore $v(w)\ge v_{s_0}(w)>0$.
-For signed arrays, the exact criterion $v(w)=0$ iff every $W_K(w)$ is almost
-surely constant follows from monotonicity; a simpler classification is not claimed.
+Suppose $w\ne0$ is a bounded real array, and let $s$ be the least height
+participating in any nonzero weight. Only the root contributes to $W_s(w)$.
+Let $r_0>s$ be the least index with $w_{r_0,s}\ne0$. Using the survival
+coefficients $A_{rk}$ derived in Section~\ref{sec:compute}, its profile is
+\[
+ g_{s,s}^w(x)=\sum_{k\ge r_0}b_ke^{-\lambda_kx},\qquad
+ b_k=L_{s+1}(\lambda_k)\sum_{r=s+1}^kp_rw_{rs}A_{rk},
+\]
+where $L_{s+1}$ is the Laplace transform of $S_{s+1}$. The uniform bound
+$|A_{rk}|\le C2^{-(k-r)(k-r+1)/2}$ implies $|b_k|\le CB2^{-k}$,
+justifying all interchanges by absolute convergence. The slowest coefficient is
+$b_{r_0}=L_{s+1}(\lambda_{r_0})p_{r_0}w_{r_0,s}A_{r_0r_0}\ne0$.
+Consequently $e^{\lambda_{r_0}x}g_{s,s}^w(x)\to b_{r_0}\ne0$, whereas
+$g_{s,s}^w(x)\to0$. This continuous profile is nonconstant on the positive
+half-line, where the root clock has positive density. Thus
+$v(w)\ge v_s(w)>0$. The zero array is the only degenerate scalar case.
 Finally every linear combination of finitely many bounded arrays is bounded.
 The scalar theorem and Cramer--Wold prove joint convergence, and polarization
-of finite variances gives the covariance formula. This completes
+of finite variances gives the covariance formula. Since
+$a^T\Sigma a=v(\sum_i a_iw^{(i)})$, strict positivity proves the stated
+linear-independence criterion. This completes
 Theorem~\ref{thm:main}, except for the geometric tail established next.
 
 \section{A geometric remainder for the variance series}
@@ -583,13 +686,12 @@ The most useful external checks are:
 already implies Theorem~\ref{thm:main};
 \item the uniform conditioning in Lemma~\ref{lem:approx} and the cancellation
 in the derivative estimate \eqref{eq:D};
-\item the nonnegative-weight positivity argument and its exact scope;
+\item the logarithmic mean term and the signed-weight positivity argument;
 \item whether \eqref{eq:secondidentity} admits a convergent second-order
 projection analysis, rather than only a numerical extrapolation.
 \end{enumerate}
 The present result concerns perfect binary shapes. Incomplete levels, unbounded
-weights, quantitative normal approximation, and a simpler classification of
-zero-variance signed arrays remain open here.
+weights, quantitative normal approximation, and the limiting constant after the logarithmic mean term remain open here.
 
 \appendix
 \section{Finite enumeration and elementary background}

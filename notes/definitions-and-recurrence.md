@@ -13,8 +13,13 @@ earlier level is smaller than every value on a later level (layer order).
 If pi is the breadth-first reading of the vertex labels, then exactly
 I=inv(pi)-sum_d inv(pi restricted to level d). The BFS permutation framing is
 used by [Defant (2019)](https://arxiv.org/html/1905.02309v3), following Levin,
-Pudwell, Riehl and Sandberg. Unlike the ordinary inversion statistic in forest
-q-hook formulas, I removes every within-level comparison.
+Pudwell, Riehl and Sandberg. This identity uses the ordinary inversion count
+of that BFS permutation; it does **not** identify BFS total inversions with
+the Björner-Wachs q-hook statistic. At seven nodes, their distribution degrees
+are 9 and 11 respectively, while I has degree 2. The three polynomials are
+checked separately by `inversion_conventions.py`. Comparing I with the
+q-hook quotient compares different statistics, not the two sides of this
+subtraction identity.
 
 Writing level sizes as l_d and subtree sizes as t_v, known counting formulas give
 

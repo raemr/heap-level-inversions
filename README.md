@@ -21,7 +21,8 @@ Read the [self-contained paper draft](paper/heap-inversions.pdf)
 
 For perfect binary trees with n=2^{h+1}-1:
 
-- E[I]=cn^2-beta*n+O((log n)^2), with explicit convergent series for c and beta.
+- E[I]=cn^2-beta*n+kappa*log_2(n)+O(1), with explicit coefficients;
+  kappa=(2/3)*integral rho^2 is approximately 0.2030499037.
 - A product expansion gives a q-series for c and a certified numerical enclosure.
 - Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
 - A block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
@@ -35,8 +36,9 @@ The block limit theorem is newly derived and awaits independent proof review.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
 A bounded-weight extension gives joint Gaussian limits for finitely many
-height-weighted counts. Nonnegative, nonzero weights have positive limiting
-variance. See the [weighted theorem](notes/weighted-limit.md) for its scope.
+height-weighted counts. Every nonzero bounded real array has positive limiting
+variance, including signed arrays; the joint limit is nonsingular exactly
+when the arrays are linearly independent. See the [weighted theorem](notes/weighted-limit.md) for its scope.
 
 ## Read the arguments
 
@@ -45,6 +47,8 @@ variance. See the [weighted theorem](notes/weighted-limit.md) for its scope.
 | Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
+| Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
+| Positivity for signed weights | [Strict positivity](notes/signed-positivity.md) |
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
@@ -76,6 +80,8 @@ python3 concentration.py --verify
 python3 sample_inversions.py --verify --heights 7 --trials 2
 python3 mean_products.py --verify
 python3 mean_correction.py --verify
+python3 logarithmic_mean.py --verify
+python3 inversion_conventions.py
 python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 variance_limit.py --verify
 python3 variance_certificate.py --verify

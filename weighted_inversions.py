@@ -17,6 +17,7 @@ WEIGHTS = {
     'parent_height_leaf': lambda r, s: F((r, s) == (1, 0)),
     'discounted_gap': lambda r, s: F(1, 2**(r-s-1)),
     'signed_gap': lambda r, s: F((-1)**(r-s)),
+    'delayed_signed': lambda r, s: F(1 if (r,s)==(3,2) else -1 if (r,s)==(4,2) else 0),
     'zero': lambda r, s: F(0),
 }
 
@@ -88,7 +89,7 @@ def verify():
     # Three genuinely different calculations: linear-extension frontier,
     # joint exponential races, and direct enumeration of valid labelings.
     for name, weight in WEIGHTS.items():
-        for h in (1, 2, 3):
+        for h in ((1, 2, 3, 4) if name == 'delayed_signed' else (1, 2, 3)):
             actual = frontier_moments(h, weight)
             assert actual == race_moments(h, weight), (name, h)
             if h <= 2:
