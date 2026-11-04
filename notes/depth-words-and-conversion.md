@@ -1,8 +1,7 @@
 # An exact operational meaning: distance to level order
 
-Status: an elementary consequence of standard adjacent-transposition facts
-for linear extensions, specialized here to depth. This should not be presented
-as a new general theorem about linear extensions. The statement holds for any
+An elementary consequence of adjacent-transposition facts for linear
+extensions, specialized to depth. The statement holds for any
 fixed rooted-tree shape with distinct-label min-heaps, including incomplete
 binary trees.
 
@@ -96,7 +95,7 @@ does not rule out a more elaborate relation or an existing equivalent result.
 
 ## Verification
 
-`python rank_swaps.py --verify` enumerates every valid complete binary heap
+`python3 rank_swaps.py --verify` enumerates every valid complete binary heap
 through eight nodes. A multi-source breadth-first search from all LOHs computes
 the true shortest distances in the allowed-swap graph, independently of the
 constructive algorithm. It checks that these distances equal I and verifies

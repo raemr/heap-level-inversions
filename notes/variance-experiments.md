@@ -68,8 +68,8 @@ remains O(n^3 log n).
 ## Reproduce
 
 ```sh
-python concentration.py --verify --max-height 7 > results/concentration.json
-python sample_inversions.py --verify > results/variance-samples.json
+python3 concentration.py --verify --max-height 7 > results/concentration.json
+python3 sample_inversions.py --verify > results/variance-samples.json
 ```
 
 The second command uses the fixed default seed 20261104, adds the height to

@@ -1,7 +1,6 @@
 # Perfect b-ary trees and the large-branching limit
 
-Status: derived here, independently cross-checked computationally for small
-trees, but not externally reviewed. Originality is unknown. Fix an integer
+Fix an integer
 b>=2 and take a perfect tree of height h, with n_h=(b^{h+1}-1)/(b-1).
 
 ## Exact recurrence
@@ -103,13 +102,12 @@ $$0\le Z_b-b(1-e^{-Z_b/b})\le Z_b^2/(2b)$$
 therefore yields b p_10 -> E[Z]=1/2. The (1,0) coefficient in c_b is
 (b-1)^2/b^3, so b^2 c_b -> 1/2, as claimed.
 
-This explains a precise sense in which high branching reduces cross-level
-disorder: its limiting density falls quadratically in b. It says nothing by
-itself about the runtime of heap operations, heap-to-LOH conversion, or X+Y.
+The calculation formalizes the leading parent-level/leaf contribution. It is
+an auxiliary asymptotic, not an algorithmic benefit for heap operations or X+Y.
 
 ## Reproduction
 
-`python perfect_ary.py --verify` checks the generalized phase calculation
+`python3 perfect_ary.py --verify` checks the generalized phase calculation
 against the binary implementation, and checks finite means against a separate
 integer DP for b=3,4,5. The DP is also checked against the hook-length total.
 `results/branching-constants.json` records numerical constants and analytic

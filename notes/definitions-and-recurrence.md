@@ -10,6 +10,12 @@ Same-depth comparisons are excluded. Ancestor pairs never contribute, because
 the labeling is a heap. The statistic is zero precisely when every value on an
 earlier level is smaller than every value on a later level (layer order).
 
+If pi is the breadth-first reading of the vertex labels, then exactly
+I=inv(pi)-sum_d inv(pi restricted to level d). The BFS permutation framing is
+used by [Defant (2019)](https://arxiv.org/html/1905.02309v3), following Levin,
+Pudwell, Riehl and Sandberg. Unlike the ordinary inversion statistic in forest
+q-hook formulas, I removes every within-level comparison.
+
 Writing level sizes as l_d and subtree sizes as t_v, known counting formulas give
 
 $$P_T(0)=\prod_d l_d!,\qquad P_T(1)=\frac{n!}{\prod_v t_v}.$$
@@ -46,8 +52,9 @@ labelings: a nonidentity vertex permutation cannot fix a labeling with distinct
 labels. Thus each coefficient of P_T is divisible by the group order, and
 P_T(q)/|G| enumerates symmetry orbits by I.
 
-For the original restricted swaps, let m be the bottom-level size. Only perfect
-subtrees reaching that bottom level were counted. Their number is
+Define the bottom-reaching subgroup using swaps at internal vertices whose
+subtrees are perfect and reach the deepest occupied level. If that level has
+m vertices, the number of these swap locations is
 
 $$s=\sum_{k\ge1}\lfloor m/2^k\rfloor=m-\operatorname{popcount}(m),$$
 
@@ -58,8 +65,7 @@ For any rooted binary shape, if a(T) counts internal nodes with isomorphic child
 subtrees, the full group has order 2^{a(T)}. This follows by recursively taking
 the two child automorphism groups, with an additional factor 2 exactly when the
 children can be exchanged. Consequently `(P_T(q)-P_T(0))/|G|` counts non-LOH
-orbits graded by inversions. Subtracting s itself from the heap count compares
-different types of quantities and has no such interpretation.
+orbits graded by inversions.
 
 Examples:
 

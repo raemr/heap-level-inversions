@@ -1,77 +1,69 @@
-# Cross-level inversions in binary heaps
+# Cross-level inversions in random heaps
 
-Exploratory mathematics and reproducible computations, developed from a question
-about heap symmetries and layer-ordered heaps. Research notebook, not a claim of
-novelty or a peer-reviewed result. Prepared with AI assistance; proofs should be
-independently reviewed before being cited as new research.
+A min-heap orders ancestors before descendants but leaves much of its rank
+order unspecified. This project studies the remaining disorder *between tree
+levels*, under uniform valid labeling of a fixed tree. For distinct labels,
 
-For a fixed complete binary tree with distinct labels, count pairs `(u,v)` for
-which `depth(u)<depth(v)` but `label(u)>label(v)`. Labels are chosen uniformly
-among **valid min-heaps**, not by heapifying a random array.
+$$I(A)=\#\{(u,v):\operatorname{depth}(u)<\operatorname{depth}(v),\ A(u)>A(v)\}.$$
 
-## Results
+Equivalently, I is the inversion count of the breadth-first reading permutation
+minus all within-level inversions. Ignoring within-level order makes I invariant
+under tree automorphisms. Its zero set is exactly the level-ordered heaps.
 
-- An exact dynamic program for the distribution, including incomplete trees.
-- A compressed level-count recurrence for perfect trees.
-- Symmetry classes obtained by dividing coefficientwise by the automorphism
-  group order; the original bottom-reaching symmetry group is also tracked.
-- A proof that the expected count divided by `n^2` converges to a positive
-  constant along perfect trees, with an explicit convergent series.
-- A finite approximation with a proved truncation bound; floating rounding
-  error is explicitly separate.
-- Matching variance bounds Var(I)=Theta(n^3) on perfect binary trees. I/n^2
-  converges to the mean constant in L2, in probability, and almost surely
-  along perfect-tree heights. The limiting variance coefficient is still open.
-- Extensions to perfect b-ary trees, with constants c_b satisfying
-  b^2 c_b -> 1/2 as b -> infinity (after taking the height limit for each b).
-- An exact interpretation of I as the minimum number of consecutive-rank
-  swaps to reach level order while staying a heap, using standard facts about
-  adjacent swaps of linear extensions.
-- An integer-only uniform sampler, checked against exact distributions;
-  exact variances through n=255 and sampling evidence through n=16,383.
+The mathematical question is how far a random ancestor-respecting ordering is
+from respecting the entire depth hierarchy. I also equals the shortest distance
+to level order when operations exchange consecutive-ranked values and preserve
+heap validity. This is a restricted operation model, not a claim of a useful
+general heap-conversion algorithm. No X+Y advantage follows merely from I.
 
-See [the definitions and recurrence](notes/definitions-and-recurrence.md),
-[the limiting-mean proof](notes/limiting-mean.md),
-[the concentration proof](notes/concentration.md),
-[the sharp variance-order proof](notes/sharp-variance-order.md),
-[the branching-factor extension](notes/branching-factor.md),
-[the variance experiments](notes/variance-experiments.md),
-[the conversion-distance interpretation](notes/depth-words-and-conversion.md), and
-[literature and open questions](notes/literature-and-next-steps.md), and the
-[expanded novelty assessment](notes/novelty-assessment.md).
+## Main results
+
+For perfect binary trees with n=2^{h+1}-1:
+
+- E[I]/n^2 tends to a constant c, with an explicit convergent series.
+- Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
+- I/n^2 tends to c in L2 and in probability.
+
+The exact distribution recurrence provides checks on these calculations.
+The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
+Convergence of Var(I)/n^3 and a central limit theorem remain open.
+
+## Read the arguments
+
+| Topic | Note |
+|---|---|
+| Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
+| Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
+| Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
+| Consecutive-rank swap distance | [Conversion](notes/depth-words-and-conversion.md) |
+| Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
+| Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
+| Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
 
 ## Reproduce
 
-Python 3.10+; standard library only. From the repository root:
+Python 3.10+; standard library only. Use `python3` from the repository root.
 
 ```sh
-python heap_level_inversions.py --verify
-python limit_constant.py --verify
-python limit_constant.py --R 8 --K 16 --exact
-python concentration.py --verify --max-height 7
-python perfect_ary.py --verify
-python sample_inversions.py --verify
-python rank_swaps.py --verify
-python sharp_variance.py --verify
+python3 heap_level_inversions.py --verify
+python3 limit_constant.py --verify
+python3 perfect_ary.py --verify
+python3 rank_swaps.py --verify
+python3 sharp_variance.py --verify
+python3 validate_artifacts.py
 ```
 
-The first command checks brute-force distributions through 8 nodes, hook-length
-totals, LOH constant coefficients and symmetry divisibility through 31 nodes,
-and exact moment agreement. The second checks an independent pair-race
-calculation against the finite-tree mean and evaluates the limiting series.
-The third uses rational arithmetic, giving a fully rigorous but wider enclosure.
-The remaining commands check concentration-bound algebra and exact variances,
-the b-ary generalization, the sampling transition law, and shortest conversion
-distances by an independent graph search. The sampling command also runs the
-larger Monte Carlo experiment; sample fluctuations are not used as test gates.
+The distribution checks include brute force through eight nodes and independent
+counting identities through 31. The swap-distance check uses a separate graph
+search through eight nodes. Exact variances through 255 nodes and exploratory
+samples through 16,383 nodes are stored in `results/`; the Monte Carlo runs
+support conjectures and are not needed for the variance-order proof.
 
-`results/` contains numerical outputs, not evidence of publication novelty.
-There is no CI workflow and no external dependency installation.
+## Status
 
-## Current boundary
-
-The mathematical arguments are written out, but have not received external review.
-The statistic's relation to known weighted linear-extension enumerators remains
-unresolved. No new X+Y algorithm or runtime improvement has been established.
-Convergence of Var(I)/n^3 and a nondegenerate fluctuation law remain open;
-the proved Theta(n^3) order does not settle either of them.
+These are research notes prepared with AI assistance. The arguments require
+independent review; a bounded literature search has not established novelty.
+Classical counts, weighted-inversion terminology, and adjacent-swap facts are
+background. The candidate contribution is the asymptotic analysis of this
+particular statistic under the uniform fixed-shape heap law. There is no claim
+of a new general X+Y algorithm or a demonstrated application of these asymptotics.

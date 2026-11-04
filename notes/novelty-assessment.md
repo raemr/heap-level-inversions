@@ -55,6 +55,21 @@ specialization in these notes is not evidence that none exists.
 
 ## The narrow candidate contribution
 
+Defant, *Proofs of Conjectures about Pattern-Avoiding Linear Extensions*
+([2019, full text](https://arxiv.org/html/1905.02309v3)), explicitly uses the
+breadth-first reading permutation of a k-ary heap, following Levin, Pudwell,
+Riehl and Sandberg. The relation here is exact: I is the BFS permutation's
+inversion count minus the sum of within-level inversion counts. Defant studies
+pattern avoidance, so the shared framing does not by itself identify the
+distribution studied here; it is essential context, not a peripheral citation.
+
+Björner and Wachs, *q-Hook length formulas for forests*, JCTA 52 (1989),
+165-187, [DOI](https://doi.org/10.1016/0097-3165(89)90028-9), is now cited
+directly. Its publisher and university records were found, but full-text
+retrieval returned 403 in this environment. We have read the relevant theorem
+statements in Hivert-Reiner and Billey-Swanson; this is still not a substitute
+for reading the full 1989 paper, and is recorded as a review limitation.
+
 The defensible object of further originality review is this specific package:
 
 1. The depth-weighted inversion distribution under uniform valid labels on

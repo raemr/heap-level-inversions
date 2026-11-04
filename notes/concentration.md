@@ -4,9 +4,7 @@ Update: [sharp-variance-order.md](sharp-variance-order.md) now removes the log
 factor and proves a matching lower bound. The argument below is retained as
 the first, weaker proof; its statements about the remaining gap are historical.
 
-Status: new derivation in this notebook; not independently reviewed, and no
-novelty claim. This extends the [limiting mean](limiting-mean.md) to the random
-variable itself. All labels are distinct and the distribution is uniform over
+This extends the [limiting mean](limiting-mean.md) to the random variable itself. All labels are distinct and the distribution is uniform over
 valid heaps on a fixed perfect binary tree.
 
 ## Result
@@ -91,8 +89,9 @@ $$\mathbb E[(I-I^{(z)})^2]\le13mn^2.$$
 
 ## 4. Efron-Stein and convergence
 
-The [Efron-Stein inequality](https://psdey.web.illinois.edu/math595fa19/lec11.pdf)
-for independent coordinates gives
+The Efron-Stein inequality for independent coordinates gives (see
+[Boucheron-Lugosi-Massart, Chapter 3](https://academic.oup.com/book/26549/chapter-abstract/195072371);
+original source: [Efron-Stein, 1981](https://doi.org/10.1214/aos/1176345462))
 
 $$\operatorname{Var}(I)\le\frac12\sum_{z\ne\mathrm{root}}
 \mathbb E[(I-I^{(z)})^2]
@@ -116,7 +115,7 @@ different heights is needed. This does not assert a natural nested coupling.
 
 ## Verification and remaining gap
 
-`python concentration.py --verify` checks the finite density-sum bound and
+`python3 concentration.py --verify` checks the finite density-sum bound and
 subtree-size identity over a range of heights, then reports exact finite
 variances from the existing counting recurrence. These checks can detect
 algebra or implementation errors; they do not replace review of the proof.

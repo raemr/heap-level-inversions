@@ -1,6 +1,5 @@
 # Limiting mean on perfect binary trees
 
-Status: derivation with proof, not independently reviewed; originality unknown.
 Let T_h be the perfect binary tree of height h, with n_h=2^{h+1}-1 vertices.
 Choose its distinct-label min-heap uniformly, and let I_h be its cross-level
 inversion count as defined in the other note.
@@ -26,6 +25,13 @@ The constant is numerically about 0.027545. The series, not the rounded decimal,
 is the exact specification. This proves E[I_h]=Theta(n_h^2).
 
 ## 1. Uniform heaps from exponential clocks
+
+The sequential generator below is the standard completion-count construction
+specialized using Knuth's tree hook formula. It is not a new sampling rule.
+For primary bibliographic attribution see Björner and Wachs, *q-Hook length
+formulas for forests*, JCTA 52 (1989), 165-187,
+[doi:10.1016/0097-3165(89)90028-9](https://doi.org/10.1016/0097-3165(89)90028-9).
+The exponential clocks are its continuous-time realization.
 
 Heap labelings correspond to linear extensions of the ancestor partial order:
 assign the next smallest label to an available frontier root. If N vertices

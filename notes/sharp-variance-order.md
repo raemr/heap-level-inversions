@@ -1,7 +1,6 @@
 # Sharp variance order on perfect binary trees
 
-Status: proof derived in this notebook, not independently reviewed; novelty
-is still under investigation. This strengthens the earlier concentration note.
+This strengthens the earlier concentration note.
 For n=2^{h+1}-1 with h>=2 and a uniformly chosen distinct-label min-heap,
 
 $$a n^3\le\operatorname{Var}(I_h)\le16n^3,
@@ -111,8 +110,7 @@ deviation has order n^{3/2}; this fact alone does not imply normality.
 The mean and branching-factor results remain unchanged. This note proves
 the matching lower bound only for perfect binary trees.
 
-`python sharp_variance.py --verify` checks the finite algebra and compares
+`python3 sharp_variance.py --verify` checks the finite algebra and compares
 the upper bound with all saved exact variances. It additionally integrates
 the leaf projection for h=2 analytically: g_v(x)=(1/2)e^{-3x}, whose variance
 is 9/448. The sum over four leaves is 9/112, below the full variance 9/20.
-These checks do not replace independent mathematical review.
