@@ -37,7 +37,8 @@ See [the definitions and recurrence](notes/definitions-and-recurrence.md),
 [the branching-factor extension](notes/branching-factor.md),
 [the variance experiments](notes/variance-experiments.md),
 [the conversion-distance interpretation](notes/depth-words-and-conversion.md), and
-[literature and open questions](notes/literature-and-next-steps.md).
+[literature and open questions](notes/literature-and-next-steps.md), and the
+[expanded novelty assessment](notes/novelty-assessment.md).
 
 ## Reproduce
 

@@ -1,5 +1,9 @@
 # Literature and remaining questions
 
+The expanded [novelty assessment](novelty-assessment.md) distinguishes known
+frameworks from the narrower candidate contribution. It adds Degenhardt-Milne
+on weighted inversions and Billey-Swanson on forest q-hook limit laws.
+
 Bounded literature review, 2026-11-04. Absence of an exact match in these searches
 does not establish novelty. The new-to-this-notebook limiting-mean proof needs
 external mathematical review and a fuller prior-art check.
