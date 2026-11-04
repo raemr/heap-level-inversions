@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Height-weighted inversions in uniformly labelled binary heaps},pdfauthor={Raem Rahman}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage{enumitem}
+\setlength{\emergencystretch}{1em}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\ind}{\mathbf 1}
+\title{Height-weighted inversions in uniformly labelled binary heaps}
+\author{Raem Rahman}
+\date{Working draft --- November 4, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a uniformly chosen increasing labelling of a perfect binary tree, we study
+pairs whose label order disagrees with their depth order, excluding pairs at
+the same depth. More generally, each pair receives a fixed bounded real weight
+depending on the heights of its endpoints above the leaves. We derive a
+quadratic mean with a linear correction and prove a variance limit on the
+cubic scale, together with finite-dimensional Gaussian limits. Nonnegative
+nonzero weights give strictly positive limiting variance. The variance
+coefficient is a monotone limit of block projections with an explicit
+geometric remainder. For unit weights, product formulas and directed rounding
+certify the mean and variance constants. An exact residual decomposition
+isolates the unresolved second-order variance problem. The contribution under
+investigation is the particular limit law and its effective coefficients;
+the probabilistic and weighted-inversion frameworks are classical.
+\end{abstract}
+
+\section{Model, question, and relation to prior work}
+Let $T_h$ be the rooted perfect binary tree of height $h$, with
+$n=2^{h+1}-1$ vertices. A heap is a bijection $A:T_h\to\{1,\ldots,n\}$ such that
+$A(u)<A(v)$ whenever $u$ is a proper ancestor of $v$. We choose $A$ uniformly
+among these bijections. This is a uniform linear extension of the ancestor
+partial order, not the output law of heapifying a uniform random array.
+Write $r(u)=h-\operatorname{depth}(u)$ for height above the leaves.
+For a fixed array $w=(w_{rs}:r>s\ge0)$ with $B=\sup_{r>s}|w_{rs}|<\infty$, put
+\begin{equation}\label{eq:stat}
+ I_h(w)=\sum_{r(u)>r(v)}w_{r(u),r(v)}\ind\{A(u)>A(v)\}.
+\end{equation}
+The array is independent of $h$. Ancestor pairs contribute zero. We write
+$I_h$ for unit weights. This statistic asks how much order by depth disagrees
+with a uniformly selected ancestor-respecting order. Bounded weights can
+isolate adjacent levels or discount large height gaps. No algorithmic
+application of the asymptotics is established.
+
+Breadth-first readings of heaps as permutations already occur in
+Levin--Pudwell--Riehl--Sandberg \cite{levin} and Defant \cite{defant}.
+Our unweighted statistic is the inversion count of that reading minus
+within-level inversions. Pair-weighted inversions, including restrictions
+to subsets of permutations, are an established framework \cite{degenhardt}.
+The tree hook formula and its forest refinements are classical \cite{bw}.
+The distribution here is not the ordinary forest $q$-hook quotient: at $n=7$
+its counting polynomial is $48+24q+8q^2$, with variance $9/20$, whereas
+$[7]_q!/([7]_q[3]_q^2)$ has degree $11$ and variance $23/4$.
+Thus the forest limit laws in \cite{billey} do not apply by identifying those
+two distributions. This does not exclude a different specialization of a
+more general theorem. The present draft makes no priority claim.
+
+The proof uses independent exponential clocks, an Efron--Stein residual
+bound \cite{efron}, and classical order-two projection theory \cite{hoeffding}.
+The model-specific steps are the squared-resampling estimate, the uniform
+block approximation, and the coefficient calculations. All of these are
+proved below. Computational checks supplement rather than establish the
+asymptotic arguments.
+
+\section{Main theorem and coefficient definitions}
+Set $\lambda_r=2^{r+1}-1$, $p_r=2^{-r-1}$, and
+\[
+ S_r=\sum_{j=r}^{\infty}E_j,\qquad E_j\sim\Exp(\lambda_j)
+ \quad\hbox{independently}.
+\]
+These sums converge almost surely and in $L^1$. Let $F_r$ and $\rho_r$ denote
+their CDFs and densities. Primes denote independent copies of whole paths.
+Define
+\begin{align}
+ c(w)&=\sum_{r>s}p_rp_s w_{rs}\Pp(S_s'<S_r),\label{eq:c}\\
+ f_r^w(t)&=\sum_{s<r}p_sw_{rs}F_s(t)
+            +\sum_{s>r}p_sw_{sr}(1-F_s(t)).\label{eq:profile}
+\end{align}
+For $K\ge r$, write $S_r^{(K)}=\sum_{j=r}^K E_j$, and define
+$c_{K,K}(w)$ by cutting the two paths in \eqref{eq:c} at $K$ and retaining
+$r\le K$. In particular $c_{0,0}(w)=0$.
+
+In an independent height-$K$ block let $X_u\sim\Exp(\lambda_{r(u)})$,
+and let $P_u$ be the sum from its root through $u$, including both endpoints.
+With $A_K\sim S_{K+1}$ independent of the block, put
+\begin{equation}\label{eq:block}
+ g_{K,r}^w(x)=\E f_r^w(A_K+x),\quad
+ W_K(w)=\sum_{u\in T_K}g_{K,r(u)}^w(P_u),\quad
+ v_K(w)=2^{-K-1}\Var W_K(w).
+\end{equation}
+The expectation over $A_K$ is inside each $g$: $W_K$ depends only on block clocks.
+
+\begin{theorem}\label{thm:main}
+For every fixed bounded real array $w$,
+\begin{align}
+ \E I_h(w)&=c(w)n^2-\beta(w)n+O(Bh^2),\label{eq:mean}\\
+ \frac{\Var I_h(w)}{n^3}&\longrightarrow v(w),\qquad
+ \frac{I_h(w)-c(w)n^2}{n^{3/2}}\xrightarrow{d}N(0,v(w)).\label{eq:clt}
+\end{align}
+Here $\beta(w)=2\sum_{K\ge0}2^K(c(w)-c_{K,K}(w))$ converges absolutely, and
+\begin{equation}\label{eq:tail}
+ 0\le v_K(w)\uparrow v(w)\le16B^2,\qquad
+ v(w)-v_K(w)\le B^2\min\left\{
+ \frac{2K^2+9K+15}{2^{K+1}},\frac{28232}{3\,4^K}\right\}.
+\end{equation}
+If $w$ is nonnegative and nonzero, then $v(w)>0$; the same holds for
+nonpositive nonzero arrays. For general signed arrays zero variance is allowed.
+For any finite collection of bounded arrays, the normalized statistics in
+\eqref{eq:clt} converge jointly to a centered Gaussian vector with covariance
+\[
+ \Sigma_{ij}=\tfrac12\{v(w^{(i)}+w^{(j)})-v(w^{(i)})-v(w^{(j)})\}.
+\]
+\end{theorem}
+There is no assertion here for incomplete trees, $h$-dependent weights,
+unbounded weights, or a process indexed by all arrays.
+
+For unit weights, the certified intervals obtained in Section~\ref{sec:compute} are
+\begin{align*}
+ 0.027545071034415858&<c<0.027545071034417882,\\
+ 0.194728829890971617&<\beta<0.194728831022249200,\\
+ 0.003348930699892714548985998&<v
+ <0.003348930699892714548986117.
+\end{align*}
+In particular $I_h/n^2\to c$ in $L^2$ and probability. We do not assert an
+almost-sure statement without specifying a coupling across heights.
+
+\section{Clock representation and the mean}
+\begin{lemma}\label{lem:clocks}
+Assign independent clocks $X_u\sim\Exp(t_u)$, where $t_u$ is the size of the
+subtree rooted at $u$. Start a vertex's clock when its parent finishes.
+Ordering completion times gives a uniform heap.
+\end{lemma}
+\begin{proof}
+For a forest with $N$ vertices, the number of increasing labellings is
+$N!/\prod_u t_u$. Removing an available root $u$ therefore gives the next-choice
+probability $t_u/N$. Available subtree sizes sum to $N$. The memoryless
+property of independent exponential clocks gives precisely these probabilities
+at each step. The hook formula itself follows inductively by interleaving the
+linear extensions of the root's child subtrees. This is the standard sequential
+generator in continuous time.
+\end{proof}
+
+For two incomparable vertices of heights $r>s$ whose lowest common ancestor
+has height $\ell$, common clock terms cancel. Their private times have laws
+$S_r^{(\ell-1)}$ and $(S_s^{(\ell-1)})'$. There are
+$2^{h+\ell-r-s-1}$ such ordered pairs. Hence
+\begin{equation}\label{eq:meanfinite}
+ \E I_h(w)=2^{h+2}\sum_{K=0}^{h-1}2^K c_{K,K}(w).
+\end{equation}
+The infinite formula \eqref{eq:c} follows either from this identity or by
+summing fixed LCA depths and using dominated convergence.
+
+We record effective estimates to justify the stronger mean expansion.
+For $r>s$, $\Pp(S_s'<S_r)\le\lambda_s\E S_r$, because $S_s'$ contains an
+independent $\Exp(\lambda_s)$ term. Also
+$\E S_r\le2^{-r}/(1-2^{-r-1})$. The omitted rows $r>R$ of the unit-weight mean
+are therefore at most
+\begin{equation}\label{eq:outer}
+ B_R=\frac{3R+4}{18\,4^R(1-2^{-R-2})}.
+\end{equation}
+Indeed the $r$th row is at most $r4^{-r}/[2(1-2^{-r-1})]$, and
+$\sum_{r>R}r4^{-r}=(3R+4)/(9\,4^R)$.
+
+The density of $\Exp(a)-\Exp(b)$ is continuous and globally $ab$-Lipschitz.
+Convolution preserves this bound. If $D=S_r^{(K)}-(S_s^{(K)})'$ and the
+omitted difference is $Z=U-U'$, then $\E Z=0$ and
+$\E Z^2\le(2/3)4^{-K}$. The first-order CDF expansion with Lipschitz density
+gives
+\begin{equation}\label{eq:pathmean}
+ |\Pp(D+Z>0)-\Pp(D>0)|\le\frac{\lambda_r\lambda_s}{3}4^{-K}.
+\end{equation}
+Since $p_rp_s\lambda_r\lambda_s<1$, truncating at rows $R$ and path cutoff $K$
+costs at most $B[B_R+R(R+1)/(6\,4^K)]$. In particular
+\begin{equation}\label{eq:meanerror}
+ |c(w)-c_{K,K}(w)|\le
+ \frac{B(9K^2+21K+16)}{54}\,4^{-K}\qquad(K\ge0).
+\end{equation}
+This proves absolute convergence of $\beta(w)$. Summing \eqref{eq:meanfinite}
+with $d=n+1=2^{h+1}$ gives the exact identity
+\[
+ \E I_h(w)=c(w)n^2-\beta(w)n-(\beta(w)+c(w))+R_h(w),
+ \quad R_h(w)=2^{h+2}\sum_{K=h}^{\infty}2^K(c(w)-c_{K,K}(w)).
+\]
+Geometric summation of \eqref{eq:meanerror} yields
+\[
+ |R_h(w)|\le\frac{4B}{27}(9h^2+39h+64),\qquad
+ \left|\beta(w)-2\sum_{K=0}^J2^K(c(w)-c_{K,K}(w))\right|
+ \le\frac{B(9J^2+57J+112)}{27\,2^J}.
+\]
+This proves \eqref{eq:mean} and allows the centering used in \eqref{eq:clt}.
+
+\section{A squared-resampling estimate}
+\begin{lemma}\label{lem:resample}
+If a clock at height $k$ is independently resampled, then
+\[
+ \E[(I_h(w)-I_h^{(z)}(w))^2]\le2B^2n^2(1+k+2k^2).
+\]
+Consequently $\Var I_h(w)\le16B^2n^3$.
+\end{lemma}
+\begin{proof}
+Let the resampled vertex $z$ root a subtree of size $m$. All its completion
+times shift by $D=X_z'-X_z$, with $\E|D|=1/m$ and $\E D^2=2/m^2$.
+Only incomparable boundary-crossing pairs can change. Pairs with inside
+endpoint $z$ number at most $n$. For a proper descendant $u$, let $B_u$
+count the changed comparisons with outside vertices. Conditioning on the
+resampled clocks, the old difference has density at most $t_u$, so
+$\E B_u\le nt_u/m$ and $\E B_u^2\le n^2t_u/m$.
+
+For distinct proper descendants $u,u'$ and outside endpoints $v,v'$, condition
+on all clocks except $X_u,X_{u'}$. The coefficient matrix of
+$(T_u-T_v,T_{u'}-T_{v'})$ in these two clocks is
+\[
+ \begin{pmatrix}1&\ind\{u'\text{ ancestor of }u\}\\
+ \ind\{u\text{ ancestor of }u'\}&1\end{pmatrix}.
+\]
+Outside paths contain neither inside clock, and the determinant is one.
+The joint density is therefore at most $t_ut_{u'}$. Two sign changes require
+a rectangle of area $D^2$, whence
+$\E B_uB_{u'}\le2n^2t_ut_{u'}/m^2$. If $S=\sum_{u\ne z,\,u\succeq z}t_u$,
+counting ancestor-descendant incidences gives $S\le mk$. Thus
+$\E(\sum_u B_u)^2\le n^2(k+2k^2)$. Multiplying changed indicators by weights
+costs at most $B$ in absolute value, proving the first claim.
+Efron--Stein then gives
+\[
+ \Var I_h(w)\le B^2n^2 2^h\sum_{k\ge0}2^{-k}(1+k+2k^2)
+ =16B^2 2^h n^2\le16B^2n^3.
+\]
+\end{proof}
+
+\section{Block approximation and the Gaussian limit}
+Fix $K<h$, put $d=2^{K+1}$ and $M=2^{h-K}$, so $n=dM-1$. The bottom $K+1$
+levels form $M$ independent height-$K$ clock blocks $Z_1,\ldots,Z_M$.
+Let $\mathcal B_{h,K}$ be their sigma-field and
+$J_{h,K}=\E[I_h(w)\mid\mathcal B_{h,K}]$.
+Conditional Efron--Stein applied to the remaining upper clocks, followed by
+Lemma~\ref{lem:resample}, gives
+\begin{equation}\label{eq:residual}
+ \E(I_h(w)-J_{h,K})^2\le B^2n^2 2^h
+ \sum_{k>K}2^{-k}(1+k+2k^2).
+\end{equation}
+The sum equals $2^{-K}(2K^2+9K+15)$.
+
+Let $H_K^w(z,z')$ be the weighted cross-block inversion sum averaged over
+independent shifts $A,A'\sim S_{K+1}$. It is a bounded symmetric kernel.
+The comparisons with vertices above the blocks give the unary function
+\[
+ B_K^w(z)=\sum_{u\in T_K}\sum_{s>K}2^{K-s}w_{s,r(u)}
+ \Pp(A+P_u<S_s').
+\]
+Put
+\[
+ Q_{h,K}=\sum_{i<j}H_K^w(Z_i,Z_j)+M\sum_iB_K^w(Z_i).
+\]
+\begin{lemma}\label{lem:approx}
+There is a deterministic $C_{h,K}$ such that, uniformly in bottom clocks,
+\[
+ |J_{h,K}-C_{h,K}-Q_{h,K}|
+ \le Bn[(4\lambda_{K+1}+1)h+2^{K+1}].
+\]
+\end{lemma}
+\begin{proof}
+Upper-upper comparisons have constant conditional expectation. Within-block
+comparisons total at most $BM(d-1)^2$. For endpoints in different blocks,
+with LCA height $\ell$, the private upper paths run from $K+1$ to $\ell-1$.
+Replacing them by independent infinite paths adds tails with combined mean at
+most $2^{2-\ell}$. If $\ell\ge K+2$, the finite difference includes an
+independent signed $\Exp(\lambda_{K+1})$ term, hence has density at most
+$\lambda_{K+1}$, uniformly in the fixed bottom clocks. The comparison changes
+by at most $4\lambda_{K+1}2^{-\ell}$. For sibling blocks $\ell=K+1$, use the
+bound one, which is also below this expression. The same estimate holds for
+a lower endpoint and an incomparable upper endpoint: its lower branch still
+contains that exponential term. At LCA height $\ell$ the number of endpoint
+pairs is at most $2^{h+\ell}$, so the sum of these errors is at most
+$4B\lambda_{K+1}h2^h$.
+
+Height $s>K$ has $M2^{K-s}$ vertices, explaining the unary multiplicity.
+Treating ancestors as independent outside endpoints overcounts at most $nh$
+pairs. Extending outside heights beyond $h$ costs at most
+$BM^2(d-1)\sum_{s>h}2^{K-s}=BM(d-1)$. Combining this with the within-block
+bound and enlarging $2^h$ to $n$ proves the claim.
+\end{proof}
+
+For iid blocks $Z,Z'$, define the centered first projection
+$h_1(Z)=\E[H_K^w(Z,Z')\mid Z]-\E H_K^w(Z,Z')$ and centered unary term $b(Z)$.
+The elementary order-two decomposition is
+\[
+ Q_{h,K}-\E Q_{h,K}=(M-1)\sum_i h_1(Z_i)+M\sum_i b(Z_i)+R_M,
+ \qquad \E R_M^2=O_K(B^2M^2).
+\]
+To verify the variance bound, subtract both first projections from each pair
+kernel. Distinct degenerate kernels are uncorrelated, even when their index
+pairs share one block, by conditioning on that block. There are $O(M^2)$
+terms and each is bounded for fixed $K$.
+
+A shifted block endpoint of height $s$ has exactly law $S_s$ and multiplicity
+$2^{K-s}=dp_s$. Including the upper-height unary terms therefore yields
+\begin{equation}\label{eq:projection}
+ \E[H_K^w(Z,Z')\mid Z]+B_K^w(Z)=d W_K(w).
+\end{equation}
+The leading centered sum is consequently $Md\sum_i(W_K(Z_i)-\E W_K)$,
+up to a sum of $M$ bounded centered terms. Lemma~\ref{lem:approx} has centered
+$L^2$ error $O_K(Bnh)=o(n^{3/2})$. The iid CLT and its variance calculation give
+\begin{equation}\label{eq:fixedK}
+ \frac{\Var J_{h,K}}{n^3}\to v_K(w),\qquad
+ \frac{J_{h,K}-\E I_h(w)}{n^{3/2}}\xrightarrow{d}N(0,v_K(w)).
+\end{equation}
+
+The sigma-fields $\mathcal B_{h,K}$ are nested. Thus $v_K(w)$ increases and is
+bounded by $16B^2$. Orthogonality of conditional expectation and
+\eqref{eq:residual} give
+\[
+ v_K(w)\le\liminf_h\frac{\Var I_h(w)}{n^3}
+ \le\limsup_h\frac{\Var I_h(w)}{n^3}
+ \le v_K(w)+\frac{B^2(2K^2+9K+15)}{2^{K+1}}.
+\]
+Taking $K\to\infty$ proves the variance limit and the first remainder bound.
+For each real $t$, the difference of characteristic functions of the centered
+full and conditional statistics is bounded in limsup by $|t|$ times the square
+root of that remainder. Apply \eqref{eq:fixedK}, then let $K\to\infty$, to obtain
+the scalar CLT. The mean estimate gives the stated centering.
+
+\subsection{Nondegeneracy and joint convergence}
+Averaging the root clock in $W_K$ converts each descendant profile into its
+height-$(K-1)$ counterpart; its own contribution becomes a constant. Hence
+\begin{equation}\label{eq:increment}
+ v_K(w)-v_{K-1}(w)=\frac1d\E\Var(W_K(w)\mid\text{two child blocks})\ge0.
+\end{equation}
+Suppose $w\ge0$ is nonzero, and let $s_0$ be the least height appearing in any
+nonzero weight. Every $f_r^w$ for $r<s_0$ is zero, while
+$f_{s_0}^w(t)=\sum_{r>s_0}p_rw_{r,s_0}(1-F_r(t))$.
+Thus $W_{s_0}(w)$ consists only of the root contribution
+$g_{s_0,s_0}^w(X_{\rm root})$. This continuous function is positive at zero
+and tends to zero at infinity, by dominated convergence and the unbounded
+support of each independent $S_r$. It is nonconstant on the exponential
+clock's support. Therefore $v(w)\ge v_{s_0}(w)>0$.
+For signed arrays, the exact criterion $v(w)=0$ iff every $W_K(w)$ is almost
+surely constant follows from monotonicity; a simpler classification is not claimed.
+Finally every linear combination of finitely many bounded arrays is bounded.
+The scalar theorem and Cramer--Wold prove joint convergence, and polarization
+of finite variances gives the covariance formula. This completes
+Theorem~\ref{thm:main}, except for the geometric tail established next.
+
+\section{A geometric remainder for the variance series}
+We give the details because the sharper remainder supports the numerical
+certificate and the second-order reduction.
+
+First,
+\begin{equation}\label{eq:density}
+ \sup_{t>0}\sum_{s\ge0}p_s\rho_s(t)\le12.
+\end{equation}
+The first two exponential summands bound $\rho_s(t)$ by
+$\lambda_s\lambda_{s+1}t$. Separating the first summand instead gives
+\[
+ \rho_s(t)\le\lambda_se^{-\lambda_st}
+ \prod_{j>s}\frac{\lambda_j}{\lambda_j-\lambda_s}
+ \le4\lambda_se^{-\lambda_st}.
+\]
+The product is $1/\prod_{j=1}^{s+1}(1-2^{-j})<4$: the infinite denominator
+is at least $(1-1/2)(1-1/4)(1-1/8)(1-\sum_{j\ge4}2^{-j})=147/512$.
+Consequently $p_s\rho_s(t)\le4\min(2^st,e^{-2^st})$. Split at the first $s$
+with $2^st\ge1$. The smaller arguments sum to less than $8$, and the larger
+ones to at most $4$, using $e^{-2^j}\le2^{-j-1}$. This proves \eqref{eq:density}.
+It follows that $|(f_r^w)'|,|(g_{K,r}^w)'|\le C:=12B$ almost everywhere.
+
+Let $D_K=\sum_u(g_{K,r(u)}^w)'(P_u)$ and $d=2^{K+1}$.
+A bounded function $|q|\le C$ averaged after an independent
+$\Exp(\lambda)$ shift is $2C\lambda$-Lipschitz, as differentiation of its
+integral gives $b'=\lambda(b-q)$ almost everywhere.
+For incomparable endpoints of heights $r,s$ and LCA height $\ell$, their
+common path $U$ has variance at most $(4/3)4^{-\ell}$. Conditional means of
+the derivative contributions are $2C\lambda_r$- and $2C\lambda_s$-Lipschitz,
+and the private paths are independent. Thus their covariance in absolute
+value is at most $(16/3)C^2\lambda_r\lambda_s4^{-\ell}$.
+There are $2^{K+\ell-r-s-1}$ ordered pairs of this type. Summing $r,s<\ell$
+and then $\ell$, using $\sum\ell^22^{-\ell}=6$, bounds their contribution by
+$32C^2d$.
+
+For an ancestor of height $r$ and descendant of height $s<r$, the ancestor
+contribution has standard deviation at most $C$. The descendant's conditional
+mean given the ancestor path is $2C\lambda_s$-Lipschitz. Since that path's
+standard deviation is at most $2\,2^{-r}$, the covariance is at most
+$8C^2 2^{s-r}$. Multiplicity $2\,2^{K-s}$ and
+$\sum r2^{-r}=2$ bound these terms by $16C^2d$. Diagonal terms add at most
+$C^2d$. Therefore $\Var D_K\le49C^2d$.
+
+The complete shifted marginal is $S_r$, so
+\[
+ \E D_K=d\sum_{r\le K}p_r\left(
+ \sum_{s<r}p_sw_{rs}\int\rho_r\rho_s
+ -\sum_{s>r}p_sw_{sr}\int\rho_r\rho_s\right).
+\]
+All terms with both indices at most $K$ cancel. The remainder is at most
+$B(K+1)$, because $\int\rho_r\rho_s\le\lambda_r$, $p_r\lambda_r\le1$, and
+$\sum_{s>K}p_s=1/d$. Since $(K+1)^2\le2d$,
+\begin{equation}\label{eq:D}
+ \E D_K^2\le(49\cdot144+2)B^2d=7058B^2d.
+\end{equation}
+For bounded absolutely continuous $F$ with bounded derivative and
+$X\sim\Exp(\lambda)$, integration by parts and Cauchy--Schwarz imply
+\[
+ \Var F(X)\le\E(F(X)-F(0))^2\le\frac4{\lambda^2}\E F'(X)^2.
+\]
+Indeed put $G=F-F(0)$ in
+$\int G^2\lambda e^{-\lambda x}dx=2\int GG'e^{-\lambda x}dx$.
+Condition on the children and vary the root clock in \eqref{eq:increment}.
+Its derivative is $D_K$, so \eqref{eq:D} yields
+$v_K-v_{K-1}\le28232B^2 4^{-K}$. Summing over indices greater than $K$
+proves the second bound in \eqref{eq:tail}.
+
+\section{Products, certificates, and verification}\label{sec:compute}
+For a finite path, partial fractions give
+\[
+ \Pp(S_r^{(L)}>t)=\sum_{k=r}^L A_{rk}^{(L)}e^{-\lambda_kt},\qquad
+ A_{rk}^{(L)}=\prod_{\substack{j=r\\j\ne k}}^L
+ \frac{\lambda_j}{\lambda_j-\lambda_k}.
+\]
+Consequently
+\[
+ \Pp((S_s^{(L)})'<S_r^{(L)})
+ =\sum_{k=r}^L A_{rk}^{(L)}\prod_{j=s}^L\frac{\lambda_j}{\lambda_j+\lambda_k}.
+\]
+Write $(a;q)_m=\prod_{j=0}^{m-1}(1-aq^j)$ and $q=1/2$.
+Factoring the rate differences gives
+\[
+ A_{rk}^{(L)}=
+ \frac{(-1)^{k-r}q^{(k-r)(k-r+1)/2}(q^{r+1};q)_{L-r+1}}
+ {(1-q^{k+1})(q;q)_{k-r}(q;q)_{L-k}}.
+\]
+Thus the infinite coefficient and Laplace factor are
+\[
+ A_{rk}=\frac{(-1)^{k-r}q^{(k-r)(k-r+1)/2}}
+ {(1-q^{k+1})(q;q)_r(q;q)_{k-r}},\quad
+ L_s(\lambda_k)=\frac{(q^{s+1};q)_\infty}
+ {((2-q^{-k-1})q^{s+1};q)_\infty}.
+\]
+In particular
+\[
+ c=\frac14\sum_{r=1}^{\infty}\sum_{s<r}q^{r+s}
+       \sum_{k=r}^{\infty}A_{rk}L_s(\lambda_k).
+\]
+The finite coefficients are bounded uniformly by a constant times
+$q^{(k-r)(k-r+1)/2}$, because $(q;q)_\infty>0$. This summable bound, followed
+by the summable outer weights, justifies the limits. No reduction to an
+elementary constant or a single named special function is asserted.
+
+For stable certification we instead use positive phase races. If two serial
+paths have current exponential rates $a,b$, the probability of either desired
+finish order satisfies a recurrence with weights $a/(a+b),b/(a+b)$ and
+boundary values zero and one. Fixed-point lower and upper endpoints are
+rounded outward at each positive weighted sum. The mean certificate uses
+$R=26,L=80$, 160 bits, and adds \eqref{eq:outer} and \eqref{eq:pathmean}.
+The beta certificate uses its absolute tail bound after $J=40$.
+
+For variance, cut all infinite paths at $L>K$. Apart from a constant the
+profile is a finite exponential sum $g_{K,r}^{w,L}(x)=\sum_a c_{r,a}e^{-ax}$,
+where $a$ runs through $\lambda_0,\ldots,\lambda_L$. For the sum $V_k(t)$ over
+a subtree of height $k$ with common incoming shift $t$, write
+\[
+ \E V_k(t)=\sum_a m_{k,a}e^{-at},\qquad
+ \Var V_k(t)=\sum_{a,b}C_{k,ab}e^{-(a+b)t}.
+\]
+Independence of the two child subtrees and their common root clock gives,
+with $D_{k,a}=c_{k,a}+2m_{k-1,a}$ and zero initial coefficients,
+\begin{align*}
+ m_{k,a}&=\frac{\lambda_k}{\lambda_k+a}D_{k,a},\\
+ C_{k,ab}&=\frac{2\lambda_k}{\lambda_k+a+b}C_{k-1,ab}
+ +D_{k,a}D_{k,b}\frac{\lambda_kab}
+ {(\lambda_k+a+b)(\lambda_k+a)(\lambda_k+b)}.
+\end{align*}
+Then $v_{K,L}=2^{-K-1}\sum_{a,b}C_{K,ab}$. Signed fixed-point interval
+arithmetic encloses this recurrence. Cutting paths changes each profile by
+at most $B\epsilon$, where
+$\epsilon=(2\lambda_{K+1}+1/2)2^{-L}$: the shift contains an exponential of
+rate $\lambda_{K+1}$, the omitted shifts and outside paths have total mean
+at most $2^{1-L}$, and the omitted height mass is $2^{-L-1}$.
+Since $\sqrt{v_K}\le4B$, the variance difference is at most
+\[
+ |v_{K,L}-v_K|\le B^2(8\sqrt{2^{K+1}}\epsilon+2^{K+1}\epsilon^2).
+\]
+Adding this and \eqref{eq:tail} to the arithmetic enclosure certifies the
+unit-weight variance interval above with $K=48,L=176$, 320 bits.
+
+Independent checks include valid-label enumeration, frontier recurrences,
+joint races on ancestor-closed unions of at most four paths, and a pair-type
+Laplace calculation distinct from the subtree recurrence. Exact finite
+variances through $n=511$ agree between frontier and marked-path-orbit
+calculations. Weighted checks include positive, signed, and zero arrays.
+The repository records exact rational endpoints and commands, rather than
+using Monte Carlo to justify asymptotics.
+
+\section{The second-order variance problem}\label{sec:second}
+The estimate $v-v_K=O(4^{-K})$ does not itself prove a finite-$n$ correction
+for $\Var I_h$. We isolate that issue exactly, for unit weights.
+On the space of pairs $(r,t)$ define the symmetric kernel
+\[
+ k((r,x),(s,y))=\begin{cases}
+ \ind\{x>y\},&r>s,\\
+ \ind\{y>x\},&s>r,\\0,&r=s.
+ \end{cases}
+\]
+Let $\mu=\sum_{r\ge0}p_r\mathcal L(r,S_r)$, so $\int k(x,y)d\mu(y)=f_r(t)$
+and $\iint k\,d\mu\,d\mu=2c$. Set $d=n+1$ and introduce a single independent
+common shift $A_h\sim S_{h+1}$ for the whole finite tree. Let
+$\mathcal M_h=\sum_u\delta_{(r(u),A_h+P_u)}$ and
+$Z_h=\mathcal M_h-d\mu$. The common shift does not change comparisons, hence
+$I_h=\tfrac12\iint k\,d\mathcal M_h\,d\mathcal M_h$ exactly. Expanding yields
+\[
+ I_h=d\sum_u f_{r(u)}(A_h+P_u)-d^2c
+       +\tfrac12\iint k\,dZ_h\,dZ_h.
+\]
+Average only over $A_h$, conditional on all finite-tree clocks, and define
+$\mathcal R_h=\E[\tfrac12\iint k\,dZ_h\,dZ_h\mid\text{finite clocks}]$.
+This $\mathcal R_h$ is distinct from the mean remainder in Section 3.
+The measure $Z_h$ is not centered at its expectation, so no iid degeneracy
+property is claimed for this quadratic term. Then
+\begin{equation}\label{eq:secondidentity}
+ I_h=dW_h-d^2c+\mathcal R_h,\qquad
+ \Var I_h=d^3v_h+2d\Cov(W_h,\mathcal R_h)+\Var \mathcal R_h.
+\end{equation}
+Write $a_h=\Cov(W_h,\mathcal R_h)/d$ and $b_h=\Var \mathcal R_h/d^2$.
+By the geometric tail, $d^3(v-v_h)=O(d)$, so
+\begin{equation}\label{eq:gammaequiv}
+ \frac{\Var I_h-vn^3}{n^2}
+ =3v+\frac{d^2}{n^2}(2a_h+b_h)+o(1).
+\end{equation}
+Thus the proposed law $\Var I_h=vn^3-\gamma n^2+o(n^2)$ is equivalent to
+convergence of $2a_h+b_h$; if $a_h\to a$ and $b_h\to b$, then
+$\gamma=-3v-2a-b$. Neither limit is proved here. The unresolved part is now
+explicitly the quadratic residual and its covariance with the first projection.
+
+The mixed covariance can be computed without another four-path enumeration.
+For a vertex path $P_z$ and $a>0$, exponential tilting gives
+\[
+ \Cov(e^{-aP_z},I_h)=\left(\prod_{j=r(z)}^h
+ \frac{\lambda_j}{\lambda_j+a}\right)
+ (\E_{z,a}I_h-\E I_h),
+\]
+where $\E_{z,a}$ adds $a$ to the clock rate of every vertex on $z$'s root path.
+Every pair probability under that tilted law is a positive two-path race.
+Summing against the profile coefficients gives $\Cov(W_{h,L},I_h)$.
+Combining it with exact $\Var I_h$ and the certified $v_h$ separates $a_h,b_h$.
+The script checks this tilting computation against a full frontier race at
+seven nodes. Finite data remain evidence, not a proof of the expansion.
+The following rounded displays come from outward intervals; none is a limiting
+value.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & $a_h$ & $b_h$ & $2a_h+b_h$\\
+\midrule
+127 & $-0.0357023041156$ & $0.0414830400659$ & $-0.0299215681653$\\
+255 & $-0.0371246917189$ & $0.0432074753962$ & $-0.0310419080416$\\
+511 & $-0.0378930092673$ & $0.0441363725511$ & $-0.0316496459835$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{Reproducibility and questions for review}
+The source, exact data, and standard-library Python scripts are in
+\url{https://github.com/raemr/heap-level-inversions}. Run the README verification
+commands with \texttt{python3}. The manuscript is built with
+\texttt{pdflatex}; the repository supplies a build script.
+The most useful external checks are:
+\begin{enumerate}
+\item whether a prior weighted-linear-extension or dependent-pair limit theorem
+already implies Theorem~\ref{thm:main};
+\item the uniform conditioning in Lemma~\ref{lem:approx} and the cancellation
+in the derivative estimate \eqref{eq:D};
+\item the nonnegative-weight positivity argument and its exact scope;
+\item whether \eqref{eq:secondidentity} admits a convergent second-order
+projection analysis, rather than only a numerical extrapolation.
+\end{enumerate}
+The present result concerns perfect binary shapes. Incomplete levels, unbounded
+weights, quantitative normal approximation, and a simpler classification of
+zero-variance signed arrays remain open here.
+
+\appendix
+\section{Finite enumeration and elementary background}
+For any fixed rooted shape, the number of heaps is $n!/\prod_u t_u$.
+The number with no cross-level inversions is $\prod_j w_j!$, where $w_j$
+is the number of vertices at depth $j$: consecutive rank blocks must occupy
+successive levels, and the order within each level is arbitrary. Distinct-label
+automorphisms act freely and preserve height-weighted counts. These facts are
+background, not contributions of the limit theorem. The minimum adjacent-rank
+sorting distance of the depth word is its ordinary inversion count; the heap
+constraint adds no obstruction at a descent.
+
+An exact enumeration uses available-subtree types, with type carrying depth
+and child types. A frontier state records each type's multiplicity. Assigned
+depth counts are recovered by subtracting the frontier subtree histograms from
+the total level widths. If a new vertex has height $r$, its added weighted
+inversions are $\sum_{s<r}a_sw_{rs}$, where $a_s$ is the number already assigned
+at height $s$. For a transition of multiplicity $m$ and increment $x$, update
+count, first sum, and second sum by
+\[
+ (N,S,Q)\longmapsto m(N,\ S+xN,\ Q+2xS+x^2N)
+\]
+and add contributions to identical new states. This counts vertex-distinct
+extensions and provides exact moments. It applies to incomplete shapes too,
+although the asymptotic theorem above does not.
+
+\section{A secondary branching-factor observation}
+For a perfect $b$-ary tree, use $\lambda_r=(b^{r+1}-1)/(b-1)$ and
+$p_r=(b-1)b^{-r-1}$. The same pair count and dominated convergence give
+$c_b=\sum_{r>s}p_rp_s\Pp(S_s'<S_r)$. Moreover $b^2c_b\to1/2$.
+For $r=1,s=0$, write $S_0'=E_0+S_1'$ with $E_0\sim\Exp(1)$.
+Then $bS_1$ and $bS_1'$ tend in $L^1$ to independent $\Exp(1)$ variables,
+so $b\Pp(S_0'<S_1)\to\E(Y-Y')_+=1/2$. Since $bp_1p_0\to1$,
+this row contributes the limit. All rows $r\ge2$ vanish after multiplication
+by $b^2$, by $\Pp(S_s'<S_r)\le\lambda_s\E S_r$ and geometric summation.
+This is a simple dominant-pair asymptotic; no $b$-ary CLT is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{bw} A. Bj\"orner and M. L. Wachs.
+$q$-Hook length formulas for forests. \emph{J. Combin. Theory Ser. A}
+52 (1989), 165--187. \href{https://doi.org/10.1016/0097-3165(89)90028-9}{doi:10.1016/0097-3165(89)90028-9}.
+\bibitem{levin} D. Levin, L. Pudwell, M. Riehl, and A. Sandberg.
+Pattern avoidance in $k$-ary heaps. \emph{Australas. J. Combin.} 64 (2016), 120--139.
+\url{https://ajc.maths.uq.edu.au/pdf/64/ajc_v64_p120.pdf}.
+\bibitem{defant} C. Defant. Proofs of conjectures about pattern-avoiding linear
+extensions. \href{https://arxiv.org/abs/1905.02309}{arXiv:1905.02309} (2019).
+\bibitem{degenhardt} S. Degenhardt and S. C. Milne.
+Weighted-Inversion Statistics and Their Symmetry Groups.
+\emph{J. Combin. Theory Ser. A} 90 (2000), 49--103.
+\href{https://doi.org/10.1006/jcta.1999.3019}{doi:10.1006/jcta.1999.3019}.
+\bibitem{billey} S. C. Billey and J. P. Swanson.
+The metric space of limit laws for $q$-hook formulas.
+\href{https://arxiv.org/abs/2010.12701}{arXiv:2010.12701}.
+\bibitem{efron} B. Efron and C. Stein. The jackknife estimate of variance.
+\emph{Ann. Statist.} 9 (1981), 586--596.
+\href{https://doi.org/10.1214/aos/1176345462}{doi:10.1214/aos/1176345462}.
+\bibitem{hoeffding} W. Hoeffding. A class of statistics with asymptotically
+normal distribution. \emph{Ann. Math. Statist.} 19 (1948), 293--325.
+\href{https://doi.org/10.1214/aoms/1177730196}{doi:10.1214/aoms/1177730196}.
+\end{thebibliography}
+\end{document}

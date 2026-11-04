@@ -14,6 +14,9 @@ The mathematical question is how much disagreement remains between depth order
 and a uniformly chosen ancestor-respecting label order. This is a probabilistic
 combinatorics question; no algorithmic application is established.
 
+Read the [self-contained paper draft](paper/heap-inversions.pdf)
+([LaTeX source](paper/heap-inversions.tex)).
+
 ## Main results
 
 For perfect binary trees with n=2^{h+1}-1:
@@ -47,6 +50,7 @@ variance. See the [weighted theorem](notes/weighted-limit.md) for its scope.
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
 | Bounded weights and joint limits | [Weighted theorem](notes/weighted-limit.md) |
 | Geometric block-tail bound | [Variance tail](notes/variance-tail.md) |
+| Exact quadratic residual and mixed covariance | [Second-order decomposition](notes/second-order-decomposition.md) |
 | Finite-size variance evidence | [Exact finite-size data](notes/finite-size-variance.md) |
 | Certified variance coefficient | [Interval certificate](notes/variance-certificate.md) |
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
@@ -77,6 +81,7 @@ python3 variance_limit.py --verify
 python3 variance_certificate.py --verify
 python3 finite_size_variance.py --verify
 python3 weighted_inversions.py --verify
+python3 variance_residual.py --verify --heights 2 3
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```

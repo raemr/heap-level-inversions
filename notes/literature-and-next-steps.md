@@ -26,6 +26,9 @@ needed to establish the order or replace the block proof.
 2. Prove a finite-size variance expansion. The [exact data](finite-size-variance.md)
    now reach n=511 and suggest
    Var(I)/n^3=v-O(1/n); the block theorem does not prove that rate or coefficient.
+   The new [exact decomposition](second-order-decomposition.md) isolates
+   the quadratic residual and its mixed covariance, now computed separately
+   through n=511. Convergence of their combined normalization remains unproved.
 3. Determine a rate of Gaussian approximation. The current proof takes h to
    infinity before K and gives no optimized finite-n distributional error.
 4. Investigate incomplete last levels and dependence on their fill fraction.
