@@ -1,0 +1,8 @@
+{
+  "R": 24,
+  "K": 48,
+  "estimate": 0.027545071034416682,
+  "analytic_truncation_bound": 2.980232949312267e-08,
+  "exact_value": null,
+  "rounding_certified": false
+}

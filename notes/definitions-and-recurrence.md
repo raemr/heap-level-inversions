@@ -1,0 +1,70 @@
+# Definitions and exact counting
+
+Fix a complete binary tree T with n distinguishable positions and distinct labels
+1,...,n. A heap labeling A increases along every edge away from the root. Define
+
+$$I(A)=\#\{(u,v):d(u)<d(v),\ A(u)>A(v)\},\qquad
+P_T(q)=\sum_{A\text{ heap}}q^{I(A)}.$$
+
+Same-depth comparisons are excluded. Ancestor pairs never contribute, because
+the labeling is a heap. The statistic is zero precisely when every value on an
+earlier level is smaller than every value on a later level (layer order).
+
+Writing level sizes as l_d and subtree sizes as t_v, known counting formulas give
+
+$$P_T(0)=\prod_d l_d!,\qquad P_T(1)=\frac{n!}{\prod_v t_v}.$$
+
+## Frontier recurrence
+
+Assign labels in increasing order. The selected vertices form an ancestor-closed
+set. A vertex is available if its parent is already selected (or it is the root).
+Adding a vertex at depth d creates one inversion with each already selected
+vertex deeper than d; no other inversion is newly completed.
+
+For a perfect binary tree of height h, let r_d count selected vertices at depth d.
+After selecting the root, r_0=1. Exactly 2r_(d-1)-r_d positions are available at
+depth d. With F(1,0,...,0;q)=1, accumulate
+
+$$F(\mathbf r+\mathbf e_d;q)\mathrel{+}=
+(2r_{d-1}-r_d)q^{\sum_{j>d}r_j}F(\mathbf r;q).$$
+
+At the full state (1,2,4,...,2^h), F is P_T. Multiplicity is justified because
+every partial labeling with the same level counts has the same number of
+available positions at each depth. Each completed labeling has one unique
+sequence of chosen positions, so it is counted once.
+
+For an incomplete tree, counts per depth alone do not determine availability.
+The implementation instead counts frontier roots by (depth, subtree shape).
+Their remaining depth histograms determine all selected-depth counts. Selecting
+one of c identical available roots contributes multiplicity c and replaces that
+root by its children. This aggregation is exact, not heuristic.
+
+## Symmetries and residual counts
+
+Every rooted shape automorphism preserves depth and I. It acts freely on distinct
+labelings: a nonidentity vertex permutation cannot fix a labeling with distinct
+labels. Thus each coefficient of P_T is divisible by the group order, and
+P_T(q)/|G| enumerates symmetry orbits by I.
+
+For the original restricted swaps, let m be the bottom-level size. Only perfect
+subtrees reaching that bottom level were counted. Their number is
+
+$$s=\sum_{k\ge1}\lfloor m/2^k\rfloor=m-\operatorname{popcount}(m),$$
+
+and the generated group has order 2^s. This is generally smaller than the full
+automorphism group. For n=8, s=0, but the right 3-node subtree admits a swap.
+
+For any rooted binary shape, if a(T) counts internal nodes with isomorphic child
+subtrees, the full group has order 2^{a(T)}. This follows by recursively taking
+the two child automorphism groups, with an additional factor 2 exactly when the
+children can be exchanged. Consequently `(P_T(q)-P_T(0))/|G|` counts non-LOH
+orbits graded by inversions. Subtracting s itself from the heap count compares
+different types of quantities and has no such interpretation.
+
+Examples:
+
+$$P_5(q)=4+2q+2q^2,\qquad P_7(q)=48+24q+8q^2.$$
+
+For n=7 the orbit polynomial is 6+3q+q^2. At n=15 the coefficients are not
+log-concave: c_1^2<c_0c_2. Therefore neither log-concavity nor a standard
+palindromic q-hook product should be assumed.
