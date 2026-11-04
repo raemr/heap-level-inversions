@@ -50,7 +50,8 @@ numeric gaps, distribution, or stronger summaries. No speedup is claimed.
 ## Next targets
 
 - Identify the exact relationship to weighted linear-extension enumerators.
-- Improve the certified numerical enclosure of the mean constant if useful.
+- Simplify the explicit q-series in [mean-q-series.md](mean-q-series.md).
+  A directed-rounding calculation now certifies c to a narrow enclosure.
 - Determine whether Var(I)/n^3 converges and establish a fluctuation law.
   [The sharp variance note](sharp-variance-order.md) now proves Theta(n^3)
   for perfect binary trees, subject to independent review.
@@ -92,5 +93,6 @@ Computed: exact small distributions and moments, finite-race numerical values.
 Exact binary variances now reach n=255. Reproducible uniform-heap samples reach
 n=16,383 and support, but do not prove, an n^3 variance scale; see
 [variance-experiments.md](variance-experiments.md).
-Not established: novelty, peer review, a closed form for c, variance asymptotics,
-normality, or an improved X+Y algorithm.
+An explicit q-series/product representation for c and exact four-path covariance
+checks are now available. Still open: reduction to a simpler named constant,
+convergence of Var(I)/n^3, normality, and an improved X+Y algorithm.

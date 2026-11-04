@@ -1,0 +1,33 @@
+{
+  "verification_passed": true,
+  "results": [
+    {
+      "n": 5,
+      "eligible_pairs": 2,
+      "mean": "3/4",
+      "variance": "11/16",
+      "total_race_states": 19
+    },
+    {
+      "n": 7,
+      "eligible_pairs": 4,
+      "mean": "1/2",
+      "variance": "9/20",
+      "total_race_states": 50
+    },
+    {
+      "n": 15,
+      "eligible_pairs": 36,
+      "mean": "159/40",
+      "variance": "5095331/686400",
+      "total_race_states": 10974
+    },
+    {
+      "n": 31,
+      "eligible_pairs": 212,
+      "mean": "75059/3520",
+      "variance": "42293847026385701/520533032448000",
+      "total_race_states": 1095230
+    }
+  ]
+}

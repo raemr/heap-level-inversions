@@ -21,6 +21,7 @@ general heap-conversion algorithm. No X+Y advantage follows merely from I.
 For perfect binary trees with n=2^{h+1}-1:
 
 - E[I]/n^2 tends to a constant c, with an explicit convergent series.
+- A product expansion gives a q-series for c and a certified numerical enclosure.
 - Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
 - I/n^2 tends to c in L2 and in probability.
 
@@ -34,7 +35,9 @@ Convergence of Var(I)/n^3 and a central limit theorem remain open.
 |---|---|
 | Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
+| Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
+| Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Consecutive-rank swap distance | [Conversion](notes/depth-words-and-conversion.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
 | Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
@@ -50,6 +53,8 @@ python3 limit_constant.py --verify
 python3 perfect_ary.py --verify
 python3 rank_swaps.py --verify
 python3 sharp_variance.py --verify
+python3 mean_products.py --verify
+python3 covariance_races.py --verify --nodes 5 7 15 31
 python3 validate_artifacts.py
 ```
 
