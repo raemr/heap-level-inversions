@@ -1,9 +1,8 @@
 # Variance experiments and a uniform sampler
 
 Update: the order Theta(n^3) is now proved in
-[sharp-variance-order.md](sharp-variance-order.md). The numerical constant and
-convergence of Var(I)/n^3 remain conjectural. The experimental discussion below
-records what was known before that proof.
+[sharp-variance-order.md](sharp-variance-order.md). The subsequent
+[block proof](variance-limit.md) gives a limiting coefficient and CLT. The experimental results below are independent diagnostics.
 
 Status: exact finite calculations plus Monte Carlo evidence. The sampling
 results do not prove a variance asymptotic or normality.
@@ -77,6 +76,6 @@ give each run a separate seed, and records the seed in every result. Formula
 evaluations for mean diagnostics use floating-point arithmetic; the sampling
 transition weights and accumulated inversion counts use integers.
 
-The logarithm has been removed analytically. The subsequent question is the
-limiting variance coefficient and fluctuation law; sampling alone does not
-settle those questions.
+The logarithm has been removed analytically, and the subsequent block argument
+identifies the limiting coefficient and Gaussian law. The samples do not form
+part of either proof.

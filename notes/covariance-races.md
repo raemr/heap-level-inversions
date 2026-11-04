@@ -49,12 +49,11 @@ loose asymptotic bound with small variances.
 python3 covariance_races.py --verify --nodes 5 7 15 31
 ```
 
-## What remains for a limiting variance coefficient
+## Role after the block limit theorem
 
-The implementation is intentionally a direct enumeration over indicator pairs,
-which is quartic in the vertex count before the per-race cost. It does not yet
-compute a limiting coefficient. The next step is to classify four-endpoint
-ancestry shapes and heights, sum their multiplicities, and control the limiting
-covariance series. Overlap types and cancellations matter; the mean's single
-LCA classification is insufficient. The exact race machinery is now available,
-but the reduction and limit interchange remain to be proved.
+This direct enumeration over indicator pairs is quartic in the vertex count
+before the per-race cost. It remains an independent finite-n check. The
+[block limit theorem](variance-limit.md) instead identifies the limiting
+coefficient by conditioning and first projections, avoiding a full four-endpoint
+classification. A direct covariance-series derivation could be an alternative
+proof, but is not needed for the stated limit theorem.

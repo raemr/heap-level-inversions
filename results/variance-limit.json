@@ -1,0 +1,85 @@
+{
+  "arithmetic": "binary64; numerical values are not certified",
+  "independent_exact_checks": [
+    {
+      "K": 0,
+      "L": 1,
+      "exact_value": "9/14336"
+    },
+    {
+      "K": 0,
+      "L": 2,
+      "exact_value": "619017/720896000"
+    },
+    {
+      "K": 1,
+      "L": 2,
+      "exact_value": "12890773/7965900800"
+    }
+  ],
+  "results": [
+    {
+      "K": 0,
+      "L": 80,
+      "v_K_approximation": 0.00093004856277473,
+      "v_minus_v_K_bound": 7.5,
+      "path_truncation_error_bound": 6.083012212183797e-23
+    },
+    {
+      "K": 1,
+      "L": 80,
+      "v_K_approximation": 0.0017115830470137627,
+      "v_minus_v_K_bound": 6.5,
+      "path_truncation_error_bound": 1.9190590211230242e-22
+    },
+    {
+      "K": 2,
+      "L": 80,
+      "v_K_approximation": 0.0025595609536918874,
+      "v_minus_v_K_bound": 5.125,
+      "path_truncation_error_bound": 5.708672999126332e-22
+    },
+    {
+      "K": 4,
+      "L": 80,
+      "v_K_approximation": 0.003250845711584744,
+      "v_minus_v_K_bound": 2.59375,
+      "path_truncation_error_bound": 4.735391045176925e-21
+    },
+    {
+      "K": 6,
+      "L": 80,
+      "v_K_approximation": 0.0033407975004986945,
+      "v_minus_v_K_bound": 1.1015625,
+      "path_truncation_error_bound": 3.8220033653167114e-20
+    },
+    {
+      "K": 8,
+      "L": 80,
+      "v_K_approximation": 0.0033483613513674956,
+      "v_minus_v_K_bound": 0.419921875,
+      "path_truncation_error_bound": 3.0643407980884037e-19
+    },
+    {
+      "K": 12,
+      "L": 80,
+      "v_K_approximation": 0.0033489283409182612,
+      "v_minus_v_K_bound": 0.0501708984375,
+      "path_truncation_error_bound": 1.962525731943585e-17
+    },
+    {
+      "K": 16,
+      "L": 80,
+      "v_K_approximation": 0.0033489306906116724,
+      "v_minus_v_K_bound": 0.00511932373046875,
+      "path_truncation_error_bound": 1.2560703732905748e-15
+    },
+    {
+      "K": 24,
+      "L": 80,
+      "v_K_approximation": 0.0033489306998925866,
+      "v_minus_v_K_bound": 4.121661186218262e-05,
+      "path_truncation_error_bound": 5.144878911116905e-12
+    }
+  ]
+}

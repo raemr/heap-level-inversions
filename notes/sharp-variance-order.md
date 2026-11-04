@@ -6,8 +6,9 @@ For n=2^{h+1}-1 with h>=2 and a uniformly chosen distinct-label min-heap,
 $$a n^3\le\operatorname{Var}(I_h)\le16n^3,
 \qquad a=\frac{(1-e^{-1/12})e^{-8}}{8192}>0.$$
 
-Thus Var(I_h)=Theta(n^3). This does NOT prove that Var(I_h)/n^3 converges,
-identify its possible limit, or establish a central limit theorem.
+Thus Var(I_h)=Theta(n^3). These bounds alone do not give a variance limit or
+a CLT. A subsequent [block approximation](variance-limit.md) supplies those
+conclusions and an explicit coefficient formula.
 
 ## Upper bound: keep the second-moment structure
 

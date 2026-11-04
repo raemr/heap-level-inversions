@@ -21,11 +21,14 @@ For perfect binary trees with n=2^{h+1}-1:
 - E[I]/n^2 tends to a constant c, with an explicit convergent series.
 - A product expansion gives a q-series for c and a certified numerical enclosure.
 - Var(I)=Theta(n^3), by joint-density resampling and leaf projections.
+- A new block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
+  for (I-E[I])/n^{3/2}, with an explicit convergent formula for v.
 - I/n^2 tends to c in L2 and in probability.
 
 The exact distribution recurrence provides checks on these calculations.
 The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
-Convergence of Var(I)/n^3 and a central limit theorem remain open.
+The block limit theorem is newly derived and awaits independent proof review.
+A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
 ## Read the arguments
 
@@ -35,6 +38,7 @@ Convergence of Var(I)/n^3 and a central limit theorem remain open.
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
+| Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
 | Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
@@ -55,6 +59,7 @@ python3 rank_swaps.py --verify
 python3 sharp_variance.py --verify
 python3 mean_products.py --verify
 python3 covariance_races.py --verify --nodes 5 7 15 31
+python3 variance_limit.py --verify
 python3 xy_selection.py --verify
 python3 validate_artifacts.py
 ```
@@ -63,7 +68,7 @@ The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
 search through eight nodes. Exact variances through 255 nodes and exploratory
 samples through 16,383 nodes are stored in `results/`; the Monte Carlo runs
-support conjectures and are not needed for the variance-order proof.
+serve as diagnostics and are not needed for the analytic proofs.
 
 ## Status
 

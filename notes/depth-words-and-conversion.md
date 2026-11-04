@@ -1,8 +1,8 @@
+# Background: depth words and adjacent transpositions
+
 > Background observation: heap validity adds no distance to adjacent-rank
 > sorting. The equality below is the usual inversion-distance fact for words,
 > not an additional operational model or a separate research contribution.
-
-# An exact operational meaning: distance to level order
 
 An elementary consequence of adjacent-transposition facts for linear
 extensions, specialized to depth. The statement holds for any
@@ -66,12 +66,6 @@ the LOH [1,2,3,5,4] in one step. This explicitly shows why the rank-adjacency
 restriction matters: I is not the minimum arbitrary-swap distance.
 
 ## Consequences and limits
-
-The previous probabilistic results now describe this exact conversion distance.
-For perfect binary trees, a uniform valid heap requires about c n^2 operations
-in this model, with I/n^2 converging to c. For perfect b-ary trees the analogous
-constant is c_b. Symmetry-equivalent heaps have the same distance because
-tree automorphisms preserve depth and I.
 
 This does not establish a lower bound for arbitrary swaps, comparisons,
 Floyd heapify, or X+Y selection. Computing the rank order itself can require
