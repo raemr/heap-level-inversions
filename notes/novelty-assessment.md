@@ -1,107 +1,119 @@
-# Prior-art assessment, 2026-11-04
+# Novelty assessment: what the contribution could actually be
 
-This is a bounded literature check, not a novelty certificate. Search phrases
-included cross-level/depth inversions in heaps, random heap variance, weighted
-inversions, linear-extension limit laws, and heap-based X+Y selection. Primary papers and author/publisher pages were preferred. A title or abstract match was not treated as a full-paper review.
+Assessment as of 2026-11-04: this is a plausible **small probabilistic-combinatorics
+contribution**, not a new heap data structure, symmetry theory, or selection
+algorithm. The strongest candidate is now the limit theorem for this particular
+statistic under uniform valid labels on perfect binary trees. An exact prior
+match has not been located. That is a concrete candidate worth specialist review,
+not an established priority claim or a publication verdict.
 
-## What is already established
+## Claim-by-claim verdict
 
-| Component | Assessment |
-|---|---|
-| Heap counts via tree hook lengths | Classical; no novelty claim |
-| LOH counts product(layer_size!) | Explicit in Pennington et al. |
-| Inversions with pair-dependent weights | Established general framework |
-| Symmetry actions on inversion statistics | Established general topic |
-| Adjacent-rank distance interpretation | Elementary application of known linear-extension facts |
-| Dynamic programming over order ideals | Standard method; our level/frontier compression is a specialization |
-| O(n+k) top-k on arbitrary X+Y inputs | Already achieved in prior work |
-| Uniform frontier choice t_v/N | Immediate hook-formula ratio; not claimed as a new sampling principle |
+| Claim | Originality assessment | Weight in a research paper |
+|---|---|---|
+| Heap count, LOH count, uniform frontier generator | Classical or immediate from classical formulas | Background only |
+| BFS reading of a heap as a permutation | Explicit in Levin et al. (2016), then Defant (2019) | Background only |
+| Cross-level inversions as pair-weighted inversions | A specialization of an established framework | Definition, not a new framework |
+| Tree swaps preserve the statistic; orbit divisibility | Direct group-action observation | Short preliminary observation |
+| Adjacent-rank distance equals I | Ordinary inversion distance; heap validity adds no obstruction | One sentence, not motivation |
+| Exact frontier recurrence and joint-race computation | Standard methods specialized to this law | Reproducibility and supporting machinery |
+| E[I]=Theta(n^2) | Weak and readily expected | Do not headline it |
+| Explicit limiting c, q-series, and certified enclosure | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
+| Var(I)=Theta(n^3) | Plausible statistic-specific result, proved with standard tools | Useful intermediate theorem |
+| Var(I)/n^3 -> v>0, explicit block formula, and CLT | Strongest candidate result; new proof in this revision needs separate review | The potential main theorem |
+| Large-b limit b^2 c_b -> 1/2 | Straightforward dominant-pair asymptotic | Secondary corollary |
+| Symmetry-based X+Y speedup | No speedup found; exact invariance for the tested search model | Negative conclusion, not an algorithms contribution |
 
-### Weighted inversions: a particularly relevant older paper
+The potential contribution is the theorem, not the fact that the named tools
+were combined. In particular, Efron-Stein, hypoexponential partial fractions,
+and Hoeffding projections are standard. The work specific to this statistic is
+identifying the path law, controlling the upper-clock residual, and proving the
+uniform block approximation that allows classical projection theory to apply.
 
-Degenhardt and Milne, *Weighted-Inversion Statistics and Their Symmetry
-Groups*, JCTA 90 (2000), 49-103,
-[DOI 10.1006/jcta.1999.3019](https://doi.org/10.1006/jcta.1999.3019),
-study pair-weighted inversions and transformations preserving that class,
-including restrictions to subsets of permutations. In breadth-first vertex
-order our statistic has weights 1 for different depths and 0 for equal depths,
-restricted to heap-valid permutations. Thus the general definition is already
-covered. Their core-group notion need not equal our fixed tree-automorphism
-group. Access in this check was limited to the publisher's indexed abstract;
-the full publisher page returned 403. No assertion is made about all results
-in the full paper or the related 1996 dissertation.
+## The closest prior work and what was actually checked
 
-### Forest inversion limit laws: close, but not directly transferable
+**Heap permutations.** Levin, Pudwell, Riehl and Sandberg,
+[Pattern avoidance in k-ary heaps](https://ajc.maths.uq.edu.au/pdf/64/ajc_v64_p120.pdf),
+Australas. J. Combin. 64 (2016), 120-139: the original paper's introduction,
+BFS definition and counting setup were inspected directly. Defant,
+[Proofs of Conjectures about Pattern-Avoiding Linear Extensions](https://arxiv.org/html/1905.02309v3)
+(2019), uses the same heap-to-permutation framing. Our I equals its ordinary
+BFS inversion count minus within-level inversions. Their stated enumeration
+problems concern pattern avoidance; those results do not supply the mean and
+fluctuation law derived here.
 
-Billey and Swanson, *The metric space of limit laws for q-hook formulas*,
-[arXiv:2010.12701v2](https://arxiv.org/html/2010.12701v2), analyze forest
-distributions from the hook quotient [n]_q!/product_v[t_v]_q. Their Section 5
-gives limit-law results for those distributions. Our depth-weighted generating
-polynomial is not that quotient. For seven nodes it is 48+24q+8q^2, while the
-hook quotient has constant coefficient 1 and degree 11. Its variance is
-(sum_{j=1}^7 j^2 - (7^2+2*3^2+4*1^2))/12=23/4, versus our 9/20.
-Therefore the theorem cannot simply be applied to our random variable. This
-does not rule out a decomposition, transformation, or other existing theorem
-that yields the same asymptotics.
+**Weighted inversions and symmetry.** Degenhardt and Milne,
+[Weighted-Inversion Statistics and Their Symmetry Groups](https://doi.org/10.1006/jcta.1999.3019),
+JCTA 90 (2000), 49-103, explicitly covers pair weights and restrictions to
+subsets of permutations. The journal abstract was accessible, but not its full
+text. The [full 1996 dissertation](https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=osu1487941504293867&disposition=inline)
+was subsequently retrieved; its abstract, introduction, contents, and Section
+6.1.3 were read. It studies transformations preserving the class of weighted
+statistics. Section 6.1.3 discusses labelled forests as future work, using a
+different forest-inversion definition. This establishes substantial prior
+framework, but the inspected sections do not furnish our uniform-heap limit
+law. This was targeted reading, not a full 115-page proof audit.
 
-Hivert and Reiner's
-[multivariate inv hook formula](https://www.lri.fr/~hivert/PAPER/qthook.pdf)
-is another relevant route. Its rational-function weights and recursively
-labelled-forest hypothesis are described in the conversion note. We have not
-established a specialization producing our polynomial; absence of such a
-specialization in these notes is not evidence that none exists.
+**Forest q-hook laws.** Björner and Wachs,
+[q-Hook length formulas for forests](https://doi.org/10.1016/0097-3165(89)90028-9),
+JCTA 52 (1989), 165-187, is the essential original source; full-text retrieval
+remains blocked. Its relevant theorem statements were checked in Hivert-Reiner
+and Billey-Swanson. The [Hivert-Reiner multivariate formula](https://www.lri.fr/~hivert/PAPER/qthook.pdf)
+uses rational-function weights and recursively labelled forests. BFS labelling
+fails the subtree-interval condition; no specialization producing our statistic
+has been established.
 
-## The narrow candidate contribution
+Billey and Swanson,
+[The metric space of limit laws for q-hook formulas](https://arxiv.org/html/2010.12701v2),
+has genuinely nearby forest limit theorems. The introduction and Section 5.1
+were checked. Their q-hook distribution is not ours: at n=7 our polynomial is
+48+24q+8q^2, with variance 9/20, whereas the hook quotient has constant term 1,
+degree 11, and variance 23/4. Consequently that theorem does not directly prove
+our CLT. This mismatch rules out the direct application, not every possible
+transformation or more general theorem elsewhere.
 
-Defant, *Proofs of Conjectures about Pattern-Avoiding Linear Extensions*
-([2019, full text](https://arxiv.org/html/1905.02309v3)), explicitly uses the
-breadth-first reading permutation of a k-ary heap, following Levin, Pudwell,
-Riehl and Sandberg. The relation here is exact: I is the BFS permutation's
-inversion count minus the sum of within-level inversion counts. Defant studies
-pattern avoidance, so the shared framing does not by itself identify the
-distribution studied here; it is essential context, not a peripheral citation.
+**Probability machinery.** The new proof reduces to the classical first
+projection of a bounded order-two U-statistic. Hoeffding (1948),
+[A Class of Statistics with Asymptotically Normal Distribution](https://doi.org/10.1214/aoms/1177730196),
+is the attribution, not a competing claim to a new projection method. The new
+note supplies the decomposition explicitly; publisher full text was blocked.
 
-Björner and Wachs, *q-Hook length formulas for forests*, JCTA 52 (1989),
-165-187, [DOI](https://doi.org/10.1016/0097-3165(89)90028-9), is now cited
-directly. Its publisher and university records were found, but full-text
-retrieval returned 403 in this environment. We have read the relevant theorem
-statements in Hivert-Reiner and Billey-Swanson; this is still not a substitute
-for reading the full 1989 paper, and is recorded as a review limitation.
+**X+Y.** [Serang (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8114817/)
+already achieves O(n+k) selection, and describes O(k) selection on prepared
+heaps using earlier work. The completed [investigation](xy-investigation.md)
+compares four known baselines and proves subtree-symmetry invariance of
+product-heap best-first work. No stronger algorithmic claim remains.
 
-The defensible object of further originality review is this specific package:
+## Why the result might matter, and its limits
 
-1. The depth-weighted inversion distribution under uniform valid labels on
-   fixed perfect binary (and b-ary) trees.
-2. An explicit exponential-sum series for its limiting mean density c_b.
-3. The subsequent large-branching asymptotic c_b~1/(2b^2).
-4. The perfect-binary variance order Theta(n^3), with the detailed resampling
-   upper bound and leaf-projection lower bound in sharp-variance-order.md.
+This statistic measures disagreement between the labels' total order and the
+tree's depth order after ancestor constraints have been imposed. Its relevance
+is internal to random linear extensions: it provides an explicit fluctuation
+law for a depth-weighted statistic not directly given by the familiar q-hook
+quotient. That is a legitimate mathematical question. It does not establish
+that heap users need the statistic or that it predicts an algorithm's runtime.
 
-No exact prior result for this package was located in this check. That wording
-is intentionally weaker than "new", "first", or "publishable". Proof review
-and a specialist's assessment of weighted linear-extension statistics are
-still needed. The convergence of Var(I)/n^3 and a CLT remain open here.
+The mean alone, together with routine counting and symmetry facts, would make
+this a thin research story. A correct variance formula and CLT make it a more
+coherent candidate for a short specialist note. Breadth would improve if the
+block argument extended to a useful class of depth weights or incomplete trees;
+no such generalization is claimed yet. Difficulty, originality, and importance
+are different: a theorem can be new and still modest.
 
-## X+Y is a separate novelty question
+## What would change this verdict
 
-Serang, *Optimally selecting the top k values from X+Y with layer-ordered
-heaps*, [PeerJ Computer Science 7:e501](https://pmc.ncbi.nlm.nih.gov/articles/PMC8114817/),
-already gives optimal O(n+k) selection and describes a unique-parent
-combinatorial heap on X+Y in its Eq. (1), citing Kaplan et al. It also explains
-how Frederickson's heap selection gives O(k) work after heap construction.
-Consequently skipping a full scan when inputs are already heaps is an existing
-idea, and an ordinary priority-queue implementation is a baseline, not a new
-algorithm. The [completed experiments](xy-investigation.md) compare four known baselines
-and establish invariance of product-heap search counts under subtree symmetries.
-They provide no new asymptotic algorithm.
+1. A theorem on weighted random linear extensions that directly implies this
+   law would demote it to an example/application. Comparing hypotheses matters
+   more than whether the words "cross-level inversions" occur in a search.
+2. Independent review of the uniform O_K(n log n) block approximation is the
+   immediate mathematical priority. The review of earlier commits did not
+   cover this new proof.
+3. Direct examination of the unavailable Björner-Wachs and Degenhardt-Milne
+   articles, plus a specialist's citation trail, remains necessary before
+   writing "new" or "first" in a paper.
 
-## Review checklist
-
-- Obtain and read the full Degenhardt-Milne paper before claiming a new
-  symmetry framework or a new weighted statistic family.
-- Compare with additional work on labelled-forest inversion statistics while
-  keeping the probability space fixed: heap-valid labels on a fixed shape.
-- Have the joint-density determinant step and leaf-projection argument checked
-  independently. These are the key steps in the cubic variance proof.
-- Separate any practical X+Y benchmark gain from a new asymptotic algorithm.
-- Do not infer a CLT from matching variance order or sample histograms.
+Search scope included random-heap inversion variance, depth/level-weighted
+linear-extension statistics, weighted inversions and symmetry, forest inversion
+limit laws, and their cited sources. No exact matching theorem was found in
+this bounded check. We have enough evidence to identify the narrow claim to
+review, but not to certify absence from the literature.
