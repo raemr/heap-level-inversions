@@ -1,11 +1,14 @@
 # Novelty assessment: what the contribution could actually be
 
-Assessment as of 2026-11-04: this is a plausible **small probabilistic-combinatorics
+Assessment as of 2026-11-04: this is a candidate **small probabilistic-combinatorics
 contribution**, not a new heap data structure, symmetry theory, or selection
-algorithm. The strongest candidate is now the limit theorem for this particular
-statistic under uniform valid labels on perfect binary trees. An exact prior
-match has not been located. That is a concrete candidate worth specialist review,
-not an established priority claim or a publication verdict.
+algorithm. The additive Gaussian step is now explicitly covered by an existing
+bifurcating Markov chain theorem; the hypothesis check is in the
+[BMC comparison](branching-literature.md). The narrower candidates are the
+heap pair-to-additive reduction, the logarithmic mean coefficient, strict
+positivity for every nonzero bounded real array, and effective coefficient
+formulas. No exact prior match for those refinements has been established.
+That leaves priority open, rather than establishing novelty or publishability.
 
 ## Claim-by-claim verdict
 
@@ -18,10 +21,11 @@ not an established priority claim or a publication verdict.
 | Adjacent-rank distance equals I | Ordinary inversion distance; heap validity adds no obstruction | One sentence, not motivation |
 | Exact frontier recurrence and joint-race computation | Standard methods specialized to this law | Reproducibility and supporting machinery |
 | E[I]=Theta(n^2) | Weak and readily expected | Do not headline it |
-| Explicit limiting c, q-series, linear mean correction, and certified enclosure | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
+| Explicit c and beta, q-series, logarithmic correction kappa, and certificates | Plausible statistic-specific result; product expansion uses standard partial fractions | Supporting theorem and effective calculation |
 | Var(I)=Theta(n^3) | Plausible statistic-specific result, proved with standard tools | Useful intermediate theorem |
-| Var(I)/n^3 -> v>0, certified coefficient, and CLT | Strongest candidate result; new proof in this revision needs separate review | The potential main theorem |
-| Fixed bounded height weights and finite-dimensional joint CLTs | A direct extension of the same proof, with a useful nondegeneracy criterion | Broadens the main theorem; not a new general weighted-inversion framework |
+| Var(I)/n^3 -> v>0 and CLT | Additive Gaussianity is covered by BMC theory; the heap-specific linearization needs its own proof | Present as a model-specific theorem, not a new branching CLT |
+| Fixed bounded real weights and joint limits | CLT extension is routine once the reduction holds; positivity iff nonzero uses a separate Dirichlet-series argument | Emphasize the exact nondegeneracy criterion, not weighted terminology |
+| Nonoptimal quantitative Gaussian rate | Standard Berry-Esseen plus explicit block estimates | Useful error control; no optimal-rate claim |
 | Large-b limit b^2 c_b -> 1/2 | Straightforward dominant-pair asymptotic | Secondary corollary |
 | Symmetry-based X+Y speedup | No speedup found; exact invariance for the tested search model | Negative conclusion, not an algorithms contribution |
 
@@ -61,8 +65,12 @@ JCTA 52 (1989), 165-187, is the essential original source; full-text retrieval
 remains blocked. Its relevant theorem statements were checked in Hivert-Reiner
 and Billey-Swanson. The [Hivert-Reiner multivariate formula](https://www.lri.fr/~hivert/PAPER/qthook.pdf)
 uses rational-function weights and recursively labelled forests. BFS labelling
-fails the subtree-interval condition; no specialization producing our statistic
-has been established.
+fails the subtree-interval condition. In particular BFS total inversions are
+not the q-hook statistic: their degrees at seven nodes are 9 and 11, respectively.
+The identity I = BFS total inversions minus within-level inversions is valid,
+but it is not a subtraction identity involving the q-hook statistic. The
+exhaustive [convention check](../inversion_conventions.py) keeps these three
+quantities separate.
 
 Billey and Swanson,
 [The metric space of limit laws for q-hook formulas](https://arxiv.org/html/2010.12701v2),
@@ -72,6 +80,17 @@ were checked. Their q-hook distribution is not ours: at n=7 our polynomial is
 degree 11, and variance 23/4. Consequently that theorem does not directly prove
 our CLT. This mismatch rules out the direct application, not every possible
 transformation or more general theorem elsewhere.
+
+**Bifurcating Markov chains and branching particles.** The pointwise theorem
+of [Bitseki Penda and Delmas](https://arxiv.org/pdf/2012.04741), Theorem 3.1,
+applies to the additive projection after the homogeneous sequence-state
+embedding in the [comparison note](branching-literature.md). That note verifies
+its structural and geometric-ergodicity assumptions, with contraction 1/2,
+and proves the remaining L2 reduction from the heap pair statistic. This is
+positive coverage by prior theory, not a negative keyword search. Guyon's BMC
+CLTs, Adamczak-Milos's branching U-statistics, and Biggins's branching random
+walk results supply the broader context; the comparison records exactly which
+statements were inspected and which full texts were unavailable.
 
 **Probability machinery.** The new proof reduces to the classical first
 projection of a bounded order-two U-statistic. Hoeffding (1948),
@@ -94,44 +113,38 @@ law for a depth-weighted statistic not directly given by the familiar q-hook
 quotient. That is a legitimate mathematical question. It does not establish
 that heap users need the statistic or that it predicts an algorithm's runtime.
 
-The mean alone, together with routine counting and symmetry facts, would make
-this a thin research story. A correct variance formula and CLT make it a more
-coherent candidate for a short specialist note. Breadth would improve if the
-block argument extended to a useful class of depth weights or incomplete trees;
-no such generalization is claimed yet. Difficulty, originality, and importance
-are different: a theorem can be new and still modest.
+The quadratic order of the mean, routine counting, and symmetry facts would
+make a thin story. The logarithmic correction and the exact signed-weight
+nondegeneracy criterion are more specific findings. The Gaussian conclusion
+by itself carries less novelty weight now that its additive part is covered
+by an existing theorem. A short specialist note could focus on the reduction
+and these refinements, subject to a closer literature comparison and external
+proof review. Mathematical interest here is in an explicit rank/depth
+statistic of uniform linear extensions; no practical application is established.
 
 ## What would change this verdict
 
-1. A theorem on weighted random linear extensions that directly implies this
-   law would demote it to an example/application. Comparing hypotheses matters
-   more than whether the words "cross-level inversions" occur in a search.
-2. Independent review of the uniform O_K(n log n) block approximation is the
-   immediate mathematical priority. An internal audit and interval certification
-   have since been added, but do not replace that review. The review of earlier commits did not
-   cover this new proof.
-3. Direct examination of the unavailable Björner-Wachs and Degenhardt-Milne
-   articles, plus a specialist's citation trail, remains necessary before
-   writing "new" or "first" in a paper.
+1. A prior branching U-statistic or linear-extension theorem that supplies the
+   heap-specific reduction would further demote the CLT portion to an application.
+   The current BMC comparison establishes coverage of the additive part only.
+2. A matching logarithmic mean asymptotic or full signed-weight positivity
+   result would change the priority assessment of the most specific refinements.
+3. Independent review should focus on the density expansion in the sharp mean
+   proof, the absolutely convergent Dirichlet series, and the uniform block
+   approximation, rather than on numerical agreement alone.
+4. Direct examination of the unavailable Björner-Wachs and Degenhardt-Milne
+   articles and a specialist's citation trail remain necessary before any
+   claim of being "new" or "first."
 
-Search scope included random-heap inversion variance, depth/level-weighted
-linear-extension statistics, weighted inversions and symmetry, forest inversion
-limit laws, and their cited sources. No exact matching theorem was found in
-this bounded check. We have enough evidence to identify the narrow claim to
-review, but not to certify absence from the literature.
+The bounded-weight extension is not a second independent major discovery:
+uniform estimates and Cramer-Wold give most of it. Its stronger positivity
+statement applies to all nonzero bounded real arrays, including signed ones,
+and makes the joint covariance nonsingular exactly for linearly independent
+arrays. The [quantitative bound](quantitative-clt.md) is a coarse corollary,
+not a new normal-approximation method.
 
-## Weighted extension: scope of the added claim
-
-The [weighted theorem](weighted-limit.md) makes the candidate contribution a
-family of fluctuation laws on perfect binary tree posets. Its nonnegative-weight
-positivity proof uses the least participating height. The extension is not a
-second independent major discovery: most estimates follow by multiplying bounds
-by the sup norm of the weights, followed by Cramer-Wold.
-
-A further search on 2026-11-04 targeted weighted inversions and CLTs for linear
-extensions, random heaps, and tree-indexed U-statistics. No direct theorem was
-identified that supplies this law. Search results about weighted *sampling laws*
-for linear extensions do not address weights in the observable under a uniform
-law. This limited negative search is not evidence of priority. The main unresolved
-literature question for an expert is whether a more general dependent-pair or
-forest theorem already implies the block limit with little additional work.
+Search scope includes random-heap inversions, weighted linear extensions,
+forest q-hook laws, BMC additive limits, and branching U-statistics. This is a
+bounded review with explicitly recorded access limits, not a certificate of
+absence from the literature. The older assessment that no relevant general
+CLT had been identified is superseded by the BMC application above.

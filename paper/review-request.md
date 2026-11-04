@@ -8,39 +8,42 @@ depth order, excluding pairs at equal depths. More generally assign a fixed
 bounded real weight w_rs to a pair with endpoint heights r>s above the leaves.
 The sampling law is uniform over valid labelings, not random-array heapify.
 
-The manuscript derives E[I_h(w)]=c(w)n^2-beta(w)n+O((log n)^2), a cubic
-variance limit, and finite-dimensional Gaussian limits. For nonnegative nonzero
-weights, its limiting variance is strictly positive. A monotone block-variance
-series has a proved O(4^(-K)) tail, enabling a directed-rounding certificate.
+The manuscript derives E[I_h(w)]=c(w)n^2-beta(w)n+O(log n), a cubic variance
+limit, and joint Gaussian limits. For unit weights the remainder is
+kappa*log_2(n)+O(1), with kappa=(2/3)*integral rho^2>0. Every nonzero bounded
+real array has strictly positive limiting variance. A monotone block-variance
+series has an O(4^(-K)) tail and a directed-rounding certificate. A nonoptimal
+Kolmogorov error O_w(n^(-1/9)(log n)^(4/9)) follows from the block estimates.
 
 ## Priority questions
 
-1. **Prior theorem or genuinely additional work?** Does a theorem on weighted
-   inversions of linear extensions, forest functionals, or dependent
-   U-statistics imply this result directly? The nearest sources located are
-   Degenhardt-Milne, Björner-Wachs, and Billey-Swanson. The ordinary forest
-   q-hook distribution is different already at seven nodes. That rules out
-   a direct identification, not a more general theorem or transformation.
-2. **Block approximation (paper Lemma 4).** Is conditioning on all bottom clocks
-   compatible with the asserted uniform O_K(nh) error for replacing upper
-   paths by independent infinite shifts? The sibling-block exception is
-   bounded separately. This is the step enabling the classical iid projection CLT.
-3. **Geometric tail (Section 6).** Check the derivative-covariance sum and the
-   cancellation of E[D_K] when both endpoint heights are at most K. This is
-   the analytic ingredient behind the narrow variance certificate.
-4. **Positivity (Section 5.1).** For a nonnegative nonzero array, taking its least
-   participating height makes that block projection a nonconstant root-only
-   function. Does this establish nondegeneracy with the stated infinite-array
-   scope? Signed arrays are allowed to be degenerate.
-5. **Next problem (Section 8).** The desired second-order variance expansion is
-   equivalent to convergence of 2a_h+b_h for the explicit quadratic residual.
-   Is a cumulant, martingale, or tree-indexed empirical-measure argument likely
-   to prove this, or is the observed finite-size convergence misleading?
+1. **What remains beyond existing theory?** The BMC appendix gives a homogeneous
+   embedding and checks Bitseki Penda-Delmas Theorem 3.1 for the additive
+   projection. Does prior branching U-statistic or linear-extension work also
+   imply the heap-specific L2 reduction or the explicit refinements? The
+   seven-node q-hook mismatch only rules out a direct identification of
+   distributions. BFS total inversions are themselves different from that
+   q-hook statistic.
+2. **Sharp mean.** Check the uniform density-derivative estimates, the summable
+   scaled-density error, and the telescoping identity giving
+   kappa=(2/3)*integral rho^2. The post-logarithmic remainder is bounded;
+   convergence to a constant is not proved.
+3. **Signed-weight positivity.** At the least participating height, is the
+   Dirichlet expansion absolutely convergent with the claimed first nonzero
+   coefficient? This gives positivity iff the array is nonzero and joint
+   nonsingularity iff the arrays are linearly independent.
+4. **Block and tail estimates.** Check the uniform conditioning in the block
+   approximation lemma and the derivative-covariance cancellation in the
+   geometric-tail section. The quantitative subsection retains explicit K
+   dependence before choosing a growing block size.
+5. **Open variance correction.** The appendix reduces the desired second-order
+   expansion to convergence of 2a_h+b_h for the quadratic residual. Is a
+   cumulant or tree-indexed empirical-measure argument likely to establish it?
 
 ## What is and is not being claimed
 
 The definitions, uniform generator, tree hook count, Efron-Stein inequality,
-and Hoeffding projection are classical. The weighted version largely extends
+and Hoeffding projection are classical. The additive Gaussian step is covered by existing BMC theory. The weighted version largely extends
 the same proof by uniform bounds and Cramer-Wold. No heap data structure,
 symmetry theory, or X+Y speedup is claimed. Novelty and publication suitability
 remain questions for a specialist, rather than conclusions of a search.
@@ -56,7 +59,9 @@ The repository README has the complete reproduction list. In particular:
 - exact heap/frontier/race comparisons check finite means and variances;
 - independent pair-Laplace and recursive-subtree formulas check block variances;
 - the q-series is evaluated end to end and checked against a positive-race enclosure;
-- the weighted examples include positive, signed, and zero arrays;
+- the weighted examples include positive, signed, zero, and delayed signed arrays;
+- a separate exhaustive check distinguishes BFS, cross-level, and q-hook polynomials;
+- the logarithmic coefficient has a finite-density integral certificate;
 - a full frontier process checks the new tilted-pair covariance at seven nodes;
 - exact 511-node variance agrees between frontier and marked-path-orbit methods.
 

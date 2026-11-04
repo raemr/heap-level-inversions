@@ -28,11 +28,15 @@ For perfect binary trees with n=2^{h+1}-1:
 - A block-approximation proof gives Var(I)/n^3 -> v>0 and a CLT
   for (I-cn^2)/n^{3/2}. A recursive interval calculation certifies
   0.003348930699892714 < v < 0.003348930699892715.
+- For each fixed nonzero bounded weight array, the block estimates give a
+  nonoptimal Kolmogorov error O_w(n^(-1/9)(log n)^(4/9)).
 - I/n^2 tends to c in L2 and in probability.
 
 The exact distribution recurrence provides checks on these calculations.
 The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
-The block limit theorem is newly derived and awaits independent proof review.
+The additive Gaussian step is covered by an existing bifurcating Markov chain
+theorem after an explicit embedding. The heap-specific pair-to-additive
+reduction and refinements are the narrower candidates for a contribution.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
 A bounded-weight extension gives joint Gaussian limits for finitely many
@@ -52,6 +56,8 @@ when the arrays are linearly independent. See the [weighted theorem](notes/weigh
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
 | Matching cubic variance bounds | [Variance](notes/sharp-variance-order.md) |
 | Variance limit, coefficient formula and CLT | [Block limit theorem](notes/variance-limit.md) |
+| Quantitative Gaussian approximation | [Nonoptimal rate](notes/quantitative-clt.md) |
+| Existing branching CLTs and an exact embedding | [BMC comparison](notes/branching-literature.md) |
 | Bounded weights and joint limits | [Weighted theorem](notes/weighted-limit.md) |
 | Geometric block-tail bound | [Variance tail](notes/variance-tail.md) |
 | Exact quadratic residual and mixed covariance | [Second-order decomposition](notes/second-order-decomposition.md) |
@@ -99,16 +105,17 @@ The adjacent-swap note is deliberately linked only from the definitions note.
 
 The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
-search through eight nodes. Exact variances through 511 nodes and exploratory
-samples through 16,383 nodes are stored in `results/`. The 511-node variance
-agrees exactly between the frontier and marked-path-orbit calculations. Monte Carlo runs
-serve as diagnostics and are not needed for the analytic proofs.
+search through eight nodes. Exact means through 32,767 nodes and variances through 511 nodes are stored
+in `results/`. The 511-node variance
+agrees exactly between the frontier and marked-path-orbit calculations. Historical Monte Carlo runs through 16,383 nodes are retained
+as diagnostics; they add no evidence needed for the analytic proofs.
 
 ## Status
 
 These are research notes prepared with AI assistance. The arguments require
 independent review; a bounded literature search has not established novelty.
 Classical counts, weighted-inversion terminology, and adjacent-swap facts are
-background. The candidate contribution is the asymptotic analysis of this
-particular statistic under the uniform fixed-shape heap law. There is no claim
+background. Existing BMC theory covers additive Gaussianity. The candidate
+contribution is the heap-specific reduction, logarithmic mean correction,
+full signed-weight positivity, and explicit certified coefficients. There is no claim
 of a new general X+Y algorithm or a demonstrated application of these asymptotics.

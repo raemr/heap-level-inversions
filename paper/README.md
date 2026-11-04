@@ -2,6 +2,7 @@
 
 - [Paper draft](heap-inversions.pdf): a self-contained account of the bounded
   height-weight theorem, mean correction, block CLT, positivity criterion,
+  logarithmic mean term, quantitative Gaussian bound, existing BMC embedding,
   geometric variance remainder, coefficient calculations, and the exact
   second-order residual identity.
 - [LaTeX source](heap-inversions.tex).

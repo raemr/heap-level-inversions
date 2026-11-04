@@ -36,9 +36,10 @@ variance. The variance
 coefficient is a monotone limit of block projections with an explicit
 geometric remainder. For unit weights, product formulas and directed rounding
 certify the mean and variance constants. An exact residual decomposition
-isolates the unresolved second-order variance problem. The contribution under
-investigation is the particular limit law and its effective coefficients;
-the probabilistic and weighted-inversion frameworks are classical.
+isolates the unresolved second-order variance problem. The additive Gaussian step is covered by existing bifurcating Markov chain
+theory after a homogeneous state-space embedding. The contributions under
+investigation are the heap-specific reduction, logarithmic mean term,
+nondegeneracy criterion, and effective coefficients.
 \end{abstract}
 
 \section{Model, question, and relation to prior work}
@@ -74,6 +75,16 @@ $[7]_q!/([7]_q[3]_q^2)$ has degree $11$ and variance $23/4$.
 Thus the forest limit laws in \cite{billey} do not apply by identifying those
 two distributions. This does not exclude a different specialization of a
 more general theorem. The present draft makes no priority claim.
+
+Bifurcating Markov chain CLTs \cite{guyon,bmc,bmcl2} and branching-particle
+$U$-statistics \cite{ou} provide closer probabilistic context than heap
+enumeration alone. In fact, Appendix~\ref{sec:bmc} embeds the additive
+projection in a homogeneous BMC and verifies the hypotheses of
+\cite[Theorem 3.1]{bmc}. Gaussianity of that projection is therefore an
+application of existing theory. The reduction of the heap pair statistic to
+its projection and the explicit refinements still require separate arguments.
+Biggins's branching-random-walk results \cite{biggins} include varying
+environments, so height dependence by itself is not a novelty distinction.
 
 The proof uses independent exponential clocks, an Efron--Stein residual
 bound \cite{efron}, and classical order-two projection theory \cite{hoeffding}.
@@ -134,13 +145,16 @@ This matrix is nonsingular exactly when the arrays are linearly independent.
 There is no assertion here for incomplete trees, $h$-dependent weights,
 unbounded weights, or a process indexed by all arrays.
 
-For unit weights, the certified intervals obtained in Section~\ref{sec:compute} are
-\begin{align*}
- 0.027545071034415858&<c<0.027545071034417882,\\
- 0.194728829890971617&<\beta<0.194728831022249200,\\
- 0.003348930699892714548985998&<v
- <0.003348930699892714548986117.
-\end{align*}
+For unit weights, Section~\ref{sec:compute} supplies certificates for all
+four constants. For comparable display precision, their values rounded to
+seven decimal places are
+\[
+ c\approx0.0275451,\qquad \beta\approx0.1947288,\qquad
+ \kappa\approx0.2030499,\qquad v\approx0.0033489.
+\]
+The exact rational interval endpoints, with their individual error budgets,
+are recorded in the repository; precision is not presented as a measure of
+the mathematical significance of a coefficient.
 In particular $I_h/n^2\to c$ in $L^2$ and probability. We do not assert an
 almost-sure statement without specifying a coupling across heights.
 
@@ -459,6 +473,40 @@ $a^T\Sigma a=v(\sum_i a_iw^{(i)})$, strict positivity proves the stated
 linear-independence criterion. This completes
 Theorem~\ref{thm:main}, except for the geometric tail established next.
 
+\subsection{A quantitative but nonoptimal rate}
+For each fixed nonzero array $w$, the same estimates give
+\begin{equation}\label{eq:rate}
+ d_{\rm Kol}\left(\frac{I_h(w)-c(w)n^2}{n^{3/2}},N(0,v(w))\right)
+ =O_w\bigl(n^{-1/9}(\log n)^{4/9}\bigr).
+\end{equation}
+This is a coarse consequence of the iid Berry--Esseen theorem \cite{berry},
+not a sharp-rate claim. Constants and the threshold in $n$ depend on $w$.
+For $K$ sufficiently large, $v_K(w)\ge v_*>0$. Since
+$|W_K-\E W_K|\le2Bd$ and $\Var W_K=dv_K$, the standardized third moment is
+at most $2B\sqrt d/\sqrt{v_K}$. Thus the leading iid sum has Gaussian
+approximation error $O_w(d/\sqrt n)$. Its variance is
+$((n+1)/n)^3v_K$.
+The normalized upper-clock error has squared $L^2$ norm
+$O(B^2(K+1)^2/d)$. A canonical pair kernel is bounded by $6Bd^2$,
+so its degenerate sum has variance $O(B^2M^2d^4)$; the missing first-projection
+sum has variance $O(B^2Md^4)$. Their normalized squared $L^2$ error is
+$O(B^2d^2/n)$. The centered deterministic block error is bounded by
+$18Bd(h+1)/\sqrt n$, using $\lambda_{K+1}=2d-1$.
+For any random error of squared $L^2$ norm at most $r^2$, the CDF sandwich and
+Chebyshev give error at most $r^2/\eta^2+C_w\eta$ in addition to the leading
+Gaussian error. Choose $\eta$ proportional to $r^{2/3}$. Replacing the leading
+Gaussian variance by $v$ costs $O_w(d^{-2}+n^{-1})$ by the geometric tail.
+Consequently the total distance, centered at the exact mean, is at most
+\[
+ C_w\left[\frac{d(h+1)}{\sqrt n}
+ +\left(\frac{(K+1)^2}{d}+\frac{d^2}{n}\right)^{1/3}+d^{-2}+n^{-1}\right].
+\]
+Take dyadic $d$ within a factor two of $n^{1/3}(h+1)^{2/3}$.
+The cube-root term is $O(n^{-1/9}(h+1)^{4/9})$; the deterministic term
+$n^{-1/6}(h+1)^{5/3}$ is smaller asymptotically. Changing the centering to
+$c(w)n^2$ costs only $O_w(n^{-1/2})$. This proves \eqref{eq:rate}.
+An $n^{-1/2}$ rate remains unproved here; skewness observations do not establish it.
+
 \section{A geometric remainder for the variance series}
 We give the details because the sharper remainder supports the numerical
 certificate and the second-order reduction.
@@ -562,6 +610,18 @@ $q^{(k-r)(k-r+1)/2}$, because $(q;q)_\infty>0$. This summable bound, followed
 by the summable outer weights, justifies the limits. No reduction to an
 elementary constant or a single named special function is asserted.
 
+The logarithmic coefficient has an independent finite-density certificate.
+For $Y_N=\sum_{j=0}^N\Exp(2^j)$ write
+$\rho_N(t)=\sum_j b_je^{-2^jt}$, where
+$b_j=2^j\prod_{0\le k\le N,\,k\ne j}2^k/(2^k-2^j)$.
+Then $\int\rho_N^2=\sum_{j,k}b_jb_k/(2^j+2^k)$.
+For $N\ge1$, $\rho_N$ is globally $2$-Lipschitz, inherited by convolution
+from $2(e^{-t}-e^{-2t})$ extended by zero. The omitted tail has mean $2^{-N}$,
+so $\|\rho-\rho_N\|_\infty\le2\,2^{-N}$ and
+$|\int\rho^2-\int\rho_N^2|\le4\,2^{-N}$.
+Thus the error in $\kappa$ is at most $(8/3)2^{-N}$ before arithmetic rounding;
+$N=80$ and 256-bit outward arithmetic give the recorded enclosure.
+
 For stable certification we instead use positive phase races. If two serial
 paths have current exponential rates $a,b$, the probability of either desired
 finish order satisfies a recurrence with weights $a/(a+b),b/(a+b)$ and
@@ -597,7 +657,7 @@ Since $\sqrt{v_K}\le4B$, the variance difference is at most
  |v_{K,L}-v_K|\le B^2(8\sqrt{2^{K+1}}\epsilon+2^{K+1}\epsilon^2).
 \]
 Adding this and \eqref{eq:tail} to the arithmetic enclosure certifies the
-unit-weight variance interval above with $K=48,L=176$, 320 bits.
+recorded unit-weight variance interval with $K=48,L=176$, 320 bits.
 
 Independent checks include valid-label enumeration, frontier recurrences,
 joint races on ancestor-closed unions of at most four paths, and a pair-type
@@ -607,7 +667,110 @@ calculations. Weighted checks include positive, signed, and zero arrays.
 The repository records exact rational endpoints and commands, rather than
 using Monte Carlo to justify asymptotics.
 
-\section{The second-order variance problem}\label{sec:second}
+\section{Reproducibility and questions for review}
+The source, exact data, and standard-library Python scripts are in
+\url{https://github.com/raemr/heap-level-inversions}. Run the README verification
+commands with \texttt{python3}. The manuscript is built with
+\texttt{pdflatex}; the repository supplies a build script.
+The most useful external checks are:
+\begin{enumerate}
+\item whether prior work also covers the heap-specific reduction or refinements,
+now that additive Gaussianity has been placed inside an existing BMC theorem;
+\item the uniform conditioning in Lemma~\ref{lem:approx} and the cancellation
+in the derivative estimate \eqref{eq:D};
+\item the logarithmic mean term and the signed-weight positivity argument;
+\item whether \eqref{eq:secondidentity} admits a convergent second-order
+projection analysis, rather than only a numerical extrapolation.
+\end{enumerate}
+The present result concerns perfect binary shapes. Incomplete levels, unbounded
+weights, sharp Gaussian approximation rates, and the limiting constant after
+the logarithmic mean term remain open here.
+
+\appendix
+\section{Finite enumeration and elementary background}
+For any fixed rooted shape, the number of heaps is $n!/\prod_u t_u$.
+The number with no cross-level inversions is $\prod_j w_j!$, where $w_j$
+is the number of vertices at depth $j$: consecutive rank blocks must occupy
+successive levels, and the order within each level is arbitrary. Distinct-label
+automorphisms act freely and preserve height-weighted counts. These facts are
+background, not contributions of the limit theorem. The minimum adjacent-rank
+sorting distance of the depth word is its ordinary inversion count; the heap
+constraint adds no obstruction at a descent.
+
+An exact enumeration uses available-subtree types, with type carrying depth
+and child types. A frontier state records each type's multiplicity. Assigned
+depth counts are recovered by subtracting the frontier subtree histograms from
+the total level widths. If a new vertex has height $r$, its added weighted
+inversions are $\sum_{s<r}a_sw_{rs}$, where $a_s$ is the number already assigned
+at height $s$. For a transition of multiplicity $m$ and increment $x$, update
+count, first sum, and second sum by
+\[
+ (N,S,Q)\longmapsto m(N,\ S+xN,\ Q+2xS+x^2N)
+\]
+and add contributions to identical new states. This counts vertex-distinct
+extensions and provides exact moments. It applies to incomplete shapes too,
+although the asymptotic theorem above does not.
+
+\section{The additive projection as a bifurcating Markov chain}\label{sec:bmc}
+The additive Gaussian step is covered by Bitseki Penda--Delmas
+\cite[Theorem 3.1]{bmc}. We give the embedding and assumption checks, rather
+than using height dependence as a reason to dismiss that literature.
+Write $X_u=E_u/(2^{r(u)+1}-1)$ with iid $E_u\sim\Exp(1)$. On each vertex set
+\[
+ Z_m(u)=E_u+2^{-(m+1)}Z_m(\operatorname{parent}(u)),\qquad m\ge0,
+\]
+starting from zero before the root. The state space is the nonnegative cone
+of the separable Banach space $c$ of convergent sequences, with sup norm.
+The homogeneous transition is $z\mapsto Dz+E\mathbf1$, where
+$D=\operatorname{diag}(1/2,1/4,\ldots)$; daughters have independent noises.
+For $a_r=2^{r+1}$ and $\epsilon_r=1/a_r$, geometric expansion gives exactly
+\[
+ a_rP_u=\sum_{m\ge0}\epsilon_r^mZ_m(u),\qquad
+ L_h(w):=\sum_u f_{r(u)}^w(P_u)=\sum_u q_{r(u)}^w(Z(u)),
+\]
+where $q_r^w(z)=f_r^w(a_r^{-1}\sum_m\epsilon_r^m z_m)$.
+These functions are bounded by $B$ and uniformly $12B$-Lipschitz.
+
+The stationary lineage state is
+$Z_m^*=\sum_{j\ge0}2^{-(m+1)j}E_{-j}$. Its norm is $Z_0^*$, which has all
+moments, and $Z_m^*\to E_0$. Common-noise coupling contracts distances by
+$2^{-k}$ after $k$ transitions. Take the function class of polynomial-growth
+functions with polynomially bounded Lipschitz modulus:
+\[
+ |F(x)|\le C(1+\|x\|)^p,\qquad
+ |F(x)-F(y)|\le C\|x-y\|(1+\|x\|+\|y\|)^p.
+\]
+It is a vector space containing constants, is closed under squares, and is
+integrable under the initial and stationary laws. Conditional independence of
+daughters gives $P(F\otimes G)=QF\,QG$, again in this class by exponential
+moment bounds and common-noise coupling. This verifies structural Assumption
+2.2 of \cite{bmc}. Coupling with the stationary chain gives
+\[
+ |Q^kF(x)-\pi F|\le C_F2^{-k}(1+\|x\|)^{p+1}.
+\]
+Thus Assumption 2.4 holds with $\alpha=1/2<1/\sqrt2$; the bounded uniformly
+Lipschitz sequence $q_r$ has a common linear envelope, giving its required
+uniform version. The cited theorem applies to the additive sum over backward
+heights. Its stationary centering differs from $\E L_h$ by $O(Bh)$, negligible
+relative to $\sqrt n$: each depth $j$ contributes at most $2^j CB2^{-j}$.
+
+What remains model-specific is the reduction of the pair statistic to that
+additive sum. The block estimates prove, without invoking any CLT,
+\[
+ \|I_h-\E I_h-(n+1)(L_h-\E L_h)\|_2=o(n^{3/2}).
+\]
+Indeed conditioning $W_h$ on bottom height-$K$ blocks gives their sum of
+$W_K$ plus a constant, and the remaining variance is $(n+1)(v_h-v_K)$.
+Together with the upper-clock residual and block approximation, the limsup
+normalized $L^2$ error is bounded by a constant times
+$B(K+1)2^{-K/2}+\sqrt{v-v_K}$; let $K\to\infty$.
+Finally $|W_h-L_h|\le12Bn\E A_h=O(B)$ uniformly, so the same reduction holds
+with $L_h$. Existing BMC theory consequently supplies an alternative Gaussian
+limit after this reduction. The self-contained proof is retained for its
+effective block coefficients and quantitative error control, not as a new
+general branching CLT mechanism.
+
+\section{Open question: the second-order variance term}\label{sec:second}
 The estimate $v-v_K=O(4^{-K})$ does not itself prove a finite-$n$ correction
 for $\Var I_h$. We isolate that issue exactly, for unit weights.
 On the space of pairs $(r,t)$ define the symmetric kernel
@@ -675,61 +838,26 @@ $n$ & $a_h$ & $b_h$ & $2a_h+b_h$\\
 \end{center}
 
 
-\section{Reproducibility and questions for review}
-The source, exact data, and standard-library Python scripts are in
-\url{https://github.com/raemr/heap-level-inversions}. Run the README verification
-commands with \texttt{python3}. The manuscript is built with
-\texttt{pdflatex}; the repository supplies a build script.
-The most useful external checks are:
-\begin{enumerate}
-\item whether a prior weighted-linear-extension or dependent-pair limit theorem
-already implies Theorem~\ref{thm:main};
-\item the uniform conditioning in Lemma~\ref{lem:approx} and the cancellation
-in the derivative estimate \eqref{eq:D};
-\item the logarithmic mean term and the signed-weight positivity argument;
-\item whether \eqref{eq:secondidentity} admits a convergent second-order
-projection analysis, rather than only a numerical extrapolation.
-\end{enumerate}
-The present result concerns perfect binary shapes. Incomplete levels, unbounded
-weights, quantitative normal approximation, and the limiting constant after the logarithmic mean term remain open here.
+\begin{thebibliography}{99}
+\bibitem{guyon} J. Guyon. Limit theorems for bifurcating Markov chains.
+Application to the detection of cellular aging. \emph{Ann. Appl. Probab.}
+17 (2007), 1538--1569. \href{https://arxiv.org/abs/0710.5434}{arXiv:0710.5434}.
+\bibitem{bmc} V. Bitseki Penda and J.-F. Delmas. Central limit theorem for
+bifurcating Markov chains under pointwise ergodic conditions.
+\href{https://arxiv.org/abs/2012.04741}{arXiv:2012.04741}, Theorem 3.1.
+\bibitem{bmcl2} V. Bitseki Penda and J.-F. Delmas. Central limit theorem for
+bifurcating Markov chains under $L^2$-ergodic conditions.
+\href{https://arxiv.org/abs/2106.07711}{arXiv:2106.07711}.
+\bibitem{ou} R. Adamczak and P. Mi\l o\'s. $U$-statistics of
+Ornstein--Uhlenbeck branching particle system. \emph{J. Theoret. Probab.}
+27 (2014), 1071--1111. \href{https://arxiv.org/abs/1111.4560}{arXiv:1111.4560}.
+\bibitem{biggins} J. D. Biggins. The central limit theorem for the supercritical
+branching random walk, and related results. \emph{Stochastic Process. Appl.}
+34 (1990), 255--274. \href{https://doi.org/10.1016/0304-4149(90)90018-N}{doi:10.1016/0304-4149(90)90018-N}.
+\bibitem{berry} A. C. Berry. The accuracy of the Gaussian approximation to the
+sum of independent variates. \emph{Trans. Amer. Math. Soc.} 49 (1941), 122--136.
+\href{https://doi.org/10.1090/S0002-9947-1941-0003498-3}{doi:10.1090/S0002-9947-1941-0003498-3}.
 
-\appendix
-\section{Finite enumeration and elementary background}
-For any fixed rooted shape, the number of heaps is $n!/\prod_u t_u$.
-The number with no cross-level inversions is $\prod_j w_j!$, where $w_j$
-is the number of vertices at depth $j$: consecutive rank blocks must occupy
-successive levels, and the order within each level is arbitrary. Distinct-label
-automorphisms act freely and preserve height-weighted counts. These facts are
-background, not contributions of the limit theorem. The minimum adjacent-rank
-sorting distance of the depth word is its ordinary inversion count; the heap
-constraint adds no obstruction at a descent.
-
-An exact enumeration uses available-subtree types, with type carrying depth
-and child types. A frontier state records each type's multiplicity. Assigned
-depth counts are recovered by subtracting the frontier subtree histograms from
-the total level widths. If a new vertex has height $r$, its added weighted
-inversions are $\sum_{s<r}a_sw_{rs}$, where $a_s$ is the number already assigned
-at height $s$. For a transition of multiplicity $m$ and increment $x$, update
-count, first sum, and second sum by
-\[
- (N,S,Q)\longmapsto m(N,\ S+xN,\ Q+2xS+x^2N)
-\]
-and add contributions to identical new states. This counts vertex-distinct
-extensions and provides exact moments. It applies to incomplete shapes too,
-although the asymptotic theorem above does not.
-
-\section{A secondary branching-factor observation}
-For a perfect $b$-ary tree, use $\lambda_r=(b^{r+1}-1)/(b-1)$ and
-$p_r=(b-1)b^{-r-1}$. The same pair count and dominated convergence give
-$c_b=\sum_{r>s}p_rp_s\Pp(S_s'<S_r)$. Moreover $b^2c_b\to1/2$.
-For $r=1,s=0$, write $S_0'=E_0+S_1'$ with $E_0\sim\Exp(1)$.
-Then $bS_1$ and $bS_1'$ tend in $L^1$ to independent $\Exp(1)$ variables,
-so $b\Pp(S_0'<S_1)\to\E(Y-Y')_+=1/2$. Since $bp_1p_0\to1$,
-this row contributes the limit. All rows $r\ge2$ vanish after multiplication
-by $b^2$, by $\Pp(S_s'<S_r)\le\lambda_s\E S_r$ and geometric summation.
-This is a simple dominant-pair asymptotic; no $b$-ary CLT is asserted.
-
-\begin{thebibliography}{9}
 \bibitem{bw} A. Bj\"orner and M. L. Wachs.
 $q$-Hook length formulas for forests. \emph{J. Combin. Theory Ser. A}
 52 (1989), 165--187. \href{https://doi.org/10.1016/0097-3165(89)90028-9}{doi:10.1016/0097-3165(89)90028-9}.

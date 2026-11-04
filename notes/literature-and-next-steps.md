@@ -7,46 +7,41 @@ uniform valid heap labels.
 
 ## Current mathematical status
 
-The mean has an explicit q-series and a certified enclosure. The cubic variance
-order follows from joint-density resampling and leaf projections. The new
-[block limit theorem](variance-limit.md) derives Var(I)/n^3 -> v>0 and a normal
-limit centered at cn^2. Its crucial uniform approximation is
-newly written and needs separate review; exact checks validate its coefficient
-calculation, not that analytic step.
+The unit-weight mean is now
+E[I]=cn^2-beta*n+kappa*log_2(n)+O(1), with kappa>0 explicitly certified.
+The bounded-weight remainder is O(log n). The variance limit and joint CLTs
+hold for fixed bounded real arrays; limiting variance is positive exactly
+when the array is nonzero. The block estimates also yield a nonoptimal
+O_w(n^(-1/9)(log n)^(4/9)) Kolmogorov rate.
 
-Exact finite variances through n=511 and uniform samples through n=16,383
-illustrate the separately proved cubic order. Increasing sample size is not
-needed to establish the order or replace the block proof.
+The [BMC comparison](branching-literature.md) gives an explicit application of
+an existing additive CLT, after the heap-specific L2 linearization. This
+narrows the novelty claim. Exact means through 32,767 nodes, variances through
+511 nodes, and independent coefficient calculations check implementations;
+they do not replace the proofs. Historical samples are only diagnostics.
 
 ## Prioritized next questions
 
-1. Obtain independent review of the block approximation. The internal
-   [audit](block-proof-audit.md) checks dependencies and supplies a uniform
-   explicit error constant, but is not an external review.
+1. Obtain specialist review of the heap-specific reduction, logarithmic mean
+   coefficient, and full signed-weight positivity, and compare those precise
+   claims against prior branching U-statistic and linear-extension results.
 2. Prove a finite-size variance expansion. The [exact data](finite-size-variance.md)
-   now reach n=511 and suggest
-   Var(I)/n^3=v-O(1/n); the block theorem does not prove that rate or coefficient.
-   The new [exact decomposition](second-order-decomposition.md) isolates
-   the quadratic residual and its mixed covariance, now computed separately
-   through n=511. Convergence of their combined normalization remains unproved.
-3. Determine a rate of Gaussian approximation. The current proof takes h to
-   infinity before K and gives no optimized finite-n distributional error.
-4. Investigate incomplete last levels and dependence on their fill fraction.
-   The fluctuation theorem is for perfect binary trees only. The
-   [b-ary mean extension](branching-factor.md) does not automatically extend it.
-5. Review the new [bounded-height-weight theorem](weighted-limit.md): fixed
-   bounded arrays now have joint Gaussian limits, with strict positivity for
-   nonnegative nonzero arrays. Unbounded weights and h-dependent arrays remain
-   outside the theorem.
-6. Compare the precise law and theorem with weighted linear-extension literature
-   and any applicable multivariate forest formula. Further simplification of
-   the q-series is optional; an elementary closed form is not required.
+   suggest Var(I)/n^3=v-O(1/n). The [exact decomposition](second-order-decomposition.md)
+   isolates the quadratic residual and mixed covariance through n=511, but
+   convergence of their combined normalization remains unproved.
+3. Improve the [quantitative Gaussian rate](quantitative-clt.md). A rate is
+   now proved; an n^(-1/2) rate remains open. Skewness observations alone do
+   not imply a Kolmogorov-distance bound.
+4. Determine whether the bounded remainder after subtracting the logarithmic
+   mean term converges to a constant. The remainder before subtracting that
+   logarithm diverges. Do not conflate those two statements.
+5. Investigate incomplete last levels and their fill fraction, or unbounded
+   and h-dependent weight arrays. The current theorem covers perfect binary
+   shapes and fixed bounded arrays only.
 
-Three earlier targets are now resolved in the notes: the block variance series
-has a [4^{-K} remainder bound](variance-tail.md), the variance coefficient has
-[a narrow certificate](variance-certificate.md), and the
-[mean refinement](mean-correction.md) establishes
-E[I]=cn^2-beta*n+O((log n)^2), which justifies centering the CLT at cn^2.
+Resolved targets include the [4^(-K) block tail](variance-tail.md), the
+[variance certificate](variance-certificate.md), the [logarithmic mean](logarithmic-mean.md),
+and [positivity for every nonzero real array](signed-positivity.md).
 
 ## Closest reading
 
@@ -62,6 +57,10 @@ E[I]=cn^2-beta*n+O((log n)^2), which justifies centering the CLT at cn^2.
   and limit laws; their direct q-hook distribution differs from ours.
 - [Hoeffding (1948)](https://doi.org/10.1214/aoms/1177730196): classical
   U-statistic projections used after the block approximation.
+
+- [Bitseki Penda-Delmas](https://arxiv.org/pdf/2012.04741), Theorem 3.1,
+  and [Guyon](https://arxiv.org/pdf/0710.5434): BMC additive limits; see the
+  [hypothesis check and branching literature](branching-literature.md).
 
 ## X+Y outcome
 
