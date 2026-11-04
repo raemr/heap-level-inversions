@@ -28,6 +28,7 @@ See [the definitions and recurrence](notes/definitions-and-recurrence.md),
 [the limiting-mean proof](notes/limiting-mean.md),
 [the concentration proof](notes/concentration.md),
 [the branching-factor extension](notes/branching-factor.md), and
+[the variance experiments](notes/variance-experiments.md), and
 [literature and open questions](notes/literature-and-next-steps.md).
 
 ## Reproduce
@@ -40,6 +41,7 @@ python limit_constant.py --verify
 python limit_constant.py --R 8 --K 16 --exact
 python concentration.py --verify
 python perfect_ary.py --verify
+python sample_inversions.py --verify
 ```
 
 The first command checks brute-force distributions through 8 nodes, hook-length

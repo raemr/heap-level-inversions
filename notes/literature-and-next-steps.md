@@ -65,5 +65,8 @@ representation, existence and series for the limiting mean, truncation bound,
 O(n^3 log n) variance upper bound and convergence of I/n^2 to c, the perfect
 b-ary analogues, and b^2 c_b -> 1/2 in the subsequent large-b limit.
 Computed: exact small distributions and moments, finite-race numerical values.
+Exact binary variances now reach n=255. Reproducible uniform-heap samples reach
+n=16,383 and support, but do not prove, an n^3 variance scale; see
+[variance-experiments.md](variance-experiments.md).
 Not established: novelty, peer review, a closed form for c, variance asymptotics,
 normality, or an improved X+Y algorithm.

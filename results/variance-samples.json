@@ -1,0 +1,66 @@
+{
+  "verification_passed": true,
+  "sampling": "integer frontier weights for uniform valid heaps",
+  "experiments": [
+    {
+      "b": 2,
+      "height": 7,
+      "n": 255,
+      "trials": 2000,
+      "seed": 20261111,
+      "sample_mean": 1733.9925,
+      "finite_mean_float": 1742.9459851771862,
+      "mean_standard_error_estimate": 5.184788398502259,
+      "mean_difference_in_standard_errors": -1.7268757158484191,
+      "unbiased_sample_variance": 53764.061474487244,
+      "variance_over_n_cubed": 0.0032424368590956566,
+      "variance_over_n_cubed_standard_error_approx": 0.00010362541516609124,
+      "sample_excess_kurtosis": 0.04581522362371171
+    },
+    {
+      "b": 2,
+      "height": 9,
+      "n": 1023,
+      "trials": 2000,
+      "seed": 20261113,
+      "sample_mean": 28577.05,
+      "finite_mean_float": 28629.395249895242,
+      "mean_standard_error_estimate": 42.945604387621664,
+      "mean_difference_in_standard_errors": -1.2188732849765298,
+      "unbiased_sample_variance": 3688649.872436218,
+      "variance_over_n_cubed": 0.0034454070077155384,
+      "variance_over_n_cubed_standard_error_approx": 0.0001074653779481798,
+      "sample_excess_kurtosis": -0.05130638065134274
+    },
+    {
+      "b": 2,
+      "height": 11,
+      "n": 4095,
+      "trials": 2000,
+      "seed": 20261115,
+      "sample_mean": 461392.947,
+      "finite_mean_float": 461108.86274944845,
+      "mean_standard_error_estimate": 332.48818850651475,
+      "mean_difference_in_standard_errors": 0.8544190752387154,
+      "unbiased_sample_variance": 221096790.99268734,
+      "variance_over_n_cubed": 0.0032197393916643694,
+      "variance_over_n_cubed_standard_error_approx": 0.0001007671512909519,
+      "sample_excess_kurtosis": -0.038074539923778516
+    },
+    {
+      "b": 2,
+      "height": 13,
+      "n": 16383,
+      "trials": 2000,
+      "seed": 20261117,
+      "sample_mean": 7386466.649,
+      "finite_mean_float": 7389983.590270978,
+      "mean_standard_error_estimate": 2703.504414727415,
+      "mean_difference_in_standard_errors": -1.3008823850331277,
+      "unbiased_sample_variance": 14617872240.901249,
+      "variance_over_n_cubed": 0.0033243280040592695,
+      "variance_over_n_cubed_standard_error_approx": 0.00010001081433068277,
+      "sample_excess_kurtosis": -0.18703097434010285
+    }
+  ]
+}
