@@ -26,6 +26,8 @@ reruns everything the passes relied on. The review standard is in `CLAUDE.md`.
 | 8 | research/loh-repair-proof-audit | `253f682` | 2026-11-04 22:11 | 74249cd, 253f682 | [2026-11-04-253f682-loh-repair-proof-audit.md](2026-11-04-253f682-loh-repair-proof-audit.md) | s = delta proved and independently confirmed; downward-mover expansion correct except an unwritten uniform-derivative estimate in its Section 2; C_D uncertified but matches independent extrapolation; excess convergence and algorithm still uncommitted. |
 | 9 | research/loh-repair-proof-audit | `33b52b4` | 2026-11-04 22:19 | 33b52b4 | [2026-11-05-33b52b4-loh-repair-proof-audit.md](2026-11-05-33b52b4-loh-repair-proof-audit.md) | E(S_h - D_h) -> tau proved and verified step by step (two sentences repaired, no bound affected); status table overstates the D_h row, which is still conditional on the unwritten Section 2 estimate; greedy planner correct and exactly optimal through height 4 (E(R_h - S_h) = 0); tau has no certified digits. |
 | 10 | main | `a8ce14b` | 2026-11-04 22:27 | bb52a28, a8ce14b | [2026-11-05-a8ce14b.md](2026-11-05-a8ce14b.md) | xy only: certificate discovery by capped Euclid correct and independently reimplemented; classical arithmetic, honest literature table; track standing unchanged. |
+| 11 | research/loh-repair-proof-audit | `6abc322` | 2026-11-05 01:10 | 6abc322 | [2026-11-05-6abc322-loh-repair-proof-audit.md](2026-11-05-6abc322-loh-repair-proof-audit.md) | The Section 2 estimate requested in pass 8 is written and correct (|eta_r - eta| <= 3100 * 2^-r, true value about 0.11 * 2^-r), so the D_h and S_h expansions are proved; first-event line repaired; status table now accurate. |
+| 12 | main | `36a035a` | 2026-11-05 01:23 | 36a035a, 355b1d0 | [2026-11-05-36a035a-independent.md](2026-11-05-36a035a-independent.md) | Independent review of the known-scale unordered theorem: correct, elementary, reproduced from scratch against brute force; the self-review S1 is accurate; supplied scale is the whole difficulty; discovery cost not tight. |
 | S1 (self-review, not an independent pass) | main | `36a035a` | 2026-11-05 01:23 | a8ce14b..36a035a | [2026-11-05-36a035a.md](2026-11-05-36a035a.md) | Adversarial self-review: known-scale unordered discovery and full sorting correct; original coordinate bound is relaxed; jointly unknown scale/order and novelty remain open. Remote review tag unavailable through the connector. |
 
 Open items carried across passes are summarized in `CLAUDE.md` under
@@ -38,4 +40,5 @@ branch; pass 10 covers the xy certificate-discovery commit on main; the heap pap
 was unchanged after pass 3.
 Row S1 is a self-review of 36a035a by the session that authored it; its checker is
 independently written but it is not external review and carries no tag. Independent
-pass numbers continue from 11.
+pass numbers continue from 11: pass 11 covers the LOH follow-up commit that closes
+the pass-8 gap; pass 12 is the independent review of 36a035a.

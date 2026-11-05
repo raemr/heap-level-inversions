@@ -1005,6 +1005,140 @@ def xy_drift_discovery(trials=150, seed=3):
     return {'promised_nonaffine_accepted': accepted, 'examples_ok': True}
 
 
+def loh_eta_tail_estimate(max_r=20, L=60):
+    """Section 2 of downward-expansion.md (6abc322): majorants M_1, M_2, M_3 by
+    exact summation; |eta_r - eta| <= 3100 * 2^-r from the hypoexponential
+    series with rates 2^l - x/2 computed directly; coefficient bounds (2a)
+    sampled. Returns the observed |eta_r - eta| / 2^-r, about 0.11."""
+    from decimal import Decimal, getcontext
+    getcontext().prec = 60
+    M = [sum(Fraction(2) ** (k * l - l * (l + 1) // 2) for l in range(40)) for k in (1, 2, 3)]
+    assert M[0] < 3 and M[1] < 7 and M[2] < 27
+
+    def coeffs(x):
+        rates = [Decimal(2) ** l - x / 2 for l in range(L)]
+        b = []
+        for l in range(L):
+            c = Decimal(1)
+            for k in range(L):
+                if k != l:
+                    c *= rates[k] / (rates[k] - rates[l])
+            b.append(c)
+        return rates, b
+
+    def f_ft(x, t):
+        rates, b = coeffs(x)
+        f = sum(b[l] * rates[l] * (-rates[l] * t).exp() for l in range(L))
+        ft = -sum(b[l] * rates[l] ** 2 * (-rates[l] * t).exp() for l in range(L))
+        return f, ft
+    eta = -f_ft(Decimal(0), Decimal(2))[1]
+    assert str(eta).startswith('0.221136258105353647')
+    worst = 0.0
+    for r in range(1, max_r + 1):
+        x = Decimal(2) ** (-r)
+        t = -2 * (1 - x).ln() / x
+        f, ft = f_ft(x, t)
+        eta_r = -(ft + x / 2 * f) / (1 - x)
+        err = abs(eta_r - eta)
+        assert err <= 3100 * x
+        worst = max(worst, float(err / x))
+    wb = wd = 0.0
+    for xi in range(0, 11):
+        x = Decimal(xi) / 20
+        _, b = coeffs(x)
+        _, b2 = coeffs(x + Decimal('1e-20'))
+        for l in range(12):
+            w = Decimal(2) ** (-l * (l + 1) // 2)
+            wb = max(wb, float(abs(b[l]) / (17 * w)))
+            wd = max(wd, float(abs((b2[l] - b[l]) / Decimal('1e-20')) / (23 * w)))
+    assert wb < 1 and wd < 1
+    return {'M_bounds': [float(m) for m in M], 'worst_eta_gap_over_2^-r': worst,
+            'worst_b_ratio': wb, 'worst_b_prime_ratio': wd}
+
+
+def xy_unordered_orbit(trials=300, seed=7):
+    """Section 7 of xy/notes/sumset-lattice-drift.md reimplemented with exact
+    rationals and no import from xy/: anchor candidates, defect, forced start,
+    traversal and integer lift; compared with brute force over permutations."""
+    import random
+    from itertools import permutations
+    from math import floor
+
+    def unordered(ys, d, p):
+        n = len(ys)
+        B = n ** p
+        M = B + 2 * (n - 1)
+        ymin = min(ys)
+        if max(ys) - ymin > d * M:
+            return None
+        z = [(y - ymin) / d for y in ys]
+        q = [floor(v) for v in z]
+        r = [v - fl for v, fl in zip(z, q)]
+        occ = {}
+        for i, ri in enumerate(r):
+            occ.setdefault(ri, []).append(i)
+        R = sorted(occ)
+        c = {ri: len(occ[ri]) for ri in R}
+        a = R[0]
+        for cand in R:
+            h = (cand - a) % 1
+            defect = sum(max(c[x] - c.get((x - h) % 1, 0), 0) for x in R)
+            if defect > 1:
+                continue
+            start = next(x for x in R if c[x] - c.get((x - h) % 1, 0) > 0) if defect == 1 else a
+            used = {x: 0 for x in R}
+            cur, perm, ok = start, [], True
+            for _ in range(n):
+                if cur not in c or used[cur] >= c[cur]:
+                    ok = False
+                    break
+                perm.append(occ[cur][used[cur]])
+                used[cur] += 1
+                cur = (cur + h) % 1
+            if not ok:
+                continue
+            s = r[perm[0]]
+            b = [q[perm[j]] - floor(s + j * h) for j in range(n)]
+            m = min(b)
+            A = [bj - m for bj in b]
+            tau = ymin + d * (s + m)
+            assert all(ys[perm[j]] == tau + d * (A[j] + h * j) for j in range(n))
+            assert 0 <= max(A) <= B + 3 * (n - 1) and sorted(perm) == list(range(n))
+            return perm, h, A
+        return None
+
+    def brute(ys, d):
+        n = len(ys)
+        r = [((y - min(ys)) / d) % 1 for y in ys]
+        for perm in set(permutations(range(n))):
+            if len({(r[perm[j + 1]] - r[perm[j]]) % 1 for j in range(n - 1)}) <= 1:
+                return True
+        return False
+    rng = random.Random(seed)
+    promised = agree = 0
+    for _ in range(trials):
+        n = rng.randrange(1, 7)
+        B = n
+        d = Fraction(rng.randrange(1, 50), rng.randrange(1, 50))
+        tau = Fraction(rng.randrange(-1000, 1000), rng.randrange(1, 7))
+        alpha = Fraction(rng.randrange(0, 25), 12)
+        A = [rng.randrange(0, B + 1) for _ in range(n)]
+        ys = [tau + d * (A[j] + alpha * j) for j in range(n)]
+        rng.shuffle(ys)
+        assert unordered(ys, d, 1) is not None
+        promised += 1
+    for _ in range(trials):
+        n = rng.randrange(1, 6)
+        ys = [Fraction(rng.randrange(0, 12), 6) for _ in range(n)]
+        res = unordered(ys, Fraction(1), 1)
+        assert (res is not None) == brute(ys, Fraction(1)) or (res is None and max(ys) - min(ys) > 3 * n - 2)
+        agree += 1
+    assert unordered([Fraction(0)] * 3 + [Fraction(10)], Fraction(1), 1) is not None
+    trap = [Fraction(0), Fraction(1, 5), Fraction(2, 5), Fraction(1, 2), Fraction(7, 10)]
+    assert unordered(trap, Fraction(1), 1) is None and not brute(trap, Fraction(1))
+    return {'promised_accepted': promised, 'brute_force_agreements': agree, 'trap_rejected': True}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1042,8 +1176,12 @@ def verify():
     assert bounds['worst_error_over_bound'] < 0.1 and bounds['worst_reverse_flow_ratio'] < 0.02
     # pass 10: xy drift discovery lemma
     drift = xy_drift_discovery()
+    # passes 11 and 12: eta tail estimate; unordered orbit recognition
+    eta_tail = loh_eta_tail_estimate()
+    assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
+    orbit = xy_unordered_orbit()
     return {'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
