@@ -1275,6 +1275,90 @@ def bounded_relation_checks():
             'author_self_review': True}
 
 
+def order_transformation_checks():
+    """Self-review S4: separate finite enumeration for transformation claims."""
+    from functools import lru_cache
+    from itertools import combinations, combinations_with_replacement, product
+    from math import factorial, prod
+    from xy.sumset_order_transforms import integer_realization_for_checking
+    growth_chains = 0
+    axes = [(0,)+a for a in combinations(range(1, 10), 3)]
+    for x, y in product(axes, repeat=2):
+        if all(x[i+1] > x[i]+y[i] and y[i+1] > x[i]+y[i] for i in (1, 2)):
+            for values in (x[1:], y[1:]):
+                sums = [sum(v for bit, v in zip(mask, values) if bit) for mask in product((0, 1), repeat=3)]
+                assert len(set(sums)) == 8
+                assert all(values[i] > sum(values[:i]) for i in range(3))
+            growth_chains += 1
+    assert growth_chains > 0
+    # The fixed lexicographic relaxation permits ties on the U recurrence.
+    # Enumerate that different necessary system rather than testing only
+    # strict chains again; the U superincreasing sequence starts at index 2.
+    lex_chains = 0
+    weak_axes = [(0,)+a for a in combinations_with_replacement(range(10), 3)]
+    for x, y in product(weak_axes, repeat=2):
+        if y[1] > x[1] and all(x[i+1] >= x[i]+y[i] and y[i+1] > x[i]+y[i] for i in (1, 2)):
+            assert all(y[i] > sum(y[1:i]) for i in (1, 2, 3))
+            assert x[2] > 0 and x[3] > x[2]
+            lex_chains += 1
+    assert lex_chains > growth_chains
+    # Enumerate integer realizations directly, without the vertex solver or
+    # the production signature helper. This is the known n=3 witness order.
+    target = ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0),
+              (0, 2), (2, 1), (1, 2), (2, 2))
+    minimum = None
+    for bound in range(1, 9):
+        axes = [(0, a, b) for a, b in combinations(range(1, bound+1), 2)]
+        for x, y in product(axes, repeat=2):
+            records = [(a+b, i, j) for i, a in enumerate(x) for j, b in enumerate(y)]
+            if len({v for v, i, j in records}) == 9 and tuple((i, j) for v, i, j in sorted(records)) == target:
+                minimum = bound
+                break
+        if minimum is not None:
+            break
+    assert minimum == 8
+    rng = random.Random(1858)
+    cases = [([0, 0, 0], [0, 0, 0]), ([0, Fraction(1, 10**100), 1], [0, 1, 10**90])]
+    cases += [(sorted(Fraction(rng.randrange(-15, 16), 7) for _ in range(3)),
+               sorted(Fraction(rng.randrange(-15, 16), 11) for _ in range(3))) for _ in range(20)]
+    pair_checks = 0
+    for x, y in cases:
+        xx, yy, counts = integer_realization_for_checking(x, y)
+        for i, j, k, ell in product(range(3), repeat=4):
+            old = x[i]+y[j]-x[k]-y[ell]
+            new = xx[i]+yy[j]-xx[k]-yy[ell]
+            assert (old > 0)-(old < 0) == (new > 0)-(new < 0)
+            pair_checks += 1
+    extensions = {}
+    for n in (2, 3, 4):
+        prerequisites = [0]*(n*n)
+        for i, j in product(range(n), repeat=2):
+            here = i*n+j
+            if i:
+                prerequisites[here] |= 1 << ((i-1)*n+j)
+            if j:
+                prerequisites[here] |= 1 << (i*n+j-1)
+            if i+1 < n and j:
+                prerequisites[here] |= 1 << ((i+1)*n+j-1)
+
+        @lru_cache(None)
+        def count(done):
+            if done == (1 << (n*n))-1:
+                return 1
+            return sum(count(done | (1 << v)) for v, mask in enumerate(prerequisites)
+                       if not (done >> v & 1) and mask & done == mask)
+
+        exact = count(0)
+        levels = Counter(i+2*j for i, j in product(range(n), repeat=2))
+        lower = prod(factorial(v) for v in levels.values())
+        assert exact >= lower
+        extensions[n] = dict(exact=exact, level_product_lower=lower)
+    return dict(exhaustive_integer_growth_chains=growth_chains,
+                exhaustive_lex_growth_chains=lex_chains, minimum_integer_span_n3=minimum,
+                complete_pair_sign_checks=pair_checks, exact_local_dag_extensions=extensions,
+                author_self_review=True)
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1318,7 +1402,8 @@ def verify():
     orbit = xy_unordered_orbit()
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
-    return {'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
+    transforms = order_transformation_checks()
+    return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
             'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,

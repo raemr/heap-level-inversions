@@ -187,6 +187,8 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   this criterion even on arithmetic axes. General quadratic sorting and
   novelty remain unestablished; focus on paid local recombination or a
   nonnumeric certificate, not universal fixed-rank compression.
+  Self-review S4 at 5963130 checks the proof, fixed-label tie extension and
+  finite enumerations. It is not independent review and carries no tag.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
