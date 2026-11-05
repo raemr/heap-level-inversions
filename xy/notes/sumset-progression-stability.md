@@ -1,5 +1,7 @@
 # Stability of shared order: a margin and two obstructions
 
+Status: Restricted margin certificate and proved repair/exact-cover obstructions.
+
 Write a sorted axis as Y_j=y_0+j*d+epsilon_j, with d>0, and define
 
     E=max_j epsilon_j-min_j epsilon_j.
@@ -125,8 +127,8 @@ sorting obstruction for this particular family.
 
 ## 4. Verification and implications
 
-Run `python3 sumset_progression_stability.py` to regenerate
-`results/sumset-progression-stability.json`.
+Run `python3 -m xy.sumset_progression_stability` to regenerate
+`xy/results/sumset-progression-stability.json`.
 
 The script tests 3,477 exact margin candidates, including 120 accepted outputs
 checked by independent full sorting, plus 39 larger nonuniform positive-margin

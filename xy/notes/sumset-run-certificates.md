@@ -1,5 +1,7 @@
 # Whole-run certificates for full Cartesian-sum sorting
 
+Status: Restricted certified quadratic classes and a fixed-palette obstruction.
+
 This continues [structured repair](sumset-structured-repair.md). The objective
 is to remove decisions and queue updates for whole stretches of output,
 while charging the discovery of each stretch and every output write.
@@ -192,7 +194,7 @@ The same construction itself suggests the missed direction i+qj=constant.
 
 ## 5. Charged evidence and reproduction
 
-Run `python3 sumset_runs.py` to reproduce `results/sumset-runs.json`.
+Run `python3 -m xy.sumset_runs` to reproduce `xy/results/sumset-runs.json`.
 Verification includes 25,500 exact full-sort cases over small multisets,
 7,879 exponential-search boundary checks, 39 distinct-sum row/column
 obstruction cases, 78 rational perturbation checks, 36 three-direction

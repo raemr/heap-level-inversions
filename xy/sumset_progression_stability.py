@@ -3,13 +3,14 @@
 The reversal obstruction concerns pairwise/adjacent-swap maintenance, not
 general sorting. The alternating family has a two-progression cover.
 """
+import argparse
 import json
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement, product
 
-from sumset_one_progression import counters, progression_stream
-from sumset_progression_cover import run as cover_sort
-from sumset_runs import _sort
+from .sumset_one_progression import counters, progression_stream
+from .sumset_progression_cover import run as cover_sort
+from .sumset_runs import _sort
 
 
 def _margin(x, length, step, c):
@@ -189,4 +190,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))

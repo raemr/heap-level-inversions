@@ -1,5 +1,7 @@
 # Input-dependent sumset rank prediction
 
+Status: Proved distributional predictor bounds under stated iid laws; no general sorting lower bound.
+
 ## Outcome and scope
 
 For two **independent iid samples** of n observations each, subtracting the
@@ -295,8 +297,8 @@ projection variance and orthogonality independently, and checks the exact
 uniform constants and the adversarial mismatch. The script's sorting of
 Cartesian sums occurs only when measuring prediction errors in diagnostics.
 
-`python3 sumset_projection.py --verify --experiment` regenerates
-`results/sumset-projection.json`. The 32-trial seeded diagnostics per size
+`python3 -m xy.sumset_projection --verify --experiment` regenerates
+`xy/results/sumset-projection.json`. The 32-trial seeded diagnostics per size
 are not evidence for the proved rates or a performance benchmark. For n=256,
 the median maximum error at realized sums fell from about 939 ranks to 143;
 the exact constants and uniform proof carry the mathematical claims.

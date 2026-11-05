@@ -7,7 +7,7 @@ import random
 import statistics
 import time
 
-from xy_selection import heap_topk, heapify_topk, loh_topk, sorted_rows_topk, verify
+from .xy_selection import heap_topk, heapify_topk, loh_topk, sorted_rows_topk, verify
 
 
 def benchmark(sizes, repeats):
@@ -48,6 +48,7 @@ def benchmark(sizes, repeats):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--verify', action='store_true', help='include correctness verification')
     p.add_argument('--sizes', type=int, nargs='+', default=[255, 4095, 16383])
     p.add_argument('--repeats', type=int, default=3)
     args = p.parse_args()

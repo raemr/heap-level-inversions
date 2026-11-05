@@ -1,5 +1,7 @@
 # Comparison-only bucket construction: an explicit cost frontier
 
+Status: Restricted charged classification and repair bounds; general improvement open.
+
 ## The target
 
 The bounded-density bucket result assumes floor and random inputs. To study

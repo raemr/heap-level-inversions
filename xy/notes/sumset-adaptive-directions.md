@@ -1,5 +1,7 @@
 # Inferring and verifying an oblique batching direction
 
+Status: Restricted charged direction certificate with explicit success and failure families.
+
 Continuation: [one progression](sumset-one-progression.md) sorts arbitrary X
 plus arithmetic Y in quadratic total time. It handles all two-progression
 examples below, including the rejected family, by reusable remainder order.
@@ -134,8 +136,8 @@ implemented or claimed here.
 
 ## 5. Implementation and evidence
 
-`python3 sumset_adaptive_runs.py` regenerates
-`results/sumset-adaptive-runs.json`. It imports the instrumented sorting,
+`python3 -m xy.sumset_adaptive_runs` regenerates
+`xy/results/sumset-adaptive-runs.json`. It imports the instrumented sorting,
 range tests and run merge from `sumset_runs.py`.
 
 Verification covers 6,375 exact small full-sort cases; 1,012 independent

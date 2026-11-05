@@ -4,6 +4,7 @@ Threshold construction is external and is NOT free in the algorithmic claim.
 """
 from bisect import bisect_left
 from itertools import combinations_with_replacement, product
+import argparse
 import json
 
 
@@ -54,4 +55,7 @@ def verify():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(verify(), indent=2))

@@ -1,5 +1,7 @@
 # Structured repair: a complete pipeline and an exact reuse obstruction
 
+Status: Restricted charged sampled pipeline; exact indexed comparison reuse fails as specified.
+
 Continuation: [whole-run certificates](sumset-run-certificates.md) implements
 batched repair, proves its run-sensitive cost, and gives a restricted
 quadratic certificate together with a fixed-direction batching obstruction.
@@ -119,7 +121,7 @@ it; the scalar total is not a complete runtime model.
 
 ## 5. Verification and interpretation
 
-Run `python3 sumset_repair.py` to regenerate `results/sumset-repair.json`.
+Run `python3 -m xy.sumset_repair` to regenerate `xy/results/sumset-repair.json`.
 There are 740 exhaustive small end-to-end cases (including negative values,
 duplicates, unsorted axes and multiple seeds), plus 128 arithmetic-progression
 catalog checks. Each is compared against an independently sorted decorated

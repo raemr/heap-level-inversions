@@ -5,10 +5,11 @@ Correct for all axes in [0,1]; counted merge-sort repair is worst-case N log N.
 """
 from fractions import Fraction as Q
 from itertools import combinations_with_replacement, product
+import argparse
 import json
 import random
 from statistics import mean
-from sumset_projection import triangular_cdf
+from .sumset_projection import triangular_cdf
 
 
 def merge_sort(a):
@@ -98,4 +99,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps({'verification': verify(), 'diagnostics': experiment()}, indent=2))

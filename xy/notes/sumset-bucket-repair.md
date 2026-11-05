@@ -1,5 +1,7 @@
 # Bulk repair by ordered value buckets
 
+Status: Expected quadratic sorting under bounded-density assumptions and unit-cost floor.
+
 ## Outcome
 
 There is a complete expected O(n^2) algorithm for sorting all n^2 sums under
@@ -117,7 +119,7 @@ compare both methods with Cartesian sorting for negative-free axes in [0,1],
 including ties and support boundaries. Separate ordered-pair checks verify
 the occupancy identity. Floor and bucket allocation counts are recorded.
 
-Run `python3 sumset_buckets.py` to regenerate `results/sumset-buckets.json`.
+Run `python3 -m xy.sumset_buckets` to regenerate `xy/results/sumset-buckets.json`.
 The seeded continuous-model diagnostics are floating-point pseudorandom
 proxies, not proof of the expected bound or timing benchmarks. The analytic
 proof uses exact real arithmetic; finite precision is not a numerical-error
@@ -132,5 +134,5 @@ no priority or novelty claim is made for this specialization.
 
 The [comparison-only continuation](sumset-comparison-buckets.md) gives an
 explicit threshold-classification cost and identifies the two remaining
-batching/repair questions. See the [research map](research-map.md) for how
+batching/repair questions. See the [research map](../../notes/research-map.md) for how
 this direction fits the heap and rank-prediction tracks.

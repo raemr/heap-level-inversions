@@ -4,13 +4,14 @@ For n-by-n inputs and r disjoint arithmetic pieces covering sorted Y, the
 charged bound is O(n^2 log(r+1)). Automatic discovery compares contiguous
 pieces with a cover from the shortest period of the adjacent-gap sequence.
 """
+import argparse
 import json
 import random
 from fractions import Fraction
 from itertools import combinations_with_replacement, product
 
-from sumset_one_progression import counters, progression_step, progression_stream
-from sumset_runs import _sort, _Heap
+from .sumset_one_progression import counters, progression_step, progression_stream
+from .sumset_runs import _sort, _Heap
 
 
 def gap_period(gaps, c):
@@ -212,4 +213,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))

@@ -1,5 +1,7 @@
 # An arithmetic-piece-sensitive full-sorting bound
 
+Status: Proved O(n^2 log(r+1)) for verified arithmetic covers with charged discovery rules.
+
 ## Theorem
 
 Suppose sorted Y, of length n, is covered by r disjoint arithmetic
@@ -121,8 +123,8 @@ different way of sharing order or a repair bound for approximate pieces.
 
 ## 5. Reproduction and measured work
 
-Run `python3 sumset_progression_cover.py` to regenerate
-`results/sumset-progression-cover.json`.
+Run `python3 -m xy.sumset_progression_cover` to regenerate
+`xy/results/sumset-progression-cover.json`.
 
 Checks include 1,093 gap-sequence structures, with periods compared to direct
 search and contiguous piece counts compared to independent dynamic programming;

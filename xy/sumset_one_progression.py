@@ -4,13 +4,14 @@ The streaming core also handles rectangular inputs and disjoint progression
 pieces. It preserves decorated ties (sum, sorted-X index, sorted-Y index).
 See notes/sumset-one-progression.md for the complete cost bound.
 """
+import argparse
 import json
 import random
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement
 
-from sumset_runs import _sort
+from .sumset_runs import _sort
 
 
 def counters():
@@ -286,4 +287,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))

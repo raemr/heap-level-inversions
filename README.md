@@ -1,9 +1,7 @@
 # Cross-level inversions in random heaps
 
-Start with the [research map and claim boundaries](notes/research-map.md) for
-the separate heap, selection, rank-prediction and full-sorting tracks. The
-expected quadratic bucket result assumes random inputs and unit-cost floor;
-arbitrary-real comparison-model full sorting remains open in this project.
+Start with the [heap research map](notes/research-map.md) for the proof
+dependencies and current open questions.
 
 A min-heap orders ancestors before descendants but leaves much of its rank
 order unspecified. This project studies the remaining disorder *between tree
@@ -87,18 +85,6 @@ branching investigations, classical connections, and later corrections.
 | Open problems and literature | [Research questions](notes/literature-and-next-steps.md) |
 | Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
 | Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
-| X+Y baselines and the symmetry obstruction | [X+Y investigation](notes/xy-investigation.md) |
-| Full sumset sorting: rank repair and a restricted sketch obstruction | [Rank certificates](notes/sumset-rank-certificates.md) |
-| Random-input sumsets: uniform rank-error bounds and quadratic prediction | [Two-sample projection](notes/sumset-projection.md) |
-| Expected quadratic full sorting with bounded densities and floor | [Ordered bucket repair](notes/sumset-bucket-repair.md) |
-| Arbitrary-real sorting: charged threshold construction and classification | [Comparison-only buckets](notes/sumset-comparison-buckets.md) |
-| End-to-end sampled buckets and limits of exact comparison reuse | [Structured repair](notes/sumset-structured-repair.md) |
-| Whole-run merging, quadratic certified classes and a fixed-direction obstruction | [Run certificates](notes/sumset-run-certificates.md) |
-| Charged inference of an oblique direction, with exact success and failure families | [Adaptive directions](notes/sumset-adaptive-directions.md) |
-| Arbitrary X plus one arithmetic progression in quadratic total time | [Reusable remainder order](notes/sumset-one-progression.md) |
-| Full sorting in O(n^2 log(r+1)) for r discovered arithmetic pieces | [Progression covers](notes/sumset-progression-cover.md) |
-| Perturbation margins, cubic pair reversals and exact-cover limitations | [Stability and obstructions](notes/sumset-progression-stability.md) |
-| Monotone-gap repair in O(n^2 log(W+1)); quadratic for bounded chord error in step units | [Nonperiodic shared order](notes/sumset-monotone-gaps.md) |
 
 ## Reproduce
 
@@ -125,18 +111,6 @@ python3 finite_size_variance.py --verify
 python3 weighted_inversions.py --verify
 python3 variance_residual.py --verify --heights 2 3
 python3 mixed_covariance.py --verify
-python3 xy_selection.py --verify
-python3 sumset_ranks.py --verify
-python3 sumset_projection.py --verify
-python3 sumset_buckets.py
-python3 sumset_partition.py
-python3 sumset_repair.py
-python3 sumset_runs.py
-python3 sumset_adaptive_runs.py
-python3 sumset_one_progression.py
-python3 sumset_progression_cover.py
-python3 sumset_progression_stability.py
-python3 sumset_monotone_gaps.py
 python3 validate_artifacts.py
 ```
 
@@ -159,5 +133,13 @@ independent review; a bounded literature search has not established novelty.
 Classical counts, weighted-inversion terminology, and adjacent-swap facts are
 background. Existing BMC theory covers additive Gaussianity. The candidate
 contribution is the heap-specific reduction, logarithmic mean correction,
-full signed-weight positivity, and explicit certified coefficients. There is no claim
-of a new general X+Y algorithm or a demonstrated application of these asymptotics.
+full signed-weight positivity, and explicit certified coefficients. No practical application of these asymptotics is established.
+
+## Separate X+Y exploration
+
+Selection and full-sorting investigations have their own [index and status](xy/README.md).
+They are independent of the heap paper. Run that track's checks separately:
+
+```sh
+python3 -m xy.verify --verify
+```

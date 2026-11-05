@@ -1,5 +1,7 @@
 # Arbitrary X plus one arithmetic progression in quadratic total time
 
+Status: Elementary proved quadratic full sorting for arbitrary X plus one arithmetic axis.
+
 ## Statement and scope
 
 Let X and Y be nonempty real arrays of equal length n, with the sorted Y an
@@ -105,8 +107,8 @@ the public wrapper retains the O(n^2) output for reproducible checks.
 
 ## 4. Evidence and reproduction
 
-Run `python3 sumset_one_progression.py` to regenerate
-`results/sumset-one-progression.json`.
+Run `python3 -m xy.sumset_one_progression` to regenerate
+`xy/results/sumset-one-progression.json`.
 
 Checks cover 5,532 exact full-sort inputs with negative values, duplicates,
 rational steps, constant Y, unsorted inputs and widely separated X values;

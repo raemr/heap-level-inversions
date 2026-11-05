@@ -1,5 +1,7 @@
 # Sorting near an arithmetic progression with monotone gaps
 
+Status: Proved O(n^2 log(W+1)) for monotone gaps; bounded W gives quadratic sorting.
+
 The smooth nonperiodic obstruction to exact progression covers has a different
 quadratic algorithm. If one sorted axis has monotone adjacent gaps and stays
 within a constant number of progression steps of its endpoint chord, all
@@ -191,8 +193,8 @@ and is outside this theorem; it remains quadratic by the two-piece method.
 
 ## 7. Verification and what remains
 
-Run `python3 sumset_monotone_gaps.py` to reproduce
-`results/sumset-monotone-gaps.json`. Verification includes:
+Run `python3 -m xy.sumset_monotone_gaps` to reproduce
+`xy/results/sumset-monotone-gaps.json`. Verification includes:
 
 - 11,461 exact full-output comparisons with an independent Cartesian sort,
   including ties, flat gaps, negative coordinates and separated X clusters.

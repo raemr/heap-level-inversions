@@ -4,6 +4,7 @@ Exact numeric inputs, equal nonempty axes, decorated ties (sum, row, column).
 No value-floor, sorted-output oracle, or input-distribution assumption.
 See notes/sumset-run-certificates.md for guarantees and counterexamples.
 """
+import argparse
 import json
 import random
 from collections import Counter
@@ -422,4 +423,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))

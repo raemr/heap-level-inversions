@@ -4,13 +4,14 @@ The candidate is found by comparisons against integer multiples of axis
 spans, not by free floor on real values. Every candidate is then certified.
 See notes/sumset-adaptive-directions.md. Standard library only.
 """
+import argparse
 import json
 import random
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement, product
 
-from sumset_runs import _sort, _separated_axis, _merge_sequences
+from .sumset_runs import _sort, _separated_axis, _merge_sequences
 
 
 def _candidate(x, y, c):
@@ -232,4 +233,7 @@ def experiment():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))

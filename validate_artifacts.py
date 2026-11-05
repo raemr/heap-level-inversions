@@ -10,7 +10,8 @@ def reject_nonfinite(value):
 def validate(root=None):
     root = Path(__file__).parent if root is None else Path(root)
     checked = []
-    for path in sorted((root/'results').glob('*')):
+    paths = list((root/'results').glob('*')) + list((root/'xy'/'results').glob('*'))
+    for path in sorted(paths):
         if path.suffix not in ('.json', '.jsonl'):
             continue
         content = path.read_text()
@@ -23,7 +24,7 @@ def validate(root=None):
                 if not line.strip():
                     raise ValueError(f'{path}:{line_number}: blank JSONL record')
                 json.loads(line, parse_constant=reject_nonfinite)
-        checked.append(path.name)
+        checked.append(str(path.relative_to(root)))
     if not checked:
         raise ValueError('No result files found')
     return checked
