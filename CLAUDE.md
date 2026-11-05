@@ -130,9 +130,10 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   unordered pairs, adds motivation and the uncertified block-height-4 ratio,
   removes the Monte Carlo table from the research presentation, and trims the
   open questions. Pass 13 (c1cc8e7) did the front-to-back review: ready for a
-  human read; owed first: drop the named candidate readers from the public
-  review-request file, and say the PDF reproduces on a named TeX Live
-  version rather than byte-for-byte. Incomplete shapes and the second-order variance
+  human read; owed first: the repository is PRIVATE while the paper links to
+  it, so make it public (after removing the named candidate readers from
+  review-request.md) or cite an accessible archive; and say the PDF
+  reproduces on a named TeX Live version rather than byte-for-byte. Incomplete shapes and the second-order variance
   coefficient remain open.
 - The sumset track now lives under xy/ with the architecture rules applied
   (checked in pass 7). Its evaluable statements: O(n^2) for one arithmetic

@@ -59,3 +59,16 @@ Serang, PeerJ Computer Science 7 (2021) e501, title as printed: correct. Kreitzb
 ## 5. What this pass does not establish
 
 The author and reviewer in this repository are instances of the same model. Passes 1 to 3 re-derived every proof step with independent code, and this pass checked the document against the notes, but neither is a check against shared blind spots. A human read of the main theorem and Section 3 with the notes closed is still required before submission, and the review-request document already says so. Nothing here is a judgment of publication significance.
+
+## Correction, 2026-11-05
+
+Finding 2 and the verdict call the repository public. It is private
+(`gh repo view` reports visibility PRIVATE). I asserted this without checking.
+The names in `paper/review-request.md` are therefore not currently exposed,
+and the finding reduces to: before the repository is made public, or before
+the file is shared, remove the names of people who have not agreed. The
+reproducibility section of the manuscript links to the repository, so a
+referee following that link will reach a private page; before submission the
+repository must either be made public or replaced in the paper by an
+accessible archive. That is the actionable item, and it did not appear in the
+pass.
