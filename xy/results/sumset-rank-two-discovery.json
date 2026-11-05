@@ -1,13 +1,17 @@
 {
   "verification": {
     "full_sorts_with_test_only_oracle": 93,
+    "full_sorts_with_production_relations": 93,
     "rank_one_cases": 13,
     "rank_two_cases": 80,
     "fine_rational_lattice_rank_two_cases": 2,
     "invalid_oracle_answers_rejected": 3,
     "all_orderings_with_nonprimitive_relations": 24,
     "common_denominator_check": 6,
-    "oracle_implementation_meets_target": false,
-    "unconditional_joint_discovery_proved": false
+    "arbitrary_input_fallback_checks": 2,
+    "singleton_check": true,
+    "oracle_implementation_meets_target": true,
+    "unconditional_joint_discovery_proved": true,
+    "unrestricted_quadratic_sorting_proved": false
   }
 }

@@ -1,0 +1,25 @@
+{
+  "verification": {
+    "promised_relation_cases": 84,
+    "independent_triples_rejected": 18,
+    "exhaustive_cube_checks": 240,
+    "relaxed_acceptances": 10,
+    "random_rejections": 217,
+    "independent_test_field_comparisons": 160,
+    "rational_cube_checks": 120,
+    "invalid_inputs_rejected": 5,
+    "terminal_reasons": {
+      "bounded_pair": 177,
+      "bounded_pair_too_long": 1,
+      "integer_kernel": 30,
+      "small_row_excludes_bounded_pair": 256,
+      "zero_input": 4
+    },
+    "explicit_cases": 6,
+    "max_contraction_rounds": 8,
+    "max_integer_bits": 18,
+    "algorithm_uses_square_roots": false,
+    "arbitrary_real_floor_used": false,
+    "integer_bit_costs_unit": false
+  }
+}

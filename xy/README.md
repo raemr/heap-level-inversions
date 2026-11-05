@@ -13,7 +13,9 @@ and bounded integer indexing. The lattice and drift bounds additionally use
 stable radix/counting passes on certified polynomial-size integer keys. They
 are not algorithms restricted to comparisons of original sum keys, and do
 not assume constant-time floor on arbitrary real values. The random-bucket
-row explicitly uses a different, stronger floor model. Bit costs are separate.
+row explicitly uses a different, stronger floor model. Real representation
+bit costs are separate; the new bounded-relation routine explicitly charges
+its multiword integer arithmetic instead of assuming it is constant time.
 The integer/real split is compatible with the standard real RAM in
 [Fischer, Section 2](https://arxiv.org/html/2410.21953v1); it is not an
 assumption of arbitrary real-to-word conversion.
@@ -34,8 +36,8 @@ assumption of arbitrary real-to-word conversion.
 | What if one axis lies on a polynomial-span lattice? | O(n^2) using exact real arithmetic and bounded-index radix sorting, including coordinate searches | [Implementation and proof](sumset_lattice.py) |
 | What if supplied Y_j=A_j+alpha*j? | O_p(n^2) using exact real arithmetic and bounded-index radix sorting; integer 0<=A_j<=n^p, fixed p, alpha in [0,2] | [Statement, proof and scope](notes/sumset-lattice-drift.md) |
 | Can that representation be found from Y? | O_p(n log(n+1)) discovery of unknown shift, positive scale, coordinates and drift in the given order; accepted cases sort in O_p(n^2); bounded relaxation, exact data only | [Discovery theorem and limitations](notes/sumset-lattice-drift.md#6-discover-the-certificate-from-y) |
-| Can the useful order be hidden too? | Positive scale must be supplied; jointly unknown scale and order remain open. At that scale, O_p(n^2) discovery and full sorting, including repeated residues; exact data only | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
-| Can both scale and order be omitted? | Conditional reduction: n bounded three-number integer-relation queries suffice. Same-model fast relation discovery is still missing. Supplied general rank-two coordinates now sort in O_p(n^2) | [Joint recovery reduction](notes/sumset-lattice-drift.md#8-joint-recovery-through-bounded-integer-relations) |
+| Can the useful order be hidden too? | At supplied positive scale, O_p(n^2) discovery and full sorting, including repeated residues; exact data only. The next row removes supplied scale by a different route | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
+| Can both scale and order be omitted? | Proved restricted O_p(n^2) discovery and full sorting for Y_i=t+g*A_i+h*B_i with integer coordinates in [0,n^p], fixed p; no supplied generators, coordinates or order. Acceptance allows relaxed coordinate bounds | [Joint recovery theorem and bounded relation proof](notes/sumset-lattice-drift.md#8-joint-recovery-through-bounded-integer-relations) |
 
 ## Reproduce
 
@@ -67,6 +69,7 @@ python3 -m xy.sumset_quadratic_axis --verify
 python3 -m xy.sumset_drift_discovery --verify
 python3 -m xy.sumset_unordered_drift --verify
 python3 -m xy.sumset_rank_two --verify
+python3 -m xy.bounded_relations --verify
 python3 -m xy.sumset_rank_two_discovery --verify
 ```
 
@@ -99,16 +102,25 @@ unknown translation and scale, in O_p(n log(n+1)) time. The guarantee depends
 on the supplied sequence order. With the positive scale supplied instead,
 rotation-orbit recognition recovers a valid order in O_p(n^2), including
 repeated residues. Both use exact data and slightly relaxed coordinate
-bounds. Recovering scale and ordering jointly within the quadratic budget
-remains open.
+bounds. The joint detector below avoids reconstructing that particular
+scale and order.
 
-The new route avoids recovering the original scale or order: a bounded
-rank-two representation Y_i=t+g*A_i+h*B_i is enough. Supplied coordinates
-sort quadratically. Discovery reduces to n bounded three-number integer
-relations, with rational degeneracies and common denominators controlled.
-This is a conditional reduction, not a completed quadratic detector: the
-test-only relation oracle inspects exact symbolic coefficients or enumerates
-solutions and does not meet the target computational model and cost.
+The joint route uses a bounded rank-two representation
+Y_i=t+g*A_i+h*B_i. Discovery makes at most n bounded three-number relation
+queries, with rational degeneracies and common denominators controlled.
+The default implementation now supplies those queries using Bergman's
+classical planar reduction with a proved stopping rule and bounded searches.
+A conservative O(log^9(T+2)) bound includes its integer bit work; for
+T=2n^(2p), discovery plus output sorting is O_p(n^2). This is an asymptotic
+theorem in the exact real model, not a measured practical speedup. The
+symbolic test oracle remains only as a separate verification tool.
+
+This closes the restricted joint-discovery milestone. It supplies no
+general-input bridge: fixed bounded rank excludes generic real axes. The
+[next-step gate](notes/sumset-lattice-drift.md#87-gate-for-work-on-unrestricted-inputs)
+requires a concrete transformation or decomposition, including its merging
+cost, before more special cases count as progress toward unrestricted
+quadratic sorting.
 
 The [literature assessment](notes/sumset-lattice-drift.md#9-literature-boundary-and-novelty-assessment)
 compares primary sources on bounded-integer X+Y, real sumsets, bimonotone

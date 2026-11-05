@@ -1,6 +1,6 @@
 # Sorting bounded rank-two axes and discovering their coordinates
 
-Status: proved restricted O_p(n^2) full sorting for supplied bounded rank-two coordinates; proved discovery for the drift subclass when either its order or scale is supplied. Joint recovery reduces to n bounded three-number integer-relation queries, but its quadratic-time implementation remains conditional on that primitive. Exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished.
+Status: proved restricted O_p(n^2) full sorting, including discovery, when one axis admits bounded rank-two integer coordinates and neither its generators nor coordinates are supplied. Section 8.5 implements the needed bounded three-number relation routine with charged multiword arithmetic. Exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished; unrestricted quadratic sorting remains open here.
 
 ## 1. Question, statement and model
 
@@ -30,8 +30,10 @@ coordinates; output digits are formed by addition and carry.
 
 This fits the real RAM defined in Fischer's Section 2 (reference below):
 word-sized integers coexist with exact real cells, with no arbitrary
-real-to-integer conversion. For fixed p our integers need O_p(log n) bits,
-or O_p(1) words. Using bounded integer indexing is therefore not, by itself,
+real-to-integer conversion. For fixed p the sorting keys need O_p(log n)
+bits, or O_p(1) words. Section 8.5 also uses multiword integers of
+O_p(log^3(n+1)) bits, charging their bit operations explicitly. Using
+bounded integer indexing is therefore not, by itself,
 a departure from that standard real RAM. It is a departure from an algorithm
 allowed only to compare original sum keys.
 
@@ -42,7 +44,8 @@ Sections 2–5 initially take the coordinates as supplied. Section 6 removes
 that assumption, and also discovers translation and positive scale, for
 axes satisfying a fixed polynomial bound in their **given index order**.
 Section 7 instead supplies only the positive scale and discovers the order.
-The case n=1 is immediate.
+Section 8 discovers a broader rank-two certificate with neither supplied;
+it need not recover the original order or scale. The case n=1 is immediate.
 
 ## 2. Compute the approximation in O(n log n)
 
@@ -423,8 +426,17 @@ Y_i=\tau+g A_i+h B_i,\qquad A_i,B_i\in\{0,\ldots,M\},\quad M=n^p,
 
 with arbitrary exact real generators g,h and no ordering assumption on either
 integer array. The drift promise is a subclass, since B_i can be the hidden
-index. Below, sorting is proved and discovery is conditional on an explicitly
-specified primitive. An integer-relation oracle is not supplied for free.
+index. Sections 8.3–8.4 reduce discovery to a precise bounded integer-relation
+contract; Section 8.5 supplies it in the same model.
+
+**Joint-discovery theorem.** Given only X, Y and a fixed integer p>=1, the
+algorithm accepts every axis satisfying (8.1), produces an exact certificate
+with possibly larger polynomial coordinate bounds, and sorts all n^2 labelled
+sums in O_p(n^2) time and space. It terminates on arbitrary inputs. Rejection
+rules out (8.1) at this p, while acceptance does not certify the original
+coordinate bound. A comparison-sort fallback is correct on rejected inputs,
+at O(n^2 log(n+1)) cost. The theorem concerns exact real arithmetic, not the
+bit cost of representing arbitrary real numbers in a computer.
 
 ### 8.1 Supplied rank-two coordinates suffice
 
@@ -485,7 +497,7 @@ infinity norm at most T guarantees acceptance. Acceptance supplies a pair
 relation of norm at most 2T; rejection rules out norm at most T. This costs
 O(log^2(T+1)) and needs no relation oracle.
 
-### 8.3 The assumed primitive and the conditional theorem
+### 8.3 The primitive contract and recovery reduction
 
 For three exact reals (u,v,w) and integer T, require a routine that returns
 a nonzero exact integer relation
@@ -500,7 +512,7 @@ relax T to 4T. It must terminate on every input. Let C(T) be its charged
 running time in the same model. Verifying a returned relation does not
 verify the routine's completeness or cost.
 
-**Conditional recovery theorem.** At most n calls to (8.3), plus
+**Recovery reduction.** At most n calls to (8.3), plus
 O_p(n log^2(n+1)) other work, recover a polynomially bounded rank-two
 certificate from every promised (8.1). Every acceptance is checked exactly.
 The full sorting cost is therefore
@@ -510,10 +522,11 @@ O_p(n^2)+O(n C(2n^{2p})).
 \tag{8.4}
 \]
 
-A same-model C(T)=polylog(T+1) routine would give O_p(n^2) total time for
-the drift class and the larger class (8.1). The reduction below is proved.
-Such a routine is **not implemented or proved in this repository**:
-the executable takes it as an explicit callback.
+Section 8.5 proves C(T)=O(log^9(T+2)), a deliberately conservative bound that
+includes multiword integer bit work. Thus (8.4) is O_p(n^2), since
+n log^9(n+2)=O(n^2). This asymptotic absorption is not a practical speedup
+claim. The callback interface remains available to test the reduction, but
+the default executable uses the bounded routine, not a free oracle.
 
 ### 8.4 Proof: remove degeneracies before choosing anchors
 
@@ -573,34 +586,180 @@ oracle contract. On arbitrary data, acceptance certifies relaxed bounds,
 not membership at the original M. Integer gcd/lcm uses O(log M)-bit operands
 and O(log M) Euclidean work per update. This proves (8.4).
 
-### 8.5 Why a PSLQ citation does not discharge the primitive
+### 8.5 A bounded projected-planar relation algorithm
 
-Ferguson, Bailey and Arno's NAS-96-005, Sections 2–5, proves polynomial
-iteration and relation-size bounds for PSLQ. It explicitly augments real
-arithmetic with nearest-integer conversion; its formulas also use square
-roots. Our model supplies neither arbitrary real-to-integer conversion nor
-a square-root primitive. An adaptation must remove or bound these operations
-and control intermediate integers, including on rejected inputs.
+**Lemma.** Contract (8.3) can be implemented using exact real field operations,
+order/equality tests, bounded binary searches and explicitly charged integer
+bit operations in O(log^9(T+2)) time. It needs no square-root operation,
+unbounded real floor, symbolic coefficient access or real-input size bound.
 
-Even a tiny relation does not bound the unmodified algorithm's rounding:
-on (1,epsilon,epsilon), the initial Hermite ratio h_21/h_11 is
--1/(2epsilon), although (0,1,-1) is a norm-1 relation. This blocks direct
-black-box substitution; it is not a lower bound on relation discovery.
-Input permutation or another reduction may fix it, but needs proof.
+The geometric step is classical: Bergman's *Notes on Ferguson and Forcade's
+generalized Euclidean algorithm* (1980), Section 3, pp. 7–8, reduces the longest
+of three planar vectors by a corner of the lattice parallelogram generated by
+the other two. The proof below adds the stopping rule, bounded preconditioning
+and cost accounting needed for this contract; priority for that combination
+is not claimed. [Original notes](https://math.berkeley.edu/~gbergman/papers/unpub/FF_Euc.pdf).
+
+#### Projection and an exact stopping constraint
+
+Write x=(u,v,w)^T. A zero coordinate supplies a unit relation immediately.
+Otherwise rescale x by its largest absolute coordinate and form
+
+\[
+P=I-\frac{xx^T}{x^Tx},\qquad
+A=B=I,\qquad r_i=A_iP,\qquad \eta^2=\frac1{3T^2}.
+\tag{8.6}
+\]
+
+Maintain integer unimodular A and B=A^{-1} by row subtractions and swaps.
+All three r_i lie in the plane perpendicular to x. Initially their squared
+norms sum to 2, and each norm is at most 1. The reductions below preserve
+that individual bound at each completed step.
+
+If some ||r_i||^2<eta^2, every relation m of infinity norm at most T obeys
+
+\[
+A_i m=r_i m\in\mathbb Z,\qquad
+|r_i m|\le\|r_i\|\,\|m\|<1,
+\quad\text{hence } A_i m=0.
+\tag{8.7}
+\]
+
+Put t=Am, so m=Bt, t_i=0, and |t_j|<=sqrt(3)T<2T for the other two
+coordinates. Compute their coefficients U,V in x^TB using bitwise Horner
+conversion of B's integers to real cells.
+
+If U,V are not both zero, find their primitive integer relation, if any
+has coefficients at most 2T: for nonzero U,V run Euclid on their absolute
+values with cutoff max(|U|,|V|)/(2T), rejecting a nonzero remainder below
+that cutoff. Every quotient is at most 2T and is found by bounded search.
+Two divisions at least halve the larger remainder, so this terminates in
+O(log(T+2)) divisions even for an irrational ratio. Under a promised pair
+relation the true gcd is at least the cutoff, so it cannot reject. On exact
+termination the quotients |U|/gcd, |V|/gcd are the coprime coefficients;
+restore signs. A zero coefficient is handled by a unit relation.
+
+Map this primitive pair back by B. If a promised m exists, its transformed
+pair is an integer multiple of the primitive pair; its original m is the
+same multiple of the candidate. Thus the candidate has infinity norm at
+most T. Return it if its norm is at most 4T; otherwise reject. Both a pair
+rejection and a too-long candidate conclusively exclude all norm-T m.
+
+If U=V=0, x^TB is supported only at coordinate i, so r_i=0 exactly. The
+other two columns of B are an integer basis for the entire relation kernel.
+Reduce that basis by two-dimensional weak Gauss reduction: subtract the
+nearest integer multiple of the first vector from the second; swap when
+the second squared norm is less than 3/4 of the first; repeat. This uses
+integer arithmetic only. At termination, with first vector b_1, the second's
+perpendicular component has squared norm at least ||b_1||^2/2. Every nonzero
+kernel vector consequently has length at least ||b_1||/sqrt(2), including
+vectors with zero second coefficient. If a norm-T relation exists, the
+shortest length is at most sqrt(3)T, and ||b_1||<=sqrt(6)T<4T. Return b_1
+if it passes the 4T test; otherwise rejection is conclusive. No square root
+is evaluated by either branch.
+
+#### Bounded reduction when no row is small
+
+Sort the rows by squared norm, keeping the largest as r_2. Weak-Gauss-reduce
+the two smaller rows by
+
+\[
+r_1\leftarrow r_1-q r_0,\quad
+q=\left\lfloor\frac{\langle r_0,r_1\rangle}{\|r_0\|^2}
++\tfrac12\right\rfloor,
+\tag{8.8}
+\]
+
+swapping them if 4||r_1||^2<3||r_0||^2. Check (8.7) after every reduction.
+Nearest-integer subtraction cannot increase a norm. While neither is small,
+the ratio in (8.8) has absolute value at most sqrt(3)T, so binary search on
+[-(2T+2),2T+2] suffices. Every swap decreases the first squared norm by a
+factor less than 3/4, giving O(log(T+2)) steps before termination or (8.7).
+This also handles dependent rows: they cannot finish with two positive norms
+satisfying the following determinant bound.
+
+For a=||r_0||^2, b=||r_1||^2 and c=<r_0,r_1>, the reduced pair satisfies
+b>=3a/4 and |c|<=a/2. Hence
+
+\[
+ab-c^2\ge\tfrac23ab\ge\frac2{27T^4}.
+\tag{8.9}
+\]
+
+The pair spans the plane. Solve r_2=alpha*r_0+beta*r_1 by the 2-by-2 Gram
+system. Each numerator has absolute value at most 2, so |alpha|,|beta|<=27T^4.
+Their floors use binary search on [-(32T^4+2),32T^4+2]. Evaluate the four
+corners with coefficients floor(alpha) or floor(alpha)+1, and floor(beta)
+or floor(beta)+1; choose the smallest residual squared norm.
+
+To bound that choice, round alpha and beta independently to their adjacent
+integers with mean equal to the original value. The expected squared
+residual is at most (a+b)/4: cross terms vanish, and each rounding variance
+is at most 1/4. The best corner is no worse. The randomization is a proof
+device only; the algorithm evaluates all four corners deterministically.
+The two smaller norms after reduction are no larger than the old largest
+norm, so the new largest-row residual has squared norm at most half its
+old value. For the sum S of all three squared norms,
+
+\[
+S_{\rm new}\le\tfrac56 S_{\rm old}.
+\tag{8.10}
+\]
+
+Apply the two integer row subtractions and the corresponding inverse updates.
+An intermediate row after only the first subtraction may be larger; the
+norm bound and the small-row test are used only after the pair is complete.
+
+If no row is small, S>=3 eta^2=1/T^2, while initially S=2. Thus O(log(T+2))
+outer rounds force (8.7). The code uses 16*(bit_length(T)+1) as a hard cap
+for both loops: if ell=bit_length(T), the respective thresholds are bounded
+by log(2*2^(2ell))/log(6/5) and log(3*2^(2ell))/log(4/3), each less than
+that cap minus one. Exceeding a cap is an assertion failure, not a rejection.
+
+#### Intermediate sizes and the charged running time
+
+There are O(log^2(T+2)) real-phase row operations, with integer multipliers
+of absolute value at most 64T^4. Each increases the maximum absolute entry
+of A and B by at most a factor 1+64T^4. Their entries therefore have
+L=O(log^3(T+2)) bits. This bound does not depend on how close input reals
+are to a relation, and applies equally on rejected inputs.
+
+The real-phase bounded searches use O(log^3(T+2)) comparisons in total.
+Even converting every bounded integer search value to a real by bitwise
+Horner evaluation costs only O(log^4(T+2)) real operations. Long entries
+of B are converted the same way when the stopping rule fires. There is
+no assumed constant-time conversion of an unbounded integer.
+
+Charge schoolbook O(L^2) bit work for multiplication/division on L-bit
+integers. Real-phase integer updates cost at most O(log^8(T+2)). In the
+terminal integer-kernel branch, basis norms never increase and every swap
+reduces the first squared norm by a factor less than 3/4. The vectors remain
+nonzero integer vectors, so there are O(L) reductions with O(L)-bit
+intermediates, for O(L^3)=O(log^9(T+2)) bit work. The other terminal branch
+uses O(log(T+2)) bounded Euclidean steps and polynomially many L-bit
+operations. Bit extraction, comparisons and storage fit these bounds.
+This proves the lemma and discharges (8.4).
+
+The exact-real model still charges real field operations as units; the
+Python implementation's rational/algebraic representation costs are not
+bounded by this theorem. Its finite tests exercise the operations, while
+the argument above proves the model-level arbitrary-real guarantee.
+
+#### Relation to earlier algorithms
+
+Ferguson, Bailey and Arno's NAS-96-005 uses nearest-integer conversion and
+square roots. On (1,epsilon,epsilon), its unmodified initial Hermite ratio
+is -1/(2epsilon) despite a norm-1 relation. This only prevents direct
+black-box substitution in our stated model; it is no relation-finding lower
+bound. The bounded planar construction above avoids that issue.
 
 Håstad, Just, Lagarias and Schnorr (1989),
-[publisher abstract](https://doi.org/10.1137/0218059), states polynomial
-real-arithmetic algorithms for bounded discovery and rejection. The full
-1989 proof was not accessible in this check, so model compatibility remains
-unresolved. Their [2014 erratum, read in full](https://epubs.siam.org/doi/epdf/10.1137/130947799)
-corrects a nearby-input certificate assertion in Theorem 3.5; it does not
-retract the principal exact-input algorithm. An abstract or numerical PSLQ
-experiment is insufficient to upgrade (8.4) to an unconditional theorem.
-
-The next obligation is precise: prove and implement a bounded three-number
-relation routine in the existing model, or identify the extra operation it
-requires. Once that primitive is available, scale and permutation enumeration
-are unnecessary: a broader certificate suffices.
+[publisher abstract](https://doi.org/10.1137/0218059), gives broader polynomial
+real-arithmetic relation algorithms. Its full proof was not accessible in
+this check. Their [2014 erratum, read in full](https://epubs.siam.org/doi/epdf/10.1137/130947799)
+corrects a nearby-input certificate assertion, not the principal exact-input
+algorithm. The present proof is self-contained for dimension three and does
+not claim those classical results are new or have been fully re-audited.
 
 ### 8.6 Scope and research significance
 
@@ -623,31 +782,41 @@ in R^n for n>3. This is a scope observation, not a computational lower bound,
 and does not rule out transformations that preserve order without preserving
 the original values.
 
-Section 6 discovers the representation in a supplied useful order; Section 7
-recovers that order when d is supplied. Neither changes the finite-dimensional scope observation
-above or provides robustness to noise. Sorting Y first may destroy the
-linear-drift relation needed by Section 6. Recovering a suitable scale and
-permutation jointly within a quadratic budget remains open here.
-
-In particular, treating a scale candidate as free would hide the remaining
-problem. Trying k scales independently by Section 7 costs O_p(k n^2), not
-O_p(n^2). The present argument supplies neither a constant-size complete
-candidate list nor a way to share enough work across candidates. Failure of
-an individual candidate does not rule out the promise at another scale.
+Sections 6 and 7 provide specialized detectors when order or scale is
+supplied. Section 8 removes both requirements by discovering a broader
+certificate, rather than enumerating scales and permutations. None of these
+results changes the finite-dimensional scope observation or supplies
+robustness to noise. The original scale/permutation need not be recovered.
 
 The quadratic bound for known-scale recognition is only an upper bound;
 we do not claim it is tight. Rotation-gap structure may reduce its cost,
 but a complete faster detector would need to handle rational cycles and
-repeated residues as well as irrational rotations. It would not by itself
-settle unknown-scale discovery or improve the quadratic output cost.
+repeated residues as well as irrational rotations. It would not improve
+the quadratic cost of explicitly writing all outputs.
 
 Bounded coordinates alone supply no improvement: choosing d>span(Y) puts
 every coordinate at zero and leaves the original sorting problem in the
-errors. Section 8.1 supplies a broader sortable error class; Sections 8.2–8.4
-reduce discovery to a precise classical primitive without supplying it for
-free. The coordinate extension alone would not resolve discovery. Prior-art
-checking must now include bounded-rank progression recognition and
-fixed-dimensional integer relations. No novelty or application is established.
+errors. Section 8.1 supplies a sortable error class; Sections 8.2–8.5 pay
+for its discovery. Prior-art checking must include bounded-rank progression
+recognition and fixed-dimensional integer relations. No novelty or
+application is established.
+
+### 8.7 Gate for work on unrestricted inputs
+
+The bounded-relation milestone is complete, but no general-input reduction
+has emerged. Generic real axes have rational rank growing with n, so a
+fixed-rank recognizer is not itself a route to them. Replacing Y independently
+of X while preserving every X+Y comparison for every X forces Y to change
+only by a translation: otherwise choose an X difference between two changed
+Y-difference thresholds. This elementary observation excludes only that
+particular compression rule, not joint input-dependent transformations.
+
+Further work should begin with a proposed bridge and a cost obligation:
+either transform both axes while preserving the required order in quadratic
+total work, or decompose arbitrary inputs into sortable pieces and prove that
+discovery, sorting **and merging** sum to O(n^2). The current note supplies
+neither. Adding more fixed-rank families without such a bridge would not
+justify increased confidence in unrestricted quadratic sorting.
 
 ## 9. Literature boundary and novelty assessment
 
@@ -659,7 +828,8 @@ It is a bounded literature check, not a priority claim.
 | Harper, Payne, Savage and Straus (1975), *Sorting X+Y*, Sections 5–6, author-uploaded full text | Histogram/convolution approach for bounded integer inputs; emitting all numeric sums takes quadratic time | Both axes have bounded integer range; it does not give this arbitrary-real-X, drifting-Y reduction or labelled-pair bookkeeping |
 | Fischer (2025), *Sumsets, 3SUM, Subset Sum: Now for Real!*, Theorem 1.1 and Sections 2–3 | Las Vegas computation of the distinct real sumset in soft-O(output size); exact real RAM plus integer words | Randomization, hidden logarithms and distinct-set output differ from deterministic strict-quadratic ordering of all labelled pairs; its model does support our bounded integer operations |
 | Eisermann (2009), *Bimonotone Enumeration*, Theorem 1 and Sections 2–4 | Priority-queue enumeration with small memory; O(N log^2 N) bit time for the first N polynomially bounded outputs | This is a streaming/memory tradeoff, not the drift reduction or an O(n^2) total-time bound for our n-by-n output |
-| Ferguson, Bailey and Arno, NAS-96-005 (1996), *Analysis of PSLQ, an Integer Relation Finding Algorithm*, Sections 2–5 and Euclidean special case | Polynomial iteration and relation-size bounds; nearest-integer-augmented real arithmetic | Section 6 uses classical capped Euclid; Section 8 still needs a same-model bounded three-number routine, including intermediate-integer control |
+| Bergman (1980), *Notes on Ferguson and Forcade's generalized Euclidean algorithm*, pp. 5–8, especially Section 3 | Projected-vector viewpoint and reduction of three planar vectors by parallelogram corners | Source of the geometric reduction in Section 8.5; the cutoff and bit-cost proof are supplied here, without a novelty claim |
+| Ferguson, Bailey and Arno, NAS-96-005 (1996), *Analysis of PSLQ, an Integer Relation Finding Algorithm*, Sections 2–5 and Euclidean special case | Polynomial iteration and relation-size bounds; nearest-integer-augmented real arithmetic | Section 8.5 proves a fixed-three-number implementation with bounded searches and charged long integers; this is a model audit, not a new general relation-finding claim |
 
 Source links:
 
@@ -675,6 +845,10 @@ Source links:
   [NASA report](https://ntrs.nasa.gov/api/citations/19970009839/downloads/19970009839.pdf).
   The report version was inspected; this is not a claim to have checked the
   later journal version line by line.
+- George M. Bergman (1980),
+  [original unpublished notes](https://math.berkeley.edu/~gbergman/papers/unpub/FF_Euc.pdf),
+  pp. 5–8 inspected, including the planar construction on p. 8; the other
+  sections of the 61-page manuscript were not audited.
 
 Classical sorting boundaries:
 
@@ -763,6 +937,7 @@ python3 -m xy.sumset_quadratic_axis --verify
 python3 -m xy.sumset_drift_discovery --verify
 python3 -m xy.sumset_unordered_drift --verify
 python3 -m xy.sumset_rank_two --verify
+python3 -m xy.bounded_relations --verify
 python3 -m xy.sumset_rank_two_discovery --verify
 ```
 
@@ -807,12 +982,21 @@ repeated coordinates, exact ties, both approximation-error signs and tiny
 rational drift. The older rational lattice API is unchanged; its internal
 field-generic core is reused for one global remainder sort.
 
-[Conditional recovery](../sumset_rank_two_discovery.py) and
-[results](../results/sumset-rank-two-discovery.json): 93 end-to-end cases with
-test-only relation oracles, including two rational-generator cases whose
-common lattice is too fine for the rank-one cutoff, plus all 24 permutations
-of a determinant-6 example using nonprimitive relations. Invalid returned
-relations are rejected. The test oracle inspects Q(sqrt(2)) coefficients or
-enumerates integer solutions; its cost is explicitly excluded and it is
-**not an implementation of the required fast arbitrary-real primitive**.
-These tests check the reduction, not an unconditional discovery bound.
+[Bounded relations](../bounded_relations.py) and
+[results](../results/bounded-relations.json): promised short relations,
+independent triples in Q(sqrt(2),sqrt(3)), exhaustive small coefficient cubes,
+rational kernels, and tiny perturbations. The test field's comparator is
+checked separately using rational square-root enclosures. No symbolic
+coefficients are inspected by the relation algorithm. Section 8.5 supplies
+the completeness and complexity proof; counters are diagnostics, not a
+complete count of Python bit operations.
+
+[Joint recovery](../sumset_rank_two_discovery.py) and
+[results](../results/sumset-rank-two-discovery.json): 93 end-to-end cases run
+with both the actual bounded routine and a test-only oracle, including two
+rational-generator cases whose common lattice is too fine for the rank-one
+cutoff. All 24 permutations of a determinant-6 example also exercise
+nonprimitive callback relations. Invalid callback answers are rejected;
+two unpromised examples check the full comparison-sort fallback. The
+coefficient-inspecting test oracle validates the reduction separately and
+is not the production routine or the source of its complexity bound.

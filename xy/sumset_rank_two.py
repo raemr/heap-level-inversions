@@ -3,7 +3,7 @@
 Y_i=A_i+alpha*B_i, with two supplied integer coordinate arrays in [0,n**p]
 and alpha in [0,1]. B need not be a permutation or a progression.
 The note sumset-lattice-drift.md, Section 8, gives the proof and the separate
-conditional discovery reduction. This module supplies no relation oracle.
+discovery algorithm in sumset_rank_two_discovery.py.
 Exact arithmetic over Q(sqrt(2)); bit costs are separate from RAM costs.
 """
 import argparse

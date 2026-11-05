@@ -147,22 +147,28 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   ordered unknown-scale discovery in O_p(n log n), and unordered known-scale
   discovery plus full sorting in O_p(n^2). Self-review S1 checks the latter by hand
   and with 10,263 independent rotation cases and 251 exhaustive permutation
-  multisets. Both detectors relax the original coordinate bound. Jointly
-  unknown scale and ordering remain open, as does novelty. The exact real
+  multisets. Both detectors relax the original coordinate bound. Neither
+  detector alone handles jointly unknown scale and ordering; the later
+  rank-two route below now does. Novelty remains unestablished. The exact real
   RAM includes bounded integer indexing; no arbitrary real floor is assumed.
   S1 is self-review, not external review, and carries no tag. Independent
   pass 12 supplies a from-scratch reimplementation and confirms the theorem.
-- X+Y joint-recovery follow-up (2026-11-05): supplied general bounded rank-two
-  coordinates Y_i=t+g*A_i+h*B_i now sort in O_p(n^2). Recovery from values
-  reduces to n bounded three-number integer-relation queries plus
-  O_p(n log^2(n+1)) work; rational degeneracies and common denominators are
-  controlled. This is CONDITIONAL: no fast same-model arbitrary-real
-  relation primitive is implemented/proved. The test-only oracle inspects
-  Q2 coefficients or enumerates, and its cost is not counted. Self-review S2
-  at 0f55a6f checks the proof and a separate exhaustive rational oracle;
-  it is not independent review. Next target: audit/adapt existing HJLS/PSLQ
-  algorithms with bounded rounding, no added square-root primitive, and
-  rejection/intermediate-size guarantees. Novelty remains unestablished.
+- X+Y joint-recovery follow-up (2026-11-05): general bounded rank-two axes
+  Y_i=t+g*A_i+h*B_i now have O_p(n^2) discovery and full sorting, including
+  unknown generators and coordinates. The reduction uses n bounded
+  three-number integer-relation queries; rational degeneracies and common
+  denominators are controlled. It was conditional at self-review S2
+  (0f55a6f), which is not independent review. Section 8.5 now supplies the
+  primitive using Bergman's classical planar reduction, a small-row stopping
+  constraint, bounded searches, and charged multiword integer arithmetic.
+  It returns a relation of norm <=4T or conclusively rejects at T in
+  O(log^9(T+2)) allowed work. No roots, unbounded real floor or symbolic
+  coefficient access are assumed. This completes the restricted milestone;
+  fixed p and exact data are essential, novelty remains unestablished, and
+  no practical speed claim follows from the conservative bound. Next work
+  needs a concrete general-input transformation or decomposition with all
+  merging charged; do not treat more fixed-rank examples as a bridge to
+  unrestricted quadratic sorting.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),

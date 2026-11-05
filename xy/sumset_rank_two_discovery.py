@@ -1,12 +1,15 @@
-"""Conditional joint recovery via bounded three-number integer relations.
+"""Joint recovery of bounded rank-two coordinates, with no supplied order/scale.
 
-Production discover_with_oracle(y, relation, p) does NOT implement relation.
-Required contract: on 3 exact reals and bound T, return a nonzero exact
-integer relation of infinity norm <=4T, or None only if none has norm <=T.
-The note gives O(n) calls and O_p(n log^2(n+1)) other work. No unconditional
-quadratic discovery theorem is claimed. Test-only oracles inspect Q2's
-representation or enumerate integer solutions; they do not meet the RAM
-complexity target and must not be used to claim that the oracle gap is closed.
+discover() uses the proved projected-planar bounded relation routine. The
+reduction makes at most n triple queries and O_p(n log^2(n+1)) other work.
+The conservative oracle bound is polynomial in log T, including integer bit
+costs. run() therefore sorts the promised class in O_p(n^2), including all
+discovery, and falls back to comparison sorting on rejection. Coordinates
+may be relaxed beyond the original bound; exact data and fixed p are required.
+
+discover_with_oracle remains an explicit callback interface for testing the
+reduction independently. Test-only symbolic/enumerating oracles do not
+establish the production complexity bound. See notes/sumset-lattice-drift.md.
 """
 import argparse
 from collections import Counter
@@ -17,8 +20,10 @@ from math import gcd, lcm
 import random
 
 from .sumset_lattice import _quotient
+from .bounded_relations import bounded_relation
 from .sumset_quadratic_axis import Q2, SQRT2, _interval_sign
 from .sumset_rank_two import run as rank_two_sort
+from .sumset_runs import _sort
 
 
 def discover_lattice(y, span_cap, c):
@@ -161,6 +166,52 @@ def run_with_oracle(x, y, relation, max_power=2):
     return [(value*scale+shift, i, j) for value, i, j in result], counts
 
 
+def discover(y, max_power=2):
+    """Actual same-model detector; no caller-supplied relation oracle."""
+    work = Counter()
+
+    def relation(values, bound):
+        answer, counts = bounded_relation(values, bound)
+        work['calls'] += 1
+        work['outcome_'+counts['reason']] += 1
+        for key, value in counts.items():
+            if isinstance(value, int) and not isinstance(value, bool) and key != 'bound':
+                if key.startswith('max_'):
+                    work[key] = max(work[key], value)
+                else:
+                    work[key] += value
+        return answer
+
+    certificate, counts = discover_with_oracle(y, relation, max_power)
+    counts['oracle_cost_included'] = True
+    counts['oracle_supplied'] = False
+    counts['relation_method'] = 'projected_planar_reduction'
+    counts['relation_work'] = dict(work)
+    return certificate, counts
+
+
+def run(x, y, max_power=2):
+    """Full sorting; quadratic guarantee on the promised rank-two class."""
+    if not x or len(x) != len(y):
+        raise ValueError('equal nonempty axes required')
+    x, y = [Q2.coerce(v) for v in x], [Q2.coerce(v) for v in y]
+    certificate, counts = discover(y, max_power)
+    if certificate is None:
+        c = Counter()
+        sx, sy = _sort(x, c, 'axis'), _sort(y, c, 'axis')
+        values = [(xx+yy, i, j) for i, xx in enumerate(sx) for j, yy in enumerate(sy)]
+        result = _sort(values, c, 'fallback')
+        counts['fallback_work'] = dict(c)
+        counts['fallback_used'] = True
+        return result, counts
+    scale, shift = certificate['scale'], certificate['shift']
+    result, work = rank_two_sort([v/scale for v in x], certificate['a'], certificate['b'],
+                                 certificate['alpha'], certificate['coordinate_power'])
+    counts['sort'] = work
+    counts['fallback_used'] = False
+    return [(value*scale+shift, i, j) for value, i, j in result], counts
+
+
 def _primitive(values):
     multiple = lcm(*(v.denominator for v in values))
     integers = [int(v*multiple) for v in values]
@@ -238,7 +289,7 @@ def _test_oracle(values, bound):
 
 def verify():
     rng = random.Random(1820)
-    full = rank_one = rank_two = rational_degenerate = 0
+    full = production_full = rank_one = rank_two = rational_degenerate = 0
     cases = []
     for n in range(2, 13):
         for _ in range(4):
@@ -263,6 +314,10 @@ def verify():
         expected = sorted((xx+yy, i, j) for i, xx in enumerate(sorted(x))
                           for j, yy in enumerate(sorted(y)))
         assert result == expected
+        actual, actual_counts = run(x, y, 1)
+        assert actual == expected and not actual_counts['fallback_used']
+        assert actual_counts['relation_work'].get('calls', 0) <= n
+        production_full += 1
         for left, right in zip(result, result[1:]):
             sign = _interval_sign(right[0]-left[0])
             assert sign > 0 or sign == 0 and left[1:] < right[1:]
@@ -299,13 +354,28 @@ def verify():
         certificate, counts = discover_with_oracle(y, doubled, 1)
         assert certificate is not None
         permutation_checks += 1
-    return dict(full_sorts_with_test_only_oracle=full, rank_one_cases=rank_one,
+    fallback_checks = 0
+    for y in ([0, 1, SQRT2, SQRT2/10**70+Fraction(1, 10**90)],
+              [0, 1, SQRT2, 10**80*SQRT2+Fraction(1, 10**60)]):
+        x = [0, Fraction(1, 3), 10**40, -SQRT2]
+        result, counts = run(x, y, 1)
+        expected = sorted((Q2.coerce(xx)+Q2.coerce(yy), i, j)
+                          for i, xx in enumerate(sorted(x)) for j, yy in enumerate(sorted(y)))
+        assert result == expected and counts['fallback_used']
+        fallback_checks += 1
+    single, counts = run([SQRT2], [Fraction(-5, 7)], 1)
+    assert single == [(SQRT2-Fraction(5, 7), 0, 0)] and not counts['fallback_used']
+    return dict(full_sorts_with_test_only_oracle=full, full_sorts_with_production_relations=production_full,
+                rank_one_cases=rank_one,
                 rank_two_cases=rank_two, fine_rational_lattice_rank_two_cases=rational_degenerate,
                 invalid_oracle_answers_rejected=invalid,
                 all_orderings_with_nonprimitive_relations=permutation_checks,
                 common_denominator_check=denominator_check['common_denominator'],
-                oracle_implementation_meets_target=False,
-                unconditional_joint_discovery_proved=False)
+                arbitrary_input_fallback_checks=fallback_checks,
+                singleton_check=True,
+                oracle_implementation_meets_target=True,
+                unconditional_joint_discovery_proved=True,
+                unrestricted_quadratic_sorting_proved=False)
 
 
 if __name__ == '__main__':
