@@ -96,7 +96,9 @@ pass 3 at fd1451e (Floyd uniformity, kappa q-product, a_h to h=32; my
 first-pass miss on the Floyd sentence acknowledged); pass 4 at 56091af
 (sumset track: correct, nothing new, coherence and citation findings); pass 5
 at 7517fae (four more sumset commits, one elementary theorem, b_h plan in its
-Section 11.3).
+Section 11.3); pass 6 at e704ee0 on branch research/loh-repair (swap repair to
+a layer-ordered heap: S = M - C_max, LLN, certified s, closed forms; plus an
+uncommitted summary claiming eta, C_D, C_S).
 
 - Proof chain of the main theorem checks out line by line, including the
   additions at 93a4571: the kappa log n mean term, positivity iff the array is
@@ -115,6 +117,13 @@ Section 11.3).
   O(n^2) sort of arbitrary X plus an arithmetic progression, elementary
   and probably folklore; prior-art search owed. Ten sumset scripts lack
   `--verify`.
+- LOH swap-repair branch: s = delta is unproved; the needed inequality is
+  a_{i,j} >= a_{j,i} for heights j >= i+2 (verified numerically to height 40).
+  E[D_h] = delta n - eta h + C_D is confirmed numerically to five digits by
+  exact values to n = 16,383 but has no proof anywhere. E[S_h - D_h] exact only
+  to n = 63 (0, 0.0047, 0.052, 0.186); its boundedness is the open claim;
+  violations localize to levels under about 2,000 nodes. The branch forked
+  before the sumset track and will conflict on README when merged.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
   four-path race (plan in review Section 11.3); the proof obligation is a
   geometric tail bound in the LCA height, not written anywhere yet.

@@ -250,6 +250,143 @@ def repair_with_clipping(max_n=4):
     return cases
 
 
+# ---- LOH swap-repair track (branch research/loh-repair, e704ee0), independent code ----
+
+def loh_transport_matrix(H=24, J=60, prec=40):
+    """Limiting level-transport matrix a[s][t] = p_s (F_s(q_t) - F_s(q_{t+1})) with
+    q_t = -log(1 - 2^-t) and F_s the CDF of sum_{j>=s} Exp(2^(j+1)-1), by partial
+    fractions in Decimal. Returns delta = sum_{s>t} a[s][t], mu, and the smallest
+    long-pair difference a[i][j]-a[j][i] (j>=i+2) over entries above noise."""
+    from decimal import Decimal as D, getcontext
+    getcontext().prec = prec
+    lam = [D(2) ** (j + 1) - 1 for j in range(H + J + 2)]
+    def surv(s, x):
+        tot = D(0)
+        for j in range(s, s + J):
+            c = D(1)
+            for k in range(s, s + J):
+                if k != j:
+                    c *= lam[k] / (lam[k] - lam[j])
+            tot += c * (-lam[j] * x).exp()
+        return tot
+    def cdf(s, t):
+        return D(1) if t == 0 else D(1) - surv(s, -(D(1) - D(2) ** (-t)).ln())
+    p = [D(2) ** (-s - 1) for s in range(H)]
+    F = [[cdf(s, t) for t in range(H + 1)] for s in range(H)]
+    a = [[p[s] * (F[s][t] - F[s][t + 1]) for t in range(H)] for s in range(H)]
+    delta = sum(a[s][t] for s in range(H) for t in range(s))
+    mu = 1 - sum(a[s][s] for s in range(H))
+    noise = D(10) ** (-(prec - 8))
+    # Heights beyond H are dropped, so delta is short by at most 2^-(H+1) and the
+    # cut identity holds only up to that omitted mass; restrict the sign-pattern
+    # check to pairs whose entries dominate the truncation.
+    worst = min((a[i][j] - a[j][i] for i in range(H - 6) for j in range(i + 2, H - 6)
+                 if a[i][j] + a[j][i] > noise), default=None)
+    omitted = D(2) ** (-(H - 2))
+    cut_ok = all(abs(sum(a[i][j] - a[j][i] for i in range(k + 1)
+                         for j in range(k + 1, H) if j >= i + 2)
+                     - (a[k + 1][k] - a[k][k + 1])) < omitted
+                 for k in range(6))
+    delta_ok = abs(delta - D('0.174300579944129')) < D(2) ** (-(H + 1)) + D(10) ** (-(prec - 8))
+    return {'delta': str(delta)[:16], 'mu': str(mu)[:14], 'delta_within_truncation': delta_ok,
+            'min_long_pair_margin': float(worst), 'cut_balance_identity': cut_ok}
+
+
+def loh_rank_tail(n, sizes, k):
+    """P(label at a vertex > k) for a uniform heap; sizes = subtree sizes on the
+    root path including both endpoints. Brute-force verified below."""
+    from math import comb
+    tot = Fraction(0)
+    for i, t in enumerate(sizes):
+        b = Fraction(1)
+        for j, u in enumerate(sizes):
+            if j != i:
+                b *= Fraction(u, u - t)
+        if t <= n - k:
+            tot += b * Fraction(comb(n - k, t), comb(n, t))
+    return tot
+
+
+def loh_down_movers(max_h=10):
+    """Exact E[D_h] (vertices whose label exceeds the top rank of their level's
+    block) and the remainder E[D_h] - delta n, whose increments should approach
+    -eta = -0.221136258 if the claimed expansion holds."""
+    from itertools import permutations
+    for n in range(1, 8):
+        hist, cnt = [{} for _ in range(n)], 0
+        for a in permutations(range(1, n + 1)):
+            if all(a[(i - 1) // 2] < a[i] for i in range(1, n)):
+                cnt += 1
+                for v, x in enumerate(a):
+                    hist[v][x] = hist[v].get(x, 0) + 1
+        sizes_all = [1] * n
+        for w in range(n - 1, 0, -1):
+            sizes_all[(w - 1) // 2] += sizes_all[w]
+        for v in range(n):
+            path, u = [], v
+            while True:
+                path.append(sizes_all[u])
+                if u == 0:
+                    break
+                u = (u - 1) // 2
+            for k in range(n + 1):
+                assert loh_rank_tail(n, path, k) == Fraction(
+                    sum(c for x, c in hist[v].items() if x > k), cnt)
+    delta = Fraction('0.174300579944129')
+    rows, prev = [], None
+    for h in range(1, max_h + 1):
+        n = 2 ** (h + 1) - 1
+        ed = sum(2 ** (h - s) * loh_rank_tail(n, [2 ** (j + 1) - 1 for j in range(s, h + 1)],
+                                              2 ** (h - s + 1) - 1) for s in range(1, h + 1))
+        r = float(ed - delta * n)
+        rows.append({'h': h, 'n': n, 'E_D_minus_delta_n': r,
+                     'increment': None if prev is None else r - prev})
+        prev = r
+    return rows
+
+
+def loh_excess_fifteen():
+    """n=15: every heap with S > D violates the long-pair sign pattern, and
+    E[S-D] = 2/429. S by BFS over arbitrary swaps of depth words (root fixed)."""
+    from collections import deque
+    h, n, k = 3, 15, 4
+    depth_of_rank = [None] + [r.bit_length() - 1 for r in range(1, n + 1)]
+    target = tuple(depth_of_rank[r] for r in range(1, n + 1))[1:]
+    dist, q = {target: 0}, deque([target])
+    while q:
+        w = q.popleft()
+        for i in range(len(w)):
+            for j in range(i + 1, len(w)):
+                if w[i] != w[j]:
+                    x = list(w); x[i], x[j] = x[j], x[i]; x = tuple(x)
+                    if x not in dist:
+                        dist[x] = dist[w] + 1; q.append(x)
+    r, w = [1] + [0] * h, [0]
+    tot = sumS = sumD = bad = 0
+    def rec(weight):
+        nonlocal tot, sumS, sumD, bad
+        if len(w) == n:
+            S = dist[tuple(w[1:])]
+            A = [[0] * k for _ in range(k)]
+            for rank, cur in enumerate(w, 1):
+                A[cur][depth_of_rank[rank]] += 1
+            Dn = sum(A[c][t] for c in range(k) for t in range(c + 1, k))
+            ok = all(A[h - i][h - j] >= A[h - j][h - i] for i in range(k) for j in range(i + 2, k))
+            assert S >= Dn
+            if S > Dn and ok:
+                bad += weight
+            tot += weight; sumS += weight * S; sumD += weight * Dn
+            return
+        for d in range(1, k):
+            avail = 2 * r[d - 1] - r[d]
+            if avail > 0:
+                r[d] += 1; w.append(d); rec(weight * avail); w.pop(); r[d] -= 1
+    rec(1)
+    assert tot == 21964800 and bad == 0
+    return {'E_S': str(Fraction(sumS, tot)), 'E_D': str(Fraction(sumD, tot)),
+            'E_excess': str(Fraction(sumS - sumD, tot)), 'pattern_ok_with_excess': bad}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -264,7 +401,14 @@ def verify():
     mundhra = mundhra_check()
     buckets = linear_bucket_exact()
     clipped = repair_with_clipping()
-    return {'seven_node': seven, 'q_hook_quotient': hook,
+    loh = loh_transport_matrix()
+    assert loh['delta_within_truncation'] and loh['min_long_pair_margin'] > 0 and loh['cut_balance_identity']
+    movers = loh_down_movers()
+    assert -0.2225 < movers[-1]['increment'] < -0.2205
+    fifteen = loh_excess_fifteen()
+    assert fifteen['E_excess'] == '2/429'
+    return {'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}
 
