@@ -1,0 +1,57 @@
+# Reviewer proposal P1: an exact characterization of the repair excess
+
+| | |
+|---|---|
+| Status | Reviewer proposal, not a review pass and not a result of the project. Theorem with proof below; empirically checked against an exact optimizer on 5,866 sampled heaps at heights 8 to 14 with no disagreement. Awaits the author's independent check. |
+| Written | 2026-11-05, during the overnight run after pass 13 |
+| Depends on | `notes/repair-localization.md` Section 1 (cancellation preserves the optimal excess) and `notes/transport-sign.md` Section 3 (a balanced matrix with no long downward edge and no reciprocal pair decomposes into interval cycles) on branch research/loh-repair-proof-audit at 6abc322 |
+| Code | `loh_special_cycle_excess` in `review_checks.py`; scratch search in the session scratchpad |
+
+## 1. Statement
+
+Let A be a balanced nonnegative integer matrix on ordered colors 0..q−1 with the diagonal ignored, and let A' be A after reciprocal cancellation (A'_ij = max(A_ij − A_ji, 0)). Call each unit of A'_ji with j ≥ i+2 a **bad unit**; every other edge of A' (upward edges of any rise, adjacent downward edges) is **good**. Let β be the number of bad units.
+
+**Theorem.** The excess E(A) = S(A) − D(A) equals
+
+    min over W of  Σ_{c ∈ W} (up(c) − 1),
+
+where W ranges over multisets of simple directed cycles of A' such that every cycle in W contains at least one bad unit, the bad units are covered exactly once in total, and the good edges used by W do not exceed their multiplicities in A'. Here up(c) is the number of upward edges of c.
+
+In words: the optimal cost is D plus the cheapest way to thread the bad units through simple cycles, and everything else is free.
+
+## 2. Proof
+
+E(A) = E(A') by the cancellation lemma of repair-localization Section 1.
+
+(≥) Take an optimal decomposition of A' into simple cycles. Let W be the cycles that contain a bad unit; they cover the bad units exactly once since the decomposition uses every edge once. Every cycle has excess up(c) − 1 ≥ 0, so E(A') = Σ_all (up − 1) ≥ Σ_W (up − 1) ≥ the minimum.
+
+(≤) Fix any admissible W. The remainder A' − W is balanced and nonnegative, contains no long downward edge (all bad units are in W), and contains no reciprocal pair (it is a sub-multiset of A', which has none). At every cut k the upward flow therefore equals the adjacent downward flow, and adjacent flow is one-directional, so the remainder decomposes into interval cycles of excess zero exactly as in transport-sign Section 3. Hence S(A') ≤ Σ_W cost + D(A' − W) and E(A') ≤ Σ_W (up − 1). ∎
+
+## 3. Consequences
+
+1. **Why the planner fails.** The greedy planner's fallback phase produces one particular W (least nonempty row, least positive successor). Every failure in the overnight sample was a chain of bad units sharing an endpoint color, such as 3→1 with 5→3, where one cycle through both bad edges with a single long climb beats two separate cycles. The minimum in the theorem sees this; the greedy does not.
+
+2. **An exact algorithm exponential only in β.** Enumerate systems W: start a cycle at a bad unit j→i, repeatedly either climb from the current color to the head of another remaining bad unit (an empty climb if they share the color, so consecutive bad edges are allowed) or close the cycle by climbing back to its start; a climb is a simple path of upward edges and adjacent downward edges within the remaining capacities, and its cost is its number of upward edges. The total cost is Σ climbs − number of cycles. Everything else is handled by interval cycles in O(q²) time. The search is exponential in β and polynomial in q and n otherwise. On uniform heaps β is small: the sample maxima were 11, 16, 23 at heights 10, 12, 14, with E = β in 80, 63, 58 percent of heaps and E ≤ 4 in over 90 percent. With a subset DP over bad units in place of the plain search, this should give an exact optimal repair in time O(n + 2^β poly(h)).
+
+3. **A proof obligation for "exact optimum in expected linear time".** It suffices that E[2^β] is bounded uniformly in h. The localization proof controls each pair's negative part Z_− through McDiarmid with variance proxy 256N, so each pair contributes a sub-Gaussian tail; what is needed is a union over the O(h²) long pairs that keeps the exponential moment bounded. That is a different estimate from the first-moment bound (7) in repair-localization and should be stated as such. Without it the theorem still gives an exact algorithm with bounded expected overhead replaced by exact optimality and a running-time guarantee only in expectation over the search.
+
+4. **The deterministic bound D ≤ S ≤ D + B is a corollary**, by taking W to be one interval-shaped cycle per bad unit, and it is not sharp: E = β in most heaps while B = Σ (j − i) over bad units is at least 2β, and E < β whenever bad units chain.
+
+5. **Beyond heaps.** The theorem is about ordered-color instances of colored token swapping on the complete graph, not about heaps; it says that the problem is fixed-parameter tractable in the number of bad units after cancellation, a parameter different from Yamanaka et al.'s number of colors. Whether this parameterization appears in the token-swapping literature was not checked.
+
+## 4. Evidence
+
+Exact optimizer: reciprocal cancellation followed by exact maximum cycle packing on the sparse residual (`loh_exact_swaps_sparse`). Search over W: `special_excess` in the scratchpad, node budget 2 million.
+
+| h | certified samples | agree | disagree | search budget exhausted |
+|---|---|---|---|---|
+| 8 | 2000 | 2000 | 0 | 0 |
+| 10 | 2000 | 1998 | 0 | 2 |
+| 12 | 1500 | 1482 | 0 | 18 |
+| 14 | 400 | 386 | 0 | 14 |
+
+Two completeness bugs in my first search (a bad edge landing on the cycle's start color; consecutive bad edges) produced 59, 129, 100, 33 disagreements before they were fixed; all disagreements were the search returning "infeasible", never a wrong finite value. The budget exhaustions are the plain search, not the theorem.
+
+## 5. What this is not
+
+Not a review of anything on a branch, not a claim about the general complexity of colored token swapping, and not a proof that E[2^β] is bounded. The author should check the two directions of Section 2 independently before relying on the statement.

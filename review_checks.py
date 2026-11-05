@@ -1606,6 +1606,104 @@ def block_certificate_checks():
                 dense_checks += 1
     return dict(bucket_permutation_enumerations=checks, dense_relation_checks=dense_checks,
                 exact_samples=samples, author_self_review=True)
+def loh_special_cycle_excess(A, node_budget=200000):
+    """Reviewer proposal P1: the excess S - D equals the minimum over systems of
+    simple cycles covering the bad units (long downward edges after reciprocal
+    cancellation) of sum(upward edges - 1). Exhaustive search; None if the node
+    budget is exhausted."""
+    q = len(A)
+    res = [[max(0, A[a][b] - A[b][a]) if a != b else 0 for b in range(q)] for a in range(q)]
+    bad = {}
+    for i in range(q):
+        for j in range(i + 2, q):
+            if res[j][i]:
+                bad[(j, i)] = res[j][i]
+                res[j][i] = 0
+    if not bad:
+        return 0
+    INF = 10 ** 9
+    best = [INF]
+    nodes = [0]
+
+    def climbs(v, t, used):
+        if v == t:
+            return [(0, [])]
+        out = []
+
+        def dfs(u, ups, edges, seen):
+            if len(edges) > 2 * q:
+                return
+            if u == t:
+                out.append((ups, list(edges)))
+                return
+            nxt = [(w, 1) for w in range(u + 1, q)] + ([(u - 1, 0)] if u > 0 else [])
+            for w, k in nxt:
+                if res[u][w] and w not in seen and (w == t or w not in used):
+                    res[u][w] -= 1
+                    edges.append((u, w))
+                    seen.add(w)
+                    dfs(w, ups + k, edges, seen)
+                    seen.discard(w)
+                    edges.pop()
+                    res[u][w] += 1
+        dfs(v, 0, [], set())
+        return out
+
+    def apply(edges, sign):
+        for a, b in edges:
+            res[a][b] -= sign
+
+    def rec(remaining, cur, start, used, ups, acc):
+        nodes[0] += 1
+        if nodes[0] > node_budget:
+            raise TimeoutError
+        if acc >= best[0]:
+            return
+        if cur is None:
+            if not any(remaining.values()):
+                best[0] = acc
+                return
+            for (j, i), c in remaining.items():
+                if c:
+                    remaining[(j, i)] -= 1
+                    rec(remaining, i, j, {j, i}, 0, acc)
+                    remaining[(j, i)] += 1
+            return
+        for u, edges in climbs(cur, start, used - {start}):
+            apply(edges, +1)
+            rec(remaining, None, None, set(), 0, acc + ups + u - 1)
+            apply(edges, -1)
+        for (j2, i2), c in list(remaining.items()):
+            if c and (j2 == cur or j2 not in used) and (i2 == start or i2 not in used):
+                for u, edges in climbs(cur, j2, used):
+                    apply(edges, +1)
+                    remaining[(j2, i2)] -= 1
+                    rec(remaining, i2, start, used | {j2, i2} | {b for _, b in edges}, ups + u, acc)
+                    remaining[(j2, i2)] += 1
+                    apply(edges, -1)
+    try:
+        rec(dict(bad), None, None, set(), 0, 0)
+    except TimeoutError:
+        return None
+    return best[0]
+
+
+def loh_excess_characterization_check(h=8, samples=300, seed=4250):
+    """P1 against the exact optimizer on sampled heaps: every finished search
+    must agree with S - D."""
+    import random
+    rng = random.Random(seed)
+    agree = skipped = 0
+    for _ in range(samples):
+        A = loh_sample_matrix(h, rng)
+        S, ok = loh_exact_swaps_sparse(A)
+        E2 = loh_special_cycle_excess(A)
+        if not ok or E2 is None:
+            skipped += 1
+            continue
+        assert E2 == S - _loh_D(A), (A, S, E2)
+        agree += 1
+    return {'agree': agree, 'skipped': skipped}
 
 
 def verify():
@@ -1653,12 +1751,14 @@ def verify():
     cls4 = loh_exact_finite_classes(4)
     assert all(cls4[k] == finite[4][k] for k in 'SDRB') and cls4['histories'] == 155
     gap = loh_planner_gap_example()
+    charac = loh_excess_characterization_check()
+    assert charac['agree'] >= 250
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
     transforms = order_transformation_checks()
     transforms['block_certificates'] = block_certificate_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,

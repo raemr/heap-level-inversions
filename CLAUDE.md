@@ -223,7 +223,14 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   remaining sum, not the first exponential (bound unaffected); the status
   table should record the exact zeros and the planner's failure rate; the
   repair paper must cite colored token swapping on complete graphs
-  (Yamanaka et al. 2018: FPT in the number of colors) before its planner. The first-event line of
+  (Yamanaka et al. 2018: FPT in the number of colors) before its planner.
+  Reviewer proposal P1 (notes/adversarial-review/2026-11-05-P1-...md, not a
+  pass): E(A) = min over simple-cycle systems covering the bad units of
+  sum(up - 1), proved from the branch's cancellation lemma and the
+  interval-cycle theorem; 5,866 exact samples agree; gives an exact
+  optimizer exponential only in the number of bad units beta and explains
+  the planner failures. Owed before use: the author's independent check of
+  Section 2, and a tail bound E[2^beta] = O(1) for expected linear time. The first-event line of
   transport-sign.md was fixed in 6abc322. Both LOH branches
   still fork before the xy restructuring; fast-forward or delete research/loh-repair.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
