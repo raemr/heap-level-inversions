@@ -160,6 +160,11 @@ python3 repair_limit.py --verify
 
 ## New repair proof audit
 
+Start with the [repair proof status and review obligations](notes/repair-proof-status.md).
+The new [localization proof](notes/repair-localization.md) establishes a finite
+optimal-swap correction and bounded expected overhead for a specified linear-time
+repair algorithm. These working proofs await independent review.
+
 The [transport-sign proof](notes/transport-sign.md) establishes s=delta using
 analytic bounds and 20 certified inequalities. This new argument is not yet
 independently reviewed. The [downward-mover expansion](notes/downward-expansion.md)
@@ -169,6 +174,8 @@ Reproduce with:
 ```sh
 python3 transport_sign.py --verify
 python3 downward_expansion.py --verify
+python3 linear_repair.py --verify
+python3 repair_localization.py --verify
 ```
 
 ## Status
