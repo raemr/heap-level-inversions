@@ -1,5 +1,10 @@
 # A positive single-series reduction for the mean coefficient
 
+**Update:** the former open sign condition and identity s=delta are now
+proved in [transport-sign](transport-sign.md), with a rational certificate.
+Statements below describing that identity as open record the earlier stage.
+The new proof awaits independent review.
+
 This note reduces the earlier three-index q-series for c to one positive
 series. The same cancellation gives a positive single finite sum for c_(K,K),
 and hence a double finite sum for E[I_h]. These are genuine eliminations of
