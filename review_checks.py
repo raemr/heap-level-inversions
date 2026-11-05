@@ -387,6 +387,62 @@ def loh_excess_fifteen():
             'E_excess': str(Fraction(sumS - sumD, tot)), 'pattern_ok_with_excess': bad}
 
 
+def loh_dst_tau(k):
+    """Owner's tau_k model: random digital search tree, first 2^(k+1)-1
+    insertions, depths > k aggregated, vacant top slots are down-movers to the
+    deep bucket; expected (optimal swaps - downward movers). Exact."""
+    from functools import lru_cache
+    N, Q = 2 ** (k + 1) - 1, k + 1
+    q = Q + 1
+    @lru_cache(None)
+    def cycle_max(flat):
+        try:
+            e = next(i for i, x in enumerate(flat) if x)
+        except StopIteration:
+            return 0
+        a, b = divmod(e, q)
+        best = -1
+        def paths(v, seen, edges):
+            nonlocal best
+            if flat[v * q + a]:
+                rem = list(flat)
+                for x in edges + (v * q + a,):
+                    rem[x] -= 1
+                best = max(best, 1 + cycle_max(tuple(rem)))
+            for u in range(q):
+                if u not in seen and flat[v * q + u]:
+                    paths(u, seen | {u}, edges + (v * q + u,))
+        paths(b, {a, b}, (e,))
+        return best
+    states = {((1,), tuple([1] + [0] * (q * q - 1))): Fraction(1)}
+    for rank in range(2, N + 1):
+        t = rank.bit_length() - 1
+        new = {}
+        for (prof, A), pr in states.items():
+            prof = list(prof) + [0]
+            for d in range(1, len(prof)):
+                vac = 2 * prof[d - 1] - prof[d]
+                if vac <= 0:
+                    continue
+                np_ = prof[:]; np_[d] += 1
+                while np_[-1] == 0:
+                    np_.pop()
+                B = list(A); B[min(d, Q) * q + t] += 1
+                key = (tuple(np_), tuple(B))
+                new[key] = new.get(key, 0) + pr * vac * Fraction(1, 2 ** d)
+        states = new
+    tau = Fraction(0)
+    for (prof, A), pr in states.items():
+        B = list(A); prof = list(prof) + [0] * q
+        for d in range(Q):
+            B[d * q + Q] += 2 ** d - prof[d]
+        off = tuple(0 if i // q == i % q else x for i, x in enumerate(B))
+        S = sum(off) - cycle_max(off)
+        D = sum(B[c * q + t] for c in range(q) for t in range(c + 1, q))
+        tau += pr * (S - D)
+    return tau
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -407,7 +463,8 @@ def verify():
     assert -0.2225 < movers[-1]['increment'] < -0.2205
     fifteen = loh_excess_fifteen()
     assert fifteen['E_excess'] == '2/429'
-    return {'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+    assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
+    return {'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}
