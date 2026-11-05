@@ -1,5 +1,10 @@
 # Structured repair: a complete pipeline and an exact reuse obstruction
 
+Continuation: [whole-run certificates](sumset-run-certificates.md) implements
+batched repair, proves its run-sensitive cost, and gives a restricted
+quadratic certificate together with a fixed-direction batching obstruction.
+The baseline and exact-query obstruction below remain valid.
+
 ## Results
 
 `sumset_repair.py` constructs its own sampled thresholds, partitions all sums,
@@ -122,12 +127,12 @@ Cartesian output. Diagnostics include uniform integer, arithmetic-progression,
 separated and clustered inputs; both catalog and direct modes have identical
 outputs and repair decision counts on the catalog-supported families.
 
-The first useful next lemma must therefore concern **batched decisions or
-movement**, or genuinely different comparisons linked by a cheap shared
-certificate. Exact query memoization is closed as a route for disjoint bucket
-repair. A catalog alone solves only the numerical-comparison part. The
-sample-based pipeline is a baseline for testing such a lemma without using
-an oracle at its front end.
+This motivates **batched decisions or movement**, or genuinely different
+comparisons linked by a cheap shared certificate. The continuation linked
+above supplies the first run-sensitive bound and inexpensive certificates.
+Exact query memoization is closed as a route for disjoint bucket repair.
+A catalog alone solves only the numerical-comparison part. The sample-based
+pipeline remains a baseline that charges its own front end.
 
 Classical O(n^2) comparison bounds already show why reducing comparisons alone
 is insufficient: [Lambert (1992)](https://www.sciencedirect.com/science/article/pii/030439759290089X)

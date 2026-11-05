@@ -29,6 +29,7 @@ its checks pass. That does not establish independent review or novelty.
 | X+Y rank prediction | Independent iid axes; known population laws; uniform case permits cheap batch evaluation | Corrected CDF error O(1/n) in expected supremum; uniform rank error Theta(n); additive predictor MSE optimum | [Projection](sumset-projection.md) |
 | Random-input full X+Y sorting | Independent bounded-density inputs, bounded support, unit-cost floor and indexing | Expected O(n^2) full sorting by classical ordered buckets; dependence explicitly handled | [Bucket repair](sumset-bucket-repair.md) |
 | Arbitrary-real full X+Y sorting | Sorted arbitrary real axes; comparison/arithmetic model without free floor | Quadratic sorting remains unestablished; explicit supplied-threshold classification tradeoff | [Comparison buckets](sumset-comparison-buckets.md) |
+| Certified structured X+Y sorting | Exact arbitrary axes passing charged range/gap tests; comparison/arithmetic model | Quadratic full sorting on the certified class; run-sensitive fallback; fixed finite direction palettes cannot ensure long batches | [Run certificates](sumset-run-certificates.md) |
 
 ## Dependency and separation
 
@@ -54,6 +55,7 @@ replaced by efficient comparisons and additive identities; this is open here.
 |---|---|
 | “No heap-statistic algorithmic application” versus “quadratic sumset sorting” | The bucket algorithm does not use the heap statistic and has additional input/model assumptions. |
 | “Full sorting remains open” versus “expected quadratic full sorting” | The first concerns arbitrary reals in the comparison model; the second concerns a random bounded-density model with floor. |
+| “Quadratic certified sorting” versus “no general quadratic algorithm” | The deterministic certificate is sufficient and can fail. Its fallback retains an O(n^2 log n) upper bound. |
 | “Order-n rank residual” versus “linear repair in N=n^2” | Global rank displacement and local bucket occupancy are different measures. Only the generic rank-repair upper bound retains the logarithm. |
 | “Additive predictors are optimal” versus “better algorithms may exist” | Optimality is for fixed-threshold MSE within predictors A(X)+B(Y)+constant, not all sorting algorithms. |
 | “CDF convergence” versus “heap Kolmogorov CLT rate” | The former concerns numerical Cartesian sums, the latter the law of a heap-inversion count. |
@@ -85,6 +87,14 @@ reliably caught by a script searching for asymptotic notation.
 its own thresholds and charges classification and repair. Exact indexed-gap
 queries identify unique pairs of sum entries, so they cannot be reused across
 disjoint buckets. An arithmetic-progression catalog demonstrates numerical
-comparison savings while leaving merge decisions in place. This track now
-targets batching decisions/moves or cheap certificates relating distinct
-queries; it establishes no faster full-sorting theorem.
+comparison savings while leaving merge decisions in place.
+
+[Whole-run certificates](sumset-run-certificates.md) now charge the discovery
+and emission of complete stretches. Row merging costs O(n^2+rho log(n+1)),
+where rho counts row stretches in the sorted output. Cheap row/column and
+antidiagonal certificates give quadratic full sorting on a restricted
+deterministic class without floor or random-input assumptions. A separate
+construction forces n^2-O(n) batches for every fixed finite palette of
+straight-line directions, even with adaptive mixing. The next target is
+input-dependent certificates or shared deductions beyond such a palette;
+no faster arbitrary-input full-sorting theorem is established.
