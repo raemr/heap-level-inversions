@@ -1,7 +1,9 @@
 # A logarithmic correction and a constant for downward movers
 
-Status: proved below from the verified finite rank formula; new working proof,
-not independently reviewed. delta and eta have rational interval certificates.
+Status: working proof from the verified finite rank formula. Adversarial pass 8
+checked the derivation except the uniform derivative estimate in Section 2;
+the explicit estimate below fills that gap and awaits fresh review.
+delta and eta have rational interval certificates.
 C_D is an uncertified numerical evaluation of an explicit convergent series.
 
 Let n=2^(h+1)-1, m=n+1. With notation from [closed-form-status](closed-form-status.md),
@@ -82,18 +84,64 @@ scaled path Z_r=2^(r+1)X_r, as functions of x=2^-r, are
     b_l(x)=(-1)^l q^(l(l+1)/2) (x/2;q)_infinity
            /[(1-x q^(l+1)) Q_infinity Q_l],
 
-The rates are 2^l-x/2. On 0<=x<=1/2 these coefficients
-and their x derivatives are bounded by a constant times 2^(-l(l+1)/2).
-For the product derivative use the convergent sum of
-q^(j+1)/(1-x q^(j+1)); denominators are at least 3/4.
-Therefore the density f_x, its first t derivative, and their x derivatives
-converge uniformly on compact positive t intervals, even after the needed
-powers of 2^l are inserted. With t(x)=-2 log(1-x)/x,
+Put w_l=2^(-l(l+1)/2), a_l(x)=2^l-x/2, and cancel the factor
+1-x q^(l+1) from the product in b_l. For 0<=x<=1/2,
+
+    |b_l(x)| <= (32/9)^2 w_l < 17 w_l,
+    |b_l'(x)| <= |b_l(x)| sum_(k>=1,k!=l+1) 2^-k/(1-x 2^-k)
+               <= (4/3)|b_l(x)| < 23 w_l.             (2a)
+
+Here Q_infinity,Q_l>=9/32, every remaining product factor is at most 1,
+and all denominators in the logarithmic derivative are at least 3/4.
+The infinite product and its derivative converge uniformly on this x interval:
+the absolute logarithmic derivative tail is at most (4/3) sum_(k>N)2^-k.
+
+Define M_k=sum_(l>=0)2^(kl)w_l. The ratio of its successive terms is
+2^(k-l-1), so M_k is finite for every fixed k. For the bounds below, summing
+l=0,...,10 and bounding the remaining tail by
+
+    2^(11k-66)/(1-2^(k-12))
+
+gives, with exact rational arithmetic, M_1<3, M_2<7, M_3<27.
+The density series is
+
+    f_x(t)=sum_(l>=0)b_l(x)a_l(x)exp(-a_l(x)t).
+
+Since 0<a_l(x)<=2^l, (2a) gives the following uniform bounds on the entire
+rectangle 0<=x<=1/2, 2<=t<=3:
+
+    |f_x(t)| <= 17 M_1,
+    |partial_t f_x(t)| <= 17 M_2,
+    |partial_t^2 f_x(t)| <= 17 M_3,
+    |partial_x f_x(t)| <= 57 M_1,
+    |partial_x partial_t f_x(t)| <= 66 M_2.           (2b)
+
+For example the last bound follows termwise from
+(23 a_l^2 + 17 a_l + (17t/2)a_l^2)w_l exp(-a_l t)
+<=66*2^(2l)w_l; the preceding x derivative similarly uses
+23 a_l+17/2+(17t/2)a_l<=57*2^l. These summable majorants prove uniform
+convergence of the series and the stated derivatives, justifying termwise
+differentiation, including at x=0 by the right derivative.
+
+With t(0)=2 and t(x)=-2 log(1-x)/x for x>0,
 
     eta_r = -[f_x'(t(x))+(x/2)f_x(t(x))]/(1-x).
 
-Since t(x)=2+O(x), eta_r=eta+O(2^-r). In particular
-sum_(r>=1)(eta_r-eta) converges absolutely.
+The logarithm series gives 0<=t(x)-2<=x/(1-x)<=2x, so t(x) stays in [2,3].
+At x=0 the density is rho, and eta=-partial_t f_0(2). By (2b), changing x
+at fixed t and then t at fixed x gives
+
+    |partial_t f_x(t(x))-partial_t f_0(2)|
+        <= (66 M_2+34 M_3)x.
+
+Substitute this in the displayed identity for eta_r and use 1/(1-x)<=2:
+
+    |eta_r-eta| <= (166 M_2+68 M_3+17 M_1)x
+                 < 3049 x <= 3100*2^-r.             (2c)
+
+This proves absolute convergence and the explicit tail bound
+
+    sum_(r>R)|eta_r-eta| <= 3100*2^-R,  R>=0.
 
 ## 3. Boundary contribution and the constant
 
@@ -127,9 +175,13 @@ the constant to C_D+eta, since h=log_2(n+1)-1.
 
 `python3 downward_expansion.py --verify` checks (1) with exact rational
 arithmetic at 255 triples, computes exact finite E D_h through h=9, and
-cross-checks the series at 100 and 130 Decimal digits. Agreement of decimals
-is not a certificate. The B-series tail after d=D is at most 459136*2^-D;
-this alone does not certify all numerical error in (3).
+cross-checks the series at 100 and 130 Decimal digits. It also checks the
+majorants M_1,M_2,M_3 by exact rational summation with geometric tails, and
+the coefficient-ratio identity against independently formed finite-path
+coefficients at two truncation heights. Agreement of decimals is not a
+certificate. The eta-series tail after r=R is at most 3100*2^-R and the
+B-series tail after d=D is at most 459136*2^-D. These tail bounds alone do
+not certify rounding or spectral truncation error in the evaluation of (3).
 
 The delta certificate uses the existing path intervals and a geometric outer
 tail. The eta certificate encloses -rho_L'(2) and adds 32*2^-L. To justify
@@ -142,5 +194,7 @@ measures (total variation 2 and 4), convolve with the Exp(4) density (supremum
     0.221136258105353647180925589137 < eta
         < 0.221136258105353647180925589138.
 
-The finite formula predates this note and is independently reviewed. The
-uniform asymptotic argument above is new and awaits independent review.
+The finite formula predates this note and is independently reviewed. Pass 8
+checked the multiplier bound, boundary limit and constants; the added uniform
+derivative estimate (2a)-(2c) is a response to that review, not independently
+reviewed evidence.

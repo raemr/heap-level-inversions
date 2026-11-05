@@ -2,17 +2,20 @@
 
 This branch starts at research/loh-repair commit e704ee0. It does not merge
 into or modify main, the manuscript, or the independently evolving X+Y track.
-The original repair work was covered by adversarial pass 6 on main. The proofs
-and implementation listed here are subsequent work and have not been
-independently reviewed. Passing their checks is not independent review.
+The original repair work was covered by adversarial pass 6 on main. Pass 8,
+pinned to 253f682, independently confirmed s=delta and checked the D_h
+expansion except its unwritten uniform derivative estimate. The estimate is
+now explicit in downward-expansion (2a)-(2c), pending fresh review.
+Localization and the algorithm first appeared in the later commit 33b52b4;
+pass 8 does not review them. Passing checks is not independent review.
 
 For n=2^(h+1)-1, uniform distinct-label perfect binary heaps, arbitrary swaps,
 and no intermediate heap constraint:
 
 | Statement | Status and source |
 |---|---|
-| s=delta | Proved by analytic bounds plus exact interval certificates in [transport-sign](transport-sign.md) |
-| E D_h=delta n-eta h+C_D+o(1) | Proved with a uniform summable remainder in [downward-expansion](downward-expansion.md) |
+| s=delta | Independently confirmed in pass 8; [transport-sign](transport-sign.md) now includes its requested probability justification |
+| E D_h=delta n-eta h+C_D+o(1) | Working proof in [downward-expansion](downward-expansion.md); explicit derivative estimate fills the gap identified in pass 8, pending review |
 | E(S_h-D_h)->tau<infinity | Proved via deterministic coarsening and stopped-profile concentration in [localization](repair-localization.md) |
 | E S_h=delta n-eta h+C_S+o(1) | Consequence, with C_S=C_D+tau |
 | O(n)-time repair with E(R_h-S_h)=O(1) | Algorithm, charging proof and defect bound in [localization](repair-localization.md), implemented in `linear_repair.py` |
@@ -47,10 +50,12 @@ The original relevant certificates and identities are checked by
 
 ## Specific review obligations
 
-1. Check the uniform coupling thresholds, the large-gap event, and the finite
-   interval checker as mathematical objects rather than trusting its asserts.
-2. Check both regimes of multiplier bound (1) in downward-expansion, the
-   boundary reindexing, and the dominated-convergence argument for C_D.
+1. Check the newly explicit first-event bound in transport-sign Section 2.
+   The coupling, finite certificates, large-gap argument and cut decomposition
+   were already checked in pass 8.
+2. Check the uniform coefficient and derivative bounds (2a)-(2c) in
+   downward-expansion, including |eta_r-eta|<=3100*2^-r. The multiplier bound,
+   boundary reindexing and remaining expansion argument were checked in pass 8.
 3. Check balanced-addition monotonicity, the exact coarsening/lifting argument,
    and the one-address sensitivity lemma at a stopped prefix.
 4. Check the finite-rank smoothing bound, the explicit small-N exception, and
