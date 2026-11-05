@@ -171,6 +171,22 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   unrestricted quadratic sorting. Self-review S3 at eb76c8e rederives the
   new bounds and adds separate finite feasibility checks; it is not an
   independent pass, carries no tag, and does not establish novelty.
+- X+Y transformation audit (2026-11-05): a universal joint transformation
+  preserving every sum comparison cannot put either axis in polynomial-span
+  integer coordinates of any fixed rank. The distinct-sum witness
+  X=(0,1,3,9,...), Y=sqrt(2)*X forces superincreasing offsets in every realization;
+  subset-sum injection gives 2^(n-1) <= (2(n-1)M+1)^r. The witness itself has
+  a quadratic shell merge, so this is not a sorting lower bound. Every weak
+  sum order does have an integer realization in [0,5^(n-1)]; Omega(n) bits
+  are sometimes necessary. Base expansion matches the lower bound: the
+  worst-case generator requirement at M=n^p is Theta_p(n/log(n+1)). The
+  existence proof starts from the known order and supplies no fast
+  transformer or growing-rank sorting bound. A different sufficient route is an
+  O(n^2)-edge comparison DAG with log(number of linear extensions)=O(n^2),
+  constructed within that budget. Grid plus unit-cell comparisons fails
+  this criterion even on arithmetic axes. General quadratic sorting and
+  novelty remain unestablished; focus on paid local recombination or a
+  nonnumeric certificate, not universal fixed-rank compression.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),

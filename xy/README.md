@@ -38,6 +38,7 @@ assumption of arbitrary real-to-word conversion.
 | Can that representation be found from Y? | O_p(n log(n+1)) discovery of unknown shift, positive scale, coordinates and drift in the given order; accepted cases sort in O_p(n^2); bounded relaxation, exact data only | [Discovery theorem and limitations](notes/sumset-lattice-drift.md#6-discover-the-certificate-from-y) |
 | Can the useful order be hidden too? | At supplied positive scale, O_p(n^2) discovery and full sorting, including repeated residues; exact data only. The next row removes supplied scale by a different route | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
 | Can both scale and order be omitted? | Proved restricted O_p(n^2) discovery and full sorting for Y_i=t+g*A_i+h*B_i with integer coordinates in [0,n^p], fixed p; no supplied generators, coordinates or order. Acceptance allows relaxed coordinate bounds | [Joint recovery theorem and bounded relation proof](notes/sumset-lattice-drift.md#8-joint-recovery-through-bounded-integer-relations) |
+| Can arbitrary inputs be transformed into that class? | Closed negative at fixed rank: polynomial coordinates require Theta_p(n/log(n+1)) generators in the worst case. O(n)-bit integer realizations always exist; no quadratic construction or growing-rank sorter found | [Order transformations and the remaining DAG route](notes/sumset-order-transformations.md) |
 
 ## Reproduce
 
@@ -71,6 +72,7 @@ python3 -m xy.sumset_unordered_drift --verify
 python3 -m xy.sumset_rank_two --verify
 python3 -m xy.bounded_relations --verify
 python3 -m xy.sumset_rank_two_discovery --verify
+python3 -m xy.sumset_order_transforms --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -118,9 +120,14 @@ symbolic test oracle remains only as a separate verification tool.
 This closes the restricted joint-discovery milestone. It supplies no
 general-input bridge: fixed bounded rank excludes generic real axes. The
 [next-step gate](notes/sumset-lattice-drift.md#87-gate-for-work-on-unrestricted-inputs)
-requires a concrete transformation or decomposition, including its merging
-cost, before more special cases count as progress toward unrestricted
-quadratic sorting.
+requires all transformation and merging work to be charged. The
+[subsequent transformation check](notes/sumset-order-transformations.md)
+rules out a universal joint embedding into that fixed-rank class: some
+strict sum orders force exponential coordinate ranges. Integer realizations
+with O(n) bits always exist, but no quadratic construction or sorting
+consequence follows. A sparse comparison DAG is a different sufficient
+representation; the immediate-local construction leaves too many linear
+extensions, and a useful cheap general construction remains open here.
 
 The [literature assessment](notes/sumset-lattice-drift.md#9-literature-boundary-and-novelty-assessment)
 compares primary sources on bounded-integer X+Y, real sumsets, bimonotone

@@ -811,12 +811,14 @@ only by a translation: otherwise choose an X difference between two changed
 Y-difference thresholds. This elementary observation excludes only that
 particular compression rule, not joint input-dependent transformations.
 
-Further work should begin with a proposed bridge and a cost obligation:
-either transform both axes while preserving the required order in quadratic
-total work, or decompose arbitrary inputs into sortable pieces and prove that
-discovery, sorting **and merging** sum to O(n^2). The current note supplies
-neither. Adding more fixed-rank families without such a bridge would not
-justify increased confidence in unrestricted quadratic sorting.
+The [joint-transformation investigation](sumset-order-transformations.md)
+now rules out a universal order-preserving transform into polynomially
+bounded coordinates of any fixed rank, even when both axes change and all
+input sums are distinct. Larger integer realizations always exist, but
+exponential range is sometimes necessary. Further work must instead allow
+multiple local representations, growing rank with a new cost analysis, or
+a nonnumeric order certificate, charging discovery and recombination.
+Adding more fixed-rank families does not bypass this obstruction.
 
 ## 9. Literature boundary and novelty assessment
 
