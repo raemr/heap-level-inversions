@@ -46,8 +46,8 @@ Kolmogorov error O_w(n^(-1/9)(log n)^(4/9)) follows from the block estimates.
 
 The definitions, uniform generator, tree hook count, Efron-Stein inequality,
 and Hoeffding projection are classical. The additive Gaussian step is covered by existing BMC theory. The weighted version largely extends
-the same proof by uniform bounds and Cramer-Wold. No heap data structure,
-symmetry theory, or X+Y speedup is claimed. Novelty and publication suitability
+the same proof by uniform bounds and Cramer-Wold. No new heap data structure
+or symmetry theory is claimed. Novelty and publication suitability
 remain questions for a specialist, rather than conclusions of a search.
 
 The second-order coefficient gamma is not proved to exist and is not certified
