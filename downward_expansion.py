@@ -68,6 +68,7 @@ def coefficients(precision=100, r_cutoff=160, depth_cutoff=64):
                 'delta': str(delta), 'eta': str(eta), 'C_D': str(constant),
                 'Y_survival_at_2': str(tail), 'eta_correction_sum': str(eta_sum),
                 'boundary_sum': str(boundary_sum),
+                'eta_correction_tail_bound_exact': str(Q(3100, 2**r_cutoff)),
                 'boundary_tail_bound_exact': str(Q(459136, 2**depth_cutoff))}
 
 
@@ -98,6 +99,65 @@ def certificates():
                         'lower_decimal': decimal_outward(lo, digits),
                         'upper_decimal': decimal_outward(hi, digits, True)}
     return result
+
+
+def derivative_majorants():
+    """Exact majorants for the differentiated infinite spectral series.
+
+    The omitted first term is l=11; its subsequent ratios are at most
+    2**(k-12). No floating-point or finite-difference inference is used.
+    """
+    result = {}
+    bounds = []
+    for k, integer_bound in [(1, 3), (2, 7), (3, 27)]:
+        partial = sum(Q(2)**(k*l-l*(l+1)//2) for l in range(11))
+        tail = Q(2)**(11*k-66)/(1-Q(2)**(k-12))
+        upper = partial+tail
+        assert upper < integer_bound
+        bounds.append(upper)
+        result[f'M_{k}_upper_exact'] = str(upper)
+    coefficient_bound = Q(32, 9)**2
+    assert coefficient_bound < 17
+    assert 17*Q(4, 3) < 23
+    assert 23+Q(17, 2)+Q(51, 2) <= 57
+    assert 23+17+Q(51, 2) <= 66
+    lipschitz = 166*bounds[1]+68*bounds[2]+17*bounds[0]
+    assert lipschitz < 3049 < 3100
+    result['eta_lipschitz_upper_exact'] = str(lipschitz)
+    result['eta_lipschitz_integer_bound'] = 3100
+    return result
+
+
+def coefficient_ratio_checks():
+    """Check the telescoping formula with direct finite hypoexponential products.
+
+    Comparing heights h and H avoids approximating an infinite product.
+    Letting H increase recovers the identity in Section 1 of the note.
+    """
+    def finite_coefficient(r, j, height):
+        rate = 2**(j+1)-1
+        value = Q(1)
+        for k in range(r, height+1):
+            if k != j:
+                other = 2**(k+1)-1
+                value *= Q(other, other-rate)
+        return value
+
+    def prefactor(j, height):
+        value = Q(1)
+        for e in range(j+1):
+            value *= 1-Q(2**e, 2**(height+1))
+        return value
+
+    checks = 0
+    for h in range(1, 10):
+        H = h+5
+        for r in range(1, h+1):
+            for j in range(r, h+1):
+                direct = finite_coefficient(r, j, h)/finite_coefficient(r, j, H)
+                assert direct == prefactor(j, h)/prefactor(j, H)
+                checks += 1
+    return checks
 
 
 def verify():
@@ -131,6 +191,8 @@ def verify():
             finite.append({'height': h, 'E_D_exact': str(exact),
                            'adjusted_uncertified': str(adjusted)})
     return {'exact_multiplier_checks': checks,
+            'exact_coefficient_ratio_checks': coefficient_ratio_checks(),
+            'derivative_majorants': derivative_majorants(),
             'precision_crosscheck_digits': 35, 'finite_values': finite}
 
 

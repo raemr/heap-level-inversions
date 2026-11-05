@@ -1,7 +1,8 @@
 # The swap coefficient equals the downward-moving fraction
 
 Status: proved by an analytic reduction and certified finite inequalities;
-new working proof, not independently reviewed. No novelty claim is established.
+independently checked in adversarial pass 8 at commit 253f682. The first-event
+justification requested there is written out below. No novelty claim is established.
 The companion `transport_sign.py --verify` uses only rational/integer arithmetic.
 
 Use the definitions of [repair-limit](repair-limit.md):
@@ -54,9 +55,16 @@ to at most u/(4N), and the remaining tail to at most u/4. The resulting
 Z_i lies in [5u/4,2u], inside its required forward interval: its lower
 endpoint is at most u/(1-u/2)<5u/4 and its upper endpoint is at least 2u.
 
-The first event has probability at least u/16. For l=1,...,N, the lth
-event has probability at least 2^(l-1)u/(8N), using 1-exp(-z)>=z/2
-for z<=1 and 2^(N-1)u/(4N)=2/N<=1. The remaining tail mean is at most
+For the first event its rate r=1-x/2 lies in [1/2,1]. Using
+1-exp(-z)>=z exp(-z), its probability is
+
+    exp(-5ru/4)(1-exp(-ru/4))
+    >= (ru/4)exp(-3ru/2) >= (u/8)exp(-3u/2) >= u/16.
+
+The last inequality follows from exp(-3u/2)>=1-3u/2>=125/128>1/2,
+since u<=1/64. For l=1,...,N, the rate is at least 2^(l-1), so its event
+has probability at least 1-exp(-z)>=z/2=2^(l-1)u/(8N), where
+z=2^(l-1)u/(4N)<=2/N<=1. The remaining tail mean is at most
 2^(1-N)=u/8, so its event has probability at least 1/2 by Markov.
 Independence gives the forward lower bound
 
@@ -91,7 +99,9 @@ Each long upward edge can therefore be paired with its adjacent downward
 return path. These interval cycles exhaust the matrix and cost exactly its
 downward mass. Hence s_K equals that mass. Let K grow: the omitted downward
 mass is at most sum_(i>K)p_i, which tends to zero. The already proved
-s_K -> s now gives s=delta and E S_h=delta n+o(n).
+s_K -> s now gives s=delta and E S_h=delta n+o(n). More explicitly,
+
+    0 <= s-s_K <= sum_(i>K)p_i = 2^(-K-1).
 
 This proves a leading-order identity, not the existence of a second-order
 constant. Finite heaps can still have S_h>D_h.
