@@ -496,6 +496,68 @@ def monotone_gap_structure(trials=300, seed=20261105):
     return {'pair_crossing_checks': checks, 'max_live_levels_seen': worst_live}
 
 
+# ---- Transport-sign proof and downward-mover expansion (253f682), independent ----
+
+def loh_sign_proof_checks():
+    """(a) inequality (1) of transport-sign at x=1/16 for g=2..5 with my own Y-path
+    CDF, against the certified lower bounds; (b) eta=-rho'(2) and t=P(Y>2);
+    (c) the finite/infinite coefficient-ratio identity used in downward-expansion;
+    (d) its inequality (1) with exact rationals through h=9."""
+    from decimal import Decimal as D, getcontext
+    from math import comb
+    getcontext().prec = 50
+    J = 60
+    rates = [D(2) ** l for l in range(J)]
+    coef = []
+    for j in range(J):
+        c = D(1)
+        for k in range(J):
+            if k != j:
+                c *= rates[k] / (rates[k] - rates[j])
+        coef.append(c)
+    def surv(t):
+        return sum(coef[j] * (-rates[j] * t).exp() for j in range(J))
+    x = D(1) / 16
+    margins = {}
+    for g in range(2, 6):
+        u = D(1) / 2 ** g
+        val = (surv(u / (1 - x * u / 2)) - surv(2 * u * (1 - x / 2))) - u * surv((1 - x * u / 2) / u)
+        margins[g] = float(val)
+    assert margins[2] > 0.0010552 and margins[3] > 0.00065 and margins[4] > 1.509e-5 and margins[5] > 1.204e-7
+    eta = sum(coef[j] * rates[j] ** 2 * (-2 * rates[j]).exp() for j in range(J))
+    t = surv(D(2))
+    assert str(eta).startswith('0.2211362581053536471809255') and str(t).startswith('0.40559656667946290')
+    for h in range(3, 7):
+        m = 2 ** (h + 1)
+        for j in range(h + 1):
+            lam = 2 ** (j + 1) - 1
+            prod = D(1)
+            for k in range(h + 1, 300):
+                prod *= 1 - D(lam) / (2 ** (k + 1) - 1)
+            closed = D(1)
+            for e in range(j + 1):
+                closed *= 1 - D(2 ** e) / m
+            assert abs(prod - closed) < D(10) ** -30
+    worst = Fraction(0)
+    for h in range(1, 10):
+        m = 2 ** (h + 1)
+        for r in range(1, h + 1):
+            xq = Fraction(1, 2 ** r); y = 1 - xq; z = 1 / (m * xq)
+            for j in range(r, h + 3):
+                lam = 2 ** (j + 1) - 1
+                H = Fraction(0)
+                if j <= h and lam <= m * y:
+                    pre = Fraction(1)
+                    for e in range(j + 1):
+                        pre *= 1 - Fraction(2 ** e, m)
+                    H = pre * Fraction(comb(int(m * y), lam), comb(m - 1, lam)) / y ** lam
+                A = xq * lam * (lam - 1) / (2 * m * y)
+                worst = max(worst, abs(H - 1 + A) / (512 * 16 ** (j - r) * z * z))
+    assert worst <= 1
+    return {'sign_margins_x_1_16': margins, 'eta': str(eta)[:28], 't': str(t)[:20],
+            'expansion_inequality_worst_ratio': float(worst)}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -516,10 +578,11 @@ def verify():
     assert -0.2225 < movers[-1]['increment'] < -0.2205
     fifteen = loh_excess_fifteen()
     assert fifteen['E_excess'] == '2/429'
+    sign = loh_sign_proof_checks()
     mono = monotone_gap_structure()
     assert mono['pair_crossing_checks'] > 1000
     assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
-    return {'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+    return {'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}

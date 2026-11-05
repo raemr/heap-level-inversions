@@ -104,7 +104,9 @@ at 7517fae (four more sumset commits, one elementary theorem, b_h plan in its
 Section 11.3); pass 6 at e704ee0 on branch research/loh-repair (swap repair to
 a layer-ordered heap: S = M - C_max, LLN, certified s, closed forms; plus an
 uncommitted summary claiming eta, C_D, C_S); pass 7 at 9bd7199 (xy restructuring
-done; monotone-gap, lattice and quadratic-axis theorems correct).
+done; monotone-gap, lattice and quadratic-axis theorems correct); pass 8 at
+253f682 on research/loh-repair-proof-audit (s = delta proved; D_h expansion
+proved up to one unwritten estimate).
 
 - Proof chain of the main theorem checks out line by line, including the
   additions at 93a4571: the kappa log n mean term, positivity iff the array is
@@ -127,13 +129,15 @@ done; monotone-gap, lattice and quadratic-axis theorems correct).
   twelve-section monotone-gaps note, prior-art search, and Fredman 1976 /
   TOPP Problem 41 citations. Pattern to resist: proposing a hardness family
   and then discovering it is integer-structured.
-- LOH swap-repair branch: s = delta is unproved; the needed inequality is
-  a_{i,j} >= a_{j,i} for heights j >= i+2 (verified numerically to height 40).
-  E[D_h] = delta n - eta h + C_D is confirmed numerically to five digits by
-  exact values to n = 16,383 but has no proof anywhere. E[S_h - D_h] exact only
-  to n = 63 (0, 0.0047, 0.052, 0.186); its boundedness is the open claim;
-  violations localize to levels under about 2,000 nodes. The branch forked
-  before the sumset track and will conflict on README when merged.
+- LOH swap-repair (branch research/loh-repair-proof-audit, which contains
+  research/loh-repair): s = delta is PROVED (transport-sign.md, checked in
+  pass 8), so E S_h = delta n + o(n) with delta certified to 18 digits.
+  E[D_h] = delta n - eta h + C_D + o(1) is proved except that Section 2 of
+  downward-expansion.md asserts rather than proves |eta_r - eta| = O(2^-r);
+  eta is certified to 30 digits, C_D = -0.461344497786 is uncertified.
+  E[S_h - D_h] convergence (the C_S claim) and any algorithm R_h have never
+  been committed. Both LOH branches fork before the xy restructuring and
+  need rebasing; fast-forward or delete research/loh-repair.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
   four-path race (plan in review Section 11.3); the proof obligation is a
   geometric tail bound in the LCA height, not written anywhere yet.
