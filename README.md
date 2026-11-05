@@ -134,13 +134,17 @@ proves an exact extremal formula for every complete binary size. The
 [repair-limit draft](notes/repair-limit.md) derives a law of large numbers for
 minimum arbitrary-swap repair using an explicit level-transport matrix and
 finite cycle linear programs. These new arguments require independent review;
-novelty is not established, and the LP numerical outputs are not certified.
+novelty is not established, and the LP numerical outputs are not certified. The
+[solver-free certificate](notes/repair-certificate.md) subsequently encloses the
+actual swap coefficient as 0.174300579922 < s < 0.174300579981 using exact
+interval arithmetic and explicit cycle witnesses.
 
-Additional checks (the first two use only the standard library):
+Additional checks (the first three use only the standard library):
 
 ```sh
 python3 arbitrary_swaps.py --max-height 5 --output results/arbitrary-swaps.json
 python3 maximum_inversions.py --verify
+python3 repair_certificate.py --verify
 # Optional numerical exploration: requires NumPy and SciPy.
 python3 repair_limit.py --verify
 ```
