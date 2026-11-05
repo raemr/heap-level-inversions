@@ -5,6 +5,8 @@ independent review or established novelty. The finite-color optimization
 machinery is existing colored-token-swapping theory. This note supplies a
 heap-specific limit matrix and a passage from finitely many levels to the tree.
 The numerical LP evaluations are exploratory, not certified intervals.
+The subsequent [solver-free certificate](repair-certificate.md) now proves
+0.174300579922 < s < 0.174300579981, including arithmetic and truncation errors.
 
 Let n=2^{h+1}-1 and choose a distinct-label min-heap uniformly on the perfect
 binary tree. Let S_h be its minimum arbitrary-swap distance to a level-ordered
@@ -261,8 +263,8 @@ heap clock paths to yield the explicit infinite level-transport matrix and
 an effective approximation to the arbitrary-swap limit. A bounded literature
 search has not established priority for this statement.
 
-Next work: independent review of the matrix and truncation argument; certified
-evaluation of mu and s_K; finite-size corrections; fluctuations; and whether
+Next work: independent review of the matrix and truncation argument and the
+new certificate; finite-size corrections; fluctuations; and whether
 requiring every intermediate arrangement to remain a heap changes the limit.
 The latter constrained distance is not analyzed here.
 
