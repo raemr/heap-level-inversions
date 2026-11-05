@@ -112,6 +112,8 @@ height 4); pass 10 at a8ce14b (xy certificate discovery, classical, correct).
 Pass 11 at 6abc322 (LOH branch: Section 2 estimate written, D_h and S_h
 expansions now proved); pass 12 at 36a035a (xy unordered orbit recognition at
 supplied scale, correct, elementary).
+Pass 13 at c1cc8e7 (submission pass on the inversions manuscript: statements,
+numbers, references and build all verified; ready for a human read).
 A self-review of 36a035a by the authoring session (file 2026-11-05-36a035a.md,
 listed as S1) is not an independent pass; the independent review of 36a035a is
 pass 12 (file 2026-11-05-36a035a-independent.md).
@@ -127,8 +129,10 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
 - The submission-preparation edit expands Lemma 4 and explicitly counts
   unordered pairs, adds motivation and the uncertified block-height-4 ratio,
   removes the Monte Carlo table from the research presentation, and trims the
-  open questions. A front-to-back review of the rebuilt PDF and a human read
-  remain outstanding. Incomplete shapes and the second-order variance
+  open questions. Pass 13 (c1cc8e7) did the front-to-back review: ready for a
+  human read; owed first: drop the named candidate readers from the public
+  review-request file, and say the PDF reproduces on a named TeX Live
+  version rather than byte-for-byte. Incomplete shapes and the second-order variance
   coefficient remain open.
 - The sumset track now lives under xy/ with the architecture rules applied
   (checked in pass 7). Its evaluable statements: O(n^2) for one arithmetic
