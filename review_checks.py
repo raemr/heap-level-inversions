@@ -1542,6 +1542,72 @@ def loh_exact_finite_classes(H):
     return out
 
 
+def block_certificate_checks():
+    """S5 self-review: enumerate bucket permutations without the DAG/formula."""
+    from itertools import permutations, product
+    from xy.sumset_block_certificates import diagonal_extensions, local_certificate, tile_height_bound
+    checks, samples = 0, []
+    for n in range(1, 5):
+        cuts = [[0]+[i for i in range(1, n) if mask >> (i-1) & 1]+[n]
+                for mask in range(1 << (n-1))]
+        for rows, cols in product(cuts, repeat=2):
+            row = [next(k for k in range(len(rows)-1) if rows[k] <= i < rows[k+1]) for i in range(n)]
+            col = [next(k for k in range(len(cols)-1) if cols[k] <= j < cols[k+1]) for j in range(n)]
+            ways = 1
+            for d in range(2*n-1):
+                entries = [(i, d-i) for i in range(n) if 0 <= d-i < n]
+                valid = 0
+                for order in permutations(entries):
+                    last, good = {}, True
+                    for i, j in order:
+                        tile = row[i], col[j]
+                        if tile in last and last[tile] > j:
+                            good = False
+                            break
+                        last[tile] = j
+                    valid += good
+                ways *= valid
+            claimed, _ = diagonal_extensions(n, rows, cols)
+            assert claimed == ways
+            checks += 1
+            if rows == cols == list(range(n+1)) or rows == cols == [0, n]:
+                samples.append(dict(n=n, rows=rows, enumerated=ways))
+    # Full direct relations are specified separately from adjacent grid
+    # edges and tile chains. Their transitive closures must agree.
+    dense_checks = 0
+    for n in (2, 3, 4):
+        for split in range(1, n):
+            rows, cols = [0, split, n], [0, n-split, n]
+            for x, y in (([n*i for i in range(n)], [(n+1)*j for j in range(n)]),
+                         ([i*i for i in range(n)], [j*j+j for j in range(n)]),
+                         ([0]*n, [0]*n)):
+                points = list(product(range(n), repeat=2))
+                keys = [(x[i]+y[j], i, j) for i, j in points]
+                labels = [(int(i >= split), int(j >= n-split)) for i, j in points]
+                direct = [0]*(n*n)
+                for v, (i, j) in enumerate(points):
+                    for u, (a, b) in enumerate(points):
+                        if u != v and ((a <= i and b <= j) or
+                                       (labels[u] == labels[v] and keys[u] < keys[v])):
+                            direct[v] |= 1 << u
+                sparse = [0]*(n*n)
+                for u, v in local_certificate(x, y, rows, cols):
+                    sparse[v] |= 1 << u
+                for matrix in (direct, sparse):
+                    for k in range(n*n):
+                        for v in range(n*n):
+                            if matrix[v] >> k & 1:
+                                matrix[v] |= matrix[k]
+                assert direct == sparse
+                lengths = [1]*(n*n)
+                for v in sorted(range(n*n), key=keys.__getitem__):
+                    lengths[v] = 1+max((lengths[u] for u in range(n*n) if direct[v] >> u & 1), default=0)
+                assert max(lengths) <= tile_height_bound(n, rows, cols)
+                dense_checks += 1
+    return dict(bucket_permutation_enumerations=checks, dense_relation_checks=dense_checks,
+                exact_samples=samples, author_self_review=True)
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1590,6 +1656,7 @@ def verify():
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
     transforms = order_transformation_checks()
+    transforms['block_certificates'] = block_certificate_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
             'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,

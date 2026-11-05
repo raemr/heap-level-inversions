@@ -200,6 +200,8 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   Gronlund-Pettie Section 5.1; the remaining step must add paid relations
   between pieces. Novelty is unestablished; keep this in the existing
   transformations note rather than opening another special-case thread.
+  Self-review S5 at 45b4696 checks the exact multinomials, compact graph
+  and scope. It is author-only, not independent review, and carries no tag.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
