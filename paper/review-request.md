@@ -83,13 +83,11 @@ external human review. Author self-checks belong in reproduction notes and do
 not receive an independent-pass number. The next independent pass number must
 be taken from the current ledger, and its reviewed commit must be tagged.
 
-This revision is prepared for a front-to-back submission review of the rebuilt
-PDF. That review should match every theorem to its proof, every numerical
-constant to its certificate or uncertified label, and every prior-work claim
-to its source; it should also check proof readability, the abstract, open
-questions and bibliography, and rerun the README commands and PDF build at
-the reviewed commit. It has not yet occurred. After that pass, a human reader
-should assess both correctness and readability before a submission decision.
+[Pass 13](../notes/adversarial-review/2026-11-05-c1cc8e7-submission.md)
+completed the submission review at `c1cc8e7`, tagged `review/pass-13-c1cc8e7`.
+The small wording and documentation cleanups following that pass do not alter
+the mathematical statements or proofs. A human read remains necessary before
+submission; the tag continues to identify the version actually reviewed.
 
 ### Author reproduction checks for this revision
 
@@ -103,10 +101,11 @@ from the research presentation. Floyd's original algorithm reference has been
 added alongside Doberkat's analysis.
 
 The PDF was rendered for visual inspection, and its second build was checked
-for byte equality and LaTeX warnings. The full README command set is the
+for byte equality on the author's TeX Live 2023/Debian installation
+(pdfTeX 1.40.25) and for LaTeX warnings. The full README command set is the
 reproduction gate. These checks belong to the authoring session and are not
-an independent pass; the numbered submission review and human read remain
-outstanding.
+an independent pass. Pass 13 subsequently reviewed the manuscript; the
+human read remains outstanding.
 
 Bibliography checks used the Doberkat publisher record
 (https://www.sciencedirect.com/science/article/pii/S0019995884800534),
@@ -133,9 +132,10 @@ rational certificate endpoints, and increase of b_h over the computed heights
 2 through 8 was checked using disjoint certified intervals. LaTeX labels and
 references were checked, the complete README command list was rerun, and the
 rebuilt PDF was rendered for visual inspection and reproduced byte-for-byte
-without warnings. These are author reproduction checks, not a numbered or
-independent review pass. The submission pass, its ledger entry and tag, and
-the human read remain outstanding.
+on the author's TeX Live 2023/Debian installation (pdfTeX 1.40.25), without
+warnings. Identical PDF bytes across TeX installations are not guaranteed. These are author reproduction checks, not a numbered or
+independent review pass. Pass 13 subsequently supplied the submission review,
+ledger entry and tag; the human read remains outstanding.
 
 The BMC and Defant references now use their published versions; the
 Billey-Swanson journal version was also located and substituted. Serang's
@@ -144,19 +144,8 @@ the LOH motivation. Pennington et al.'s construction preprint is explicitly
 labelled as such and cited alongside Pennington's deposited 2021 thesis;
 no journal version of that construction preprint was identified.
 
-### Candidate human reader after the submission pass
+### Human read
 
-Mark Huber (Claremont McKenna College) is a candidate for the probability and
-uniform-linear-extension aspects. His faculty profile lists computational
-probability and his paper on perfect sampling of linear extensions:
-https://www.cmc.edu/academic/faculty/profile/mark-huber.
-For combinatorial positioning, Andres R. Vindas Melendez (Harvey Mudd College)
-lists trees, q-analogues and posets among his research interests:
-https://math.hmc.edu/arvm/research/.
-
-Neither has been contacted or agreed to read this revision. After the
-submission pass, the initial request should be a bounded read of the main
-theorem and Section 3 with the notes closed, followed by an assessment of
-whether the projection argument is understandable from the paper and whether
-closer prior results need to be cited. This is an initial reading request,
-not a claim that either person has validated the manuscript.
+A human reader should assess correctness and readability with the notes closed,
+including the main theorem, Section 3, and the projection argument. Candidate
+names and outreach planning are kept outside the repository until consent.

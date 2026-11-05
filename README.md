@@ -88,6 +88,12 @@ branching investigations, classical connections, and later corrections.
 
 ## Reproduce
 
+The manuscript PDF is reproducible on the author's TeX Live 2023/Debian
+installation (pdfTeX 1.40.25) using `sh paper/build.sh`. Repeated builds on
+that installation give identical bytes; other TeX versions can change the PDF
+header, font metrics and kerning. Cross-installation byte equality is not
+promised. Pass 13's TeX Live 2025 build reproduced the manuscript text.
+
 Python 3.10+; standard library only. Use `python3` from the repository root.
 
 ```sh
