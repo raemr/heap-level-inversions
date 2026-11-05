@@ -1,6 +1,6 @@
 # Sorting an integer axis with a linear real drift
 
-Status: proved restricted O_p(n^2) full sorting, with O_p(n log(n+1)) discovery of unknown translation, scale, coordinates and drift in the given order; exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished.
+Status: proved restricted O_p(n^2) full sorting; O_p(n log(n+1)) discovery when the useful order is supplied, and O_p(n^2) discovery from an unordered axis when the positive scale is supplied. Jointly unknown scale and order remain open. Exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished.
 
 ## 1. Question, statement and model
 
@@ -41,6 +41,7 @@ proof applies to arbitrary exact real X and alpha in the stated model.
 Sections 2–5 initially take the coordinates as supplied. Section 6 removes
 that assumption, and also discovers translation and positive scale, for
 axes satisfying a fixed polynomial bound in their **given index order**.
+Section 7 instead supplies only the positive scale and discovers the order.
 The case n=1 is immediate.
 
 ## 2. Compute the approximation in O(n log n)
@@ -247,7 +248,163 @@ If discovery rejects, ordinary comparison sorting of the n^2 decorated sums
 costs O(n^2 log(n+1)). Thus the wrapper always returns the correct answer;
 only the restricted class receives the quadratic guarantee.
 
-## 7. Scope and research significance
+## 7. Unordered discovery with supplied scale
+
+Fix p>=1, B=n^p and a supplied d>0. The input is an unordered multiset of n
+real values, and the promise is that some permutation pi satisfies
+
+\[
+Y_{\pi(j)}=\tau+d(A_j+\alpha j),\qquad
+0\le A_j\le B,\quad A_j\in\mathbb Z,\quad 0\le\alpha\le2.
+\tag{7.1}
+\]
+
+**Known-scale unordered theorem.** There is a deterministic O_p(n^2)-time,
+O(n)-space detector which always accepts (7.1), irrespective of the input
+order. Every acceptance gives an explicitly verified permutation and
+representation with this same scale d, drift h in [0,1), and nonnegative
+integer coordinates bounded by B+3(n-1). Rejection is conclusive for (7.1)
+at the supplied scale. Acceptance again permits a relaxed coordinate bound;
+it is not an exact membership test at B. Composing with Sections 2–5 sorts
+all labelled X+Y in O_p(n^2) total time for any accepted Y and arbitrary X.
+
+### 7.1 Reduce to an unordered rotation orbit
+
+Put M=B+2(n-1). Reject if span(Y)>dM. Otherwise, with y_*=min Y, recover
+
+\[
+z_i=(Y_i-y_*)/d=q_i+r_i,\qquad
+q_i\in\{0,\ldots,M\},\quad 0\le r_i<1,
+\tag{7.2}
+\]
+
+using bounded binary searches. Sort the residues, grouping equal values and
+retaining their occurrence indices. Let R be the sorted distinct residues,
+q=|R|<=n, and c(r) their positive integer multiplicities. The notation q here
+counts distinct residues; q_i are the integer parts in (7.2).
+
+Under (7.1), the residue multiset is an orbit
+
+\[
+\{\!\{s+jh\pmod1:0\le j<n\}\!\},\qquad h=\alpha\pmod1.
+\tag{7.3}
+\]
+
+The circle is the additive group R/Z, represented by [0,1). We use only
+addition, comparison and subtraction of 1 on values in [0,2), so these
+modular operations do not require an arbitrary floor oracle.
+
+Choose any support anchor a (the implementation uses its minimum). Try the
+q candidates h=(r-a) mod 1 for r in R, including zero. If (7.3) has h!=0,
+an occurrence of a has a neighbor in the orbit, either forward or backward.
+Thus either its true h or -h is among these candidates. Reversing an orbit
+preserves its multiset. If the true h is zero, the zero candidate suffices.
+This proves candidate completeness without guessing the first element or
+enumerating permutations.
+
+### 7.2 Test each rotation in linear time
+
+For a candidate h, translate the sorted support R by h modulo 1. Its order
+is a cyclic rotation of the original order, found by one scan. Merge the
+translated list with R to construct the partial successor map
+
+\[
+T_h(r)=r+h\pmod1\quad\text{when this point belongs to }R.
+\]
+
+This takes O(q) operations, without hashing real values or sorting anew.
+Translation is injective, so every support point has at most one predecessor.
+Extend c to be zero outside R and compute the positive multiplicity defect
+
+\[
+D_h=\sum_{r\in R}\max\{c(r)-c(r-h),0\}.
+\tag{7.4}
+\]
+
+Let mathcal T_h mu denote translation of a counting measure on the **whole
+circle**, including mass translated outside R; it is not the partial
+successor map above. For a true consecutive orbit the exact identity is
+
+\[
+\mu-\mathcal T_h\mu=\delta_s-\delta_{s+nh}.
+\tag{7.5}
+\]
+
+Consequently D_h is either zero or one. If it exceeds one, reject this
+candidate. If it is one, the unique point with positive defect is the only
+possible start. If zero, choose the anchor as start.
+
+Now actually follow the successor map for n visits, consuming one unused
+input occurrence per visit. Reject this candidate if a successor is missing
+before the last visit or an occurrence count is exhausted. Accept the
+candidate only after consuming all n occurrences. A successful traversal
+is an explicit permutation witnessing (7.3), so this test is sound.
+
+To see completeness in the zero-defect case, for a true orbit (7.5) implies
+s+nh=s. Its step has finite order t dividing n, its support is one t-cycle,
+and every point has the same multiplicity n/t. Any support point is a valid
+start. When the defect is one, starting at the endpoint furnished by (7.5)
+reconstructs the original orbit, including repeated visits.
+
+**The traversal cannot be omitted.** At step h=1/2, support
+{0,1/5,2/5,1/2,7/10} with all multiplicities one has D_h=1. It consists of
+two complete two-cycles and the isolated point 2/5. The forced-start
+traversal stops after that isolated point and correctly rejects this step.
+This is a counterexample to the defect-only test, not a lower bound on
+recognition or sorting.
+
+### 7.3 Lift the orbit back to bounded integer coordinates
+
+Let pi be a successful traversal, s its first residue and h its step.
+Generate the integers w_j=floor(s+jh) incrementally: each new step has at
+most one carry since 0<=h<1. Then
+
+\[
+z_{\pi(j)}=(q_{\pi(j)}-w_j)+s+jh.
+\]
+
+Set b_j=q_{pi(j)}-w_j, m=min b_j, A'_j=b_j-m, and
+tau'=y_*+d(s+m). This gives the exact identity
+
+\[
+Y_{\pi(j)}=\tau'+d(A'_j+hj).
+\tag{7.6}
+\]
+
+Since 0<=q_i<=M and 0<=w_j<=j<=n-1,
+
+\[
+0\le A'_j\le M+n-1=B+3(n-1)\le n^{p+2}\quad(n\ge2).
+\tag{7.7}
+\]
+
+The case n=1 is immediate. The implementation checks all identities in
+(7.6). It makes no attempt to recover the unique original parameters, which
+need not exist; any certificate with the stated bounds is sufficient.
+
+For example, with n=4, B=4 and d=1, the multiset (0,0,0,10) is accepted,
+with coordinate span 10<=B+3(n-1). It has no original bound-4 representation:
+in any index order the entry 10 has a neighboring zero, whereas a consecutive
+difference under (7.1) has magnitude at most B+2=6. This explicitly separates
+the promised completeness result from exact recognition at the original B.
+
+### 7.4 Charge discovery and sorting
+
+Bounded quotients and residue sorting take O_p(n log(n+1)). Each of q<=n
+candidates costs O(q+n): build its translation map, scan the defect and
+perform at most n visits. Total discovery is O_p(n^2), with O(n) auxiliary
+storage reused across candidates. The lift takes O(n). Sections 2–5 then
+sort X/d plus the reconstructed coordinates with exponent p+2 in O_p(n^2),
+and rescaling outputs takes O(n^2). Numeric sorted-axis labels, including
+ties, are preserved by the positive affine change of values.
+
+This removes supplied ordering **at known scale**. The two detectors are
+complementary: Section 6 discovers scale from ordered second differences;
+Section 7 discovers order using a supplied scale. They do not compose into
+an algorithm with neither supplied. A comparison-sort fallback always
+returns correct output when a certificate is rejected, at O(n^2 log(n+1)).
+
+## 8. Scope and research significance
 
 The example A_j=j^2, alpha=sqrt(2) is covered. For n>=3, its axis has no affine
 integer lattice: Y_2/Y_1=2 sqrt(2) is irrational. A three-term progression
@@ -268,12 +425,17 @@ and does not rule out transformations that preserve order without preserving
 the original values.
 
 Section 6 removes the requirement that the representation be handed to the
-algorithm. It does not change the finite-dimensional scope observation above,
-make the detector robust to noise, or solve arbitrary reindexing. In
-particular, sorting Y first may destroy the original linear-drift relation.
-The detector can be run on a chosen order, but trying all permutations is
-not part of the bound. On unordered data, the useful ordering is still a
-structural assumption.
+algorithm in a useful order; Section 7 removes that ordering assumption
+when d is supplied. Neither changes the finite-dimensional scope observation
+above or provides robustness to noise. Sorting Y first may destroy the
+linear-drift relation needed by Section 6. Recovering a suitable scale and
+permutation jointly within a quadratic budget remains open here.
+
+In particular, treating a scale candidate as free would hide the remaining
+problem. Trying k scales independently by Section 7 costs O_p(k n^2), not
+O_p(n^2). The present argument supplies neither a constant-size complete
+candidate list nor a way to share enough work across candidates. Failure of
+an individual candidate does not rule out the promise at another scale.
 
 Bounded coordinates alone supply no improvement: choosing d>span(Y) puts
 every coordinate at zero and leaves the original sorting problem in the
@@ -282,10 +444,10 @@ can both be discovered and sorted cheaply, and whether this exact restricted
 reduction is already implicit in prior work. An extension to supplied
 A_j+alpha B_j alone would not resolve either issue.
 
-## 8. Literature boundary and novelty assessment
+## 9. Literature boundary and novelty assessment
 
-The assessment below records what was actually inspected on November 4,
-2026. It is a bounded literature check, not a priority claim.
+The assessment below records what was inspected on November 4–5, 2026.
+It is a bounded literature check, not a priority claim.
 
 | Primary source and inspected portion | Established ingredient or nearby result | Boundary relative to this note |
 |---|---|---|
@@ -329,6 +491,26 @@ Classical sorting boundaries:
 The Fredman and Lambert publisher abstracts and the TOPP bibliography were
 checked; this review does not claim to have inspected Lambert's full proof.
 
+**Constructive additive combinatorics.** Randolph and Węgrzycki,
+*Parameterized Algorithms on Integer Sets with Small Doubling: Integer
+Programming, Subset Sum and k-SUM*, ESA 2024,
+[primary paper](https://drops.dagstuhl.de/storage/00lipics/lipics-vol308-esa2024/LIPIcs.ESA.2024.96/LIPIcs.ESA.2024.96.pdf),
+Section 2 and Theorem 5, explicitly find generalized progressions for
+integer sets with bounded doubling. Their model uses integer words;
+randomization and suppressed logarithmic factors enter the guarantee.
+The conference paper defers the construction's proof to its full version;
+we checked the statement and model, not that deferred proof. Stoian's
+[STACS 2026 paper](https://doi.org/10.4230/LIPIcs.STACS.2026.79) applies this
+machinery to convert structured weights into bounded integers.
+
+Those results do not directly cover our class. For Y_j=j^2+sqrt(2)j,
+equality of two pair sums forces both index sums and sums of squares to be
+equal, hence the same unordered index pair. Thus
+|Y+Y|=n(n+1)/2 and its doubling constant is (n+1)/2, not bounded.
+Containment in a rank-two progression of polynomial volume is much weaker
+than the small-doubling assumption. This distinguishes the hypotheses; it
+does not prove novelty of our recognition algorithm.
+
 **Verdict.** No inspected source establishes exactly the combination of
 bounded integer coordinates, one linear real drift, arbitrary real X,
 charged representation discovery and deterministic quadratic full output.
@@ -342,11 +524,20 @@ contribution. Even if the precise combination is unrecorded, its usefulness
 and publication significance would still require an application or a
 substantially broader structural consequence.
 
-## 9. Reproduction
+The unordered detector adds an elementary rotation-orbit recognition
+argument with multiplicities. Targeted searches on cyclic progression
+recognition did not identify an exact prior match, but this is not evidence
+of priority. The anchored candidate rule, sorted translation merge and
+telescoping identity are basic tools. A referee should evaluate the full
+restricted sorting consequence, not be asked to regard these ingredients
+as independent discoveries.
+
+## 10. Reproduction
 
 ```sh
 python3 -m xy.sumset_quadratic_axis --verify
 python3 -m xy.sumset_drift_discovery --verify
+python3 -m xy.sumset_unordered_drift --verify
 ```
 
 [Implementation](../sumset_quadratic_axis.py) and
@@ -371,3 +562,14 @@ case outside the original bound. Sort checks use complete Cartesian sorting
 and the independent rational-enclosure comparison oracle. These are finite
 implementation checks; Section 6 supplies the completeness, termination and
 cost proofs. No empirical speedup or floating-point robustness is claimed.
+
+[Unordered implementation](../sumset_unordered_drift.py) and
+[deterministic results](../results/sumset-unordered-drift.json): 3,418 rational
+grid multisets checked against independently generated complete orbit sets;
+1,452 shuffled promised inputs; 118 full sorts; 72 explicit permutation
+checks; a disconnected-cycle trap; an acceptance outside the original
+coordinate bound; five invalid inputs. Diagnostics run
+through n=128. The grid oracle checks both acceptance and rejection, including
+rational cycles and unequal multiplicities. Full sorts use complete Cartesian
+sorting and the independent rational-enclosure order oracle. Section 7,
+rather than the finite tests, proves the arbitrary-real theorem.
