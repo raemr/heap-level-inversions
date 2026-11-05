@@ -31,6 +31,8 @@ its checks pass. That does not establish independent review or novelty.
 | Arbitrary-real full X+Y sorting | Sorted arbitrary real axes; comparison/arithmetic model without free floor | Quadratic sorting remains unestablished; explicit supplied-threshold classification tradeoff | [Comparison buckets](sumset-comparison-buckets.md) |
 | Certified structured X+Y sorting | Exact arbitrary axes passing charged range/gap tests; comparison/arithmetic model | Quadratic full sorting on certified classes, including an inferred oblique direction; charged fallback; fixed finite palettes cannot ensure long batches | [Run certificates](sumset-run-certificates.md), [adaptive directions](sumset-adaptive-directions.md) |
 | One arithmetic X+Y axis | Arbitrary exact X; sorted Y is an arithmetic progression; no real floor | Deterministic O(n^2) full sorting, with charged quotient searches and reusable remainder order | [One progression](sumset-one-progression.md) |
+| Arithmetic-piece X+Y sorting | Arbitrary X; r verified disjoint progression pieces of Y; no real floor | O(n^2 log(r+1)) including discovery for two implemented cover schemes and all merging; constant-period sorted gap patterns give quadratic sorting | [Progression covers](sumset-progression-cover.md) |
+| Perturbed progression order | Supplied reference step; exact real comparisons | Margin certificate for unchanged order; tiny errors may cause cubic pair reversals or force ceil(n/2) exact pieces | [Stability and obstructions](sumset-progression-stability.md) |
 
 ## Dependency and separation
 
@@ -57,6 +59,8 @@ replaced by efficient comparisons and additive identities; this is open here.
 | “No heap-statistic algorithmic application” versus “quadratic sumset sorting” | The bucket algorithm does not use the heap statistic and has additional input/model assumptions. |
 | “Full sorting remains open” versus “expected quadratic full sorting” | The first concerns arbitrary reals in the comparison model; the second concerns a random bounded-density model with floor. |
 | “Quadratic certified sorting” versus “no general quadratic algorithm” | The deterministic certificate is sufficient and can fail. Its fallback retains an O(n^2 log n) upper bound. |
+| “Tiny errors cause cubic reversals” versus “periodic errors sort quadratically” | The cubic count obstructs processing each pair reversal or adjacent swap; an arithmetic-piece algorithm avoids that work. |
+| “Small perturbation” versus “small exact arithmetic cover” | These are different properties: a tiny quadratic perturbation can have no three-term arithmetic subsequence. |
 | “Order-n rank residual” versus “linear repair in N=n^2” | Global rank displacement and local bucket occupancy are different measures. Only the generic rank-repair upper bound retains the logarithm. |
 | “Additive predictors are optimal” versus “better algorithms may exist” | Optimality is for fixed-threshold MSE within predictors A(X)+B(Y)+constant, not all sorting algorithms. |
 | “CDF convergence” versus “heap Kolmogorov CLT rate” | The former concerns numerical Cartesian sums, the latter the law of a heap-inversion count. |
@@ -72,7 +76,7 @@ Classical counting, projection, generic error-sensitive sorting and bucket
 sorting are background. The heap-specific refinements remain candidates for
 a contribution subject to prior-art and independent review. The sumset notes
 currently supply explicit derivations, implementations and limitations, with
-no established new worst-case algorithm or priority claim.
+no established improved arbitrary-input algorithm or priority claim.
 
 When extending a track, state its input law, computation model, output
 requirement, cost of preprocessing, and whether its conclusion is proved,
@@ -108,6 +112,17 @@ with a noninteger gap ratio still fails this candidate rule.
 sorting when one axis is an arithmetic progression and the other is arbitrary.
 This resolves all two-progression examples here, including the oblique-rule
 failure, by a different algorithm. Discovery, active-set maintenance and
-emission are all charged. The current target is stability and the global
-cost of combining progression pieces; no faster arbitrary-input full-sorting
-theorem is established.
+emission are all charged.
+
+[Progression covers](sumset-progression-cover.md) give a full
+O(n^2 log(r+1)) bound, including generation and merging, for r verified pieces.
+The automatic algorithm finds contiguous pieces and a periodic-gap cover in
+linear time after sorting, then chooses fewer pieces. A constant number of
+pieces gives quadratic sorting. [Stability](sumset-progression-stability.md)
+adds a supplied-step margin certificate and two explicit obstructions: tiny
+alternating errors cause cubic pair reversals but need only two pieces;
+tiny smooth quadratic errors force ceil(n/2) exact pieces in every cover.
+The remaining target is richer shared order or approximate-piece repair
+with total discovery/maintenance bounded, rather than processing every
+reversal or assuming a small exact cover. General quadratic full sorting
+is still unestablished here.

@@ -130,7 +130,7 @@ writes, numeric products/subtractions, active-list link writes, traversals and
 output writes. `total_value_comparisons` excludes the separately recorded
 integer tree/index operations; it is not a complete scalar runtime metric.
 
-## 5. Prior art and next question
+## 5. Prior art and continuations
 
 Remainder grouping, comparison sorting, event sweeps and linked lists are
 standard. The dynamic membership structure is the binary indexed tree of
@@ -144,7 +144,9 @@ equal-step progressions did not locate a source establishing priority for
 this exact presentation. That is insufficient to claim novelty; the theorem
 is an elementary restricted-case construction and is used as a stepping stone.
 
-The next questions concern stability of the reusable ordering under
-perturbations and the total cost of sorting/merging several arithmetic pieces.
-Neither a small perturbation nor a small number of pieces may be treated as
-automatically preserving quadratic total work.
+[Progression covers](sumset-progression-cover.md) now charge the total cost
+of generating and merging r pieces, obtaining O(n^2 log(r+1)).
+[The stability investigation](sumset-progression-stability.md) supplies a
+margin certificate, cubic pair-reversal examples, and smooth tiny
+perturbations that force a linear number of exact pieces. These resolve
+specific extension questions while leaving general quadratic sorting open.

@@ -96,6 +96,8 @@ branching investigations, classical connections, and later corrections.
 | Whole-run merging, quadratic certified classes and a fixed-direction obstruction | [Run certificates](notes/sumset-run-certificates.md) |
 | Charged inference of an oblique direction, with exact success and failure families | [Adaptive directions](notes/sumset-adaptive-directions.md) |
 | Arbitrary X plus one arithmetic progression in quadratic total time | [Reusable remainder order](notes/sumset-one-progression.md) |
+| Full sorting in O(n^2 log(r+1)) for r discovered arithmetic pieces | [Progression covers](notes/sumset-progression-cover.md) |
+| Perturbation margins, cubic pair reversals and exact-cover limitations | [Stability and obstructions](notes/sumset-progression-stability.md) |
 
 ## Reproduce
 
@@ -131,6 +133,8 @@ python3 sumset_repair.py
 python3 sumset_runs.py
 python3 sumset_adaptive_runs.py
 python3 sumset_one_progression.py
+python3 sumset_progression_cover.py
+python3 sumset_progression_stability.py
 python3 validate_artifacts.py
 ```
 
