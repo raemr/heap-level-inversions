@@ -125,6 +125,26 @@ in `results/`. The 511-node variance
 agrees exactly between the frontier and marked-path-orbit calculations. Historical Monte Carlo runs through 16,383 nodes are retained
 as diagnostics; they add no evidence needed for the analytic proofs.
 
+## Repair and extremal investigations
+
+The [arbitrary-swap study](notes/arbitrary-swap-repair.md) gives exact repair
+statistics through 63 nodes and distinguishes pair inversions from minimum
+arbitrary-swap distance. The [maximum-inversion note](notes/maximum-inversions.md)
+proves an exact extremal formula for every complete binary size. The
+[repair-limit draft](notes/repair-limit.md) derives a law of large numbers for
+minimum arbitrary-swap repair using an explicit level-transport matrix and
+finite cycle linear programs. These new arguments require independent review;
+novelty is not established, and the LP numerical outputs are not certified.
+
+Additional checks (the first two use only the standard library):
+
+```sh
+python3 arbitrary_swaps.py --max-height 5 --output results/arbitrary-swaps.json
+python3 maximum_inversions.py --verify
+# Optional numerical exploration: requires NumPy and SciPy.
+python3 repair_limit.py --verify
+```
+
 ## Status
 
 These are research notes prepared with AI assistance. The arguments require
