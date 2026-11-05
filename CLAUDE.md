@@ -39,10 +39,15 @@ confirmatory. That means:
   a specialist journal would object to.
 - State plainly what could not be verified.
 
-Write each review pass as its own file in `notes/adversarial-review/`,
-named `<date>-<short-hash>.md`, with a header table recording the exact
-commit reviewed, the commit range covered, how it was reviewed (local
-checkout or detached worktree), and a one-paragraph verdict. Rank findings
+Write each review pass as its own file in `notes/adversarial-review/` on
+main, never on the reviewed branch: name it `<date>-<short-hash>.md` for a
+main commit and `<date>-<short-hash>-<branch>.md` for any other branch, with
+a header table recording the exact commit reviewed, the branch, the commit
+range covered, how it was reviewed (local checkout or detached worktree),
+and a one-paragraph verdict. Tag the reviewed commit `review/pass-<k>-<hash>`
+and push the tag. If a reviewed branch is later rebased, re-pin the pass
+with a dated line only after checking that the reviewed paths are unchanged
+against the tag; otherwise the new head gets a new pass. Rank findings
 with the ones that change the paper's statements first. Never edit a past
 pass; append a dated correction that names the later pass. Add a row to
 `notes/adversarial-review/README.md`. Independent code goes in
