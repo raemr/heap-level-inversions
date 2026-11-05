@@ -2,7 +2,7 @@
 
 These deliberately avoid the project's clock-based machinery where possible:
 a permutation brute force, a discrete sequential-removal sampler, and direct
-evaluation of exact moments. See notes/adversarial-review.md.
+evaluation of exact moments. See notes/adversarial-review/README.md.
 """
 import argparse
 import json
@@ -558,6 +558,75 @@ def loh_sign_proof_checks():
             'expansion_inequality_worst_ratio': float(worst)}
 
 
+def unordered_drift_checks():
+    from itertools import combinations_with_replacement
+    from xy.sumset_unordered_drift import discover, _try_rotation, run
+    from xy.sumset_quadratic_axis import Q2, SQRT2
+
+    fixed = arbitrary = lifted = 0
+    # Oracle: enumerate every start, using modular integer arithmetic only.
+    # No production successor graph, defect identity, or candidate reduction.
+    for modulus in range(2, 8):
+        for n in range(1, 6):
+            for values in combinations_with_replacement(range(modulus), n):
+                support = sorted(set(values))
+                residues = [Q2(Fraction(v, modulus)) for v in support]
+                groups = [[i for i, v in enumerate(values) if v == s] for s in support]
+                for step in range(modulus):
+                    expected = any(tuple(sorted((start+j*step) % modulus for j in range(n))) == values
+                                   for start in range(modulus))
+                    counts = Counter()
+                    order = _try_rotation(residues, groups, Q2(Fraction(step, modulus)), counts)
+                    assert (order is not None) == expected, (modulus, values, step)
+                    if order is not None:
+                        assert sorted(order) == list(range(n))
+                        assert all((values[order[j]]-values[order[j-1]]) % modulus == step
+                                   for j in range(1, n))
+                    assert counts['rotation_merge_decisions'] <= 2*len(support)
+                    assert counts['orbit_visit_attempts'] <= n
+                    fixed += 1
+    # A different oracle: enumerate every permutation, including irrational
+    # mixtures, and test constant consecutive differences on the circle.
+    alphabet = [Q2(), Q2(Fraction(1, 3)), Q2(Fraction(1, 2)), SQRT2/4, (2-SQRT2)/3]
+    for n in range(1, 6):
+        for values in combinations_with_replacement(alphabet, n):
+            expected = False
+            for order in set(permutations(values)):
+                differences = []
+                for a, b in zip(order, order[1:]):
+                    delta = b-a
+                    if delta < 0:
+                        delta += 1
+                    differences.append(delta)
+                if not differences or all(d == differences[0] for d in differences):
+                    expected = True
+                    break
+            certificate, _ = discover(values, 1, 1)
+            assert (certificate is not None) == expected, values
+            if certificate is not None:
+                permutation = certificate['permutation']
+                assert sorted(permutation) == list(range(n))
+                coords = certificate['coordinates']
+                assert all(isinstance(a, int) and 0 <= a <= n+3*(n-1) for a in coords)
+                assert all(values[permutation[j]] == certificate['shift']+
+                           certificate['scale']*(coords[j]+certificate['alpha']*j)
+                           for j in range(n))
+                lifted += 1
+            arbitrary += 1
+    # Two permutations, same axis, irrational scale, repeated residues, and ties.
+    d = Q2(3, 1)
+    y = [Q2(-10**25, 7)+d*(a+Fraction(2, 3)*j)
+         for j, a in enumerate((0, 6, 1, 4, 0, 2, 5))]
+    x = [Q2(v) for v in (0, 0, -3, 2, 7, 11, 15)]
+    expected = sorted((a+b, i, j) for i, a in enumerate(sorted(x))
+                      for j, b in enumerate(sorted(y)))
+    for order in (y[::-1], y[2:]+y[:2]):
+        output, counts = run(x, order, d, 1)
+        assert output == expected and counts['path'] == 'unordered_drift'
+    return {'fixed_rotation_checks': fixed, 'exhaustive_permutation_multisets': arbitrary,
+            'forward_certificate_checks': lifted, 'independent_full_sorts': 2}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -581,8 +650,9 @@ def verify():
     sign = loh_sign_proof_checks()
     mono = monotone_gap_structure()
     assert mono['pair_crossing_checks'] > 1000
+    unordered = unordered_drift_checks()
     assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
-    return {'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+    return {'unordered_drift': unordered, 'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}

@@ -92,7 +92,7 @@ cost the heap paper a single minute of a referee's time. Rules:
   charged implementation of a known method", it is a script docstring, not
   a note.
 
-## Standing findings from the 2026-11-04 review
+## Standing findings from the 2026-11-04–05 reviews
 
 One file per reviewed commit in `notes/adversarial-review/` (index in its
 README): pass 1 at 714f3ef (proof chain, three understated results, referee
@@ -106,7 +106,8 @@ a layer-ordered heap: S = M - C_max, LLN, certified s, closed forms; plus an
 uncommitted summary claiming eta, C_D, C_S); pass 7 at 9bd7199 (xy restructuring
 done; monotone-gap, lattice and quadratic-axis theorems correct); pass 8 at
 253f682 on research/loh-repair-proof-audit (s = delta proved; D_h expansion
-proved up to one unwritten estimate).
+proved up to one unwritten estimate); pass 9 at 36a035a on main (adversarial
+self-review of known-scale unordered drift discovery and full sorting).
 
 - Proof chain of the main theorem checks out line by line, including the
   additions at 93a4571: the kappa log n mean term, positivity iff the array is
@@ -124,11 +125,19 @@ proved up to one unwritten estimate).
   (checked in pass 7). Its evaluable statements: O(n^2) for one arithmetic
   axis; O(n^2 log(W+1)) for one monotone-gap axis with chord overlap W;
   O(n^2) for one axis of polynomially bounded integers plus a drift alpha j,
-  in a word-RAM radix model. All correct. Owed: a note (not a docstring) for
-  the quadratic-axis theorem, a model qualifier in xy/README, splitting the
-  twelve-section monotone-gaps note, prior-art search, and Fredman 1976 /
-  TOPP Problem 41 citations. Pattern to resist: proposing a hardness family
-  and then discovering it is integer-structured.
+  with bounded integer indexing. All correct. The presentation, note-splitting
+  and citation defects identified in pass 7 were fixed subsequently; the
+  literature assessment still establishes no novelty. Pattern to resist:
+  proposing a hardness family and then discovering it is integer-structured.
+- X+Y follow-up: pass-7 presentation/citation fixes landed, followed by
+  ordered unknown-scale discovery in O_p(n log n), and unordered known-scale
+  discovery plus full sorting in O_p(n^2). Pass 9 checks the latter by hand
+  and with 10,263 independent rotation cases and 251 exhaustive permutation
+  multisets. Both detectors relax the original coordinate bound. Jointly
+  unknown scale and ordering remain open, as does novelty. The exact real
+  RAM includes bounded integer indexing; no arbitrary real floor is assumed.
+  Pass 9 is self-review, not external review. Its exact commit/tree are pinned;
+  the remote review tag is outstanding because the connector lacks tag writes.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, checked in
   pass 8), so E S_h = delta n + o(n) with delta certified to 18 digits.
