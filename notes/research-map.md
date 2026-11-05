@@ -29,7 +29,7 @@ its checks pass. That does not establish independent review or novelty.
 | X+Y rank prediction | Independent iid axes; known population laws; uniform case permits cheap batch evaluation | Corrected CDF error O(1/n) in expected supremum; uniform rank error Theta(n); additive predictor MSE optimum | [Projection](sumset-projection.md) |
 | Random-input full X+Y sorting | Independent bounded-density inputs, bounded support, unit-cost floor and indexing | Expected O(n^2) full sorting by classical ordered buckets; dependence explicitly handled | [Bucket repair](sumset-bucket-repair.md) |
 | Arbitrary-real full X+Y sorting | Sorted arbitrary real axes; comparison/arithmetic model without free floor | Quadratic sorting remains unestablished; explicit supplied-threshold classification tradeoff | [Comparison buckets](sumset-comparison-buckets.md) |
-| Certified structured X+Y sorting | Exact arbitrary axes passing charged range/gap tests; comparison/arithmetic model | Quadratic full sorting on the certified class; run-sensitive fallback; fixed finite direction palettes cannot ensure long batches | [Run certificates](sumset-run-certificates.md) |
+| Certified structured X+Y sorting | Exact arbitrary axes passing charged range/gap tests; comparison/arithmetic model | Quadratic full sorting on certified classes, including an inferred oblique direction; charged fallback; fixed finite palettes cannot ensure long batches | [Run certificates](sumset-run-certificates.md), [adaptive directions](sumset-adaptive-directions.md) |
 
 ## Dependency and separation
 
@@ -95,6 +95,12 @@ where rho counts row stretches in the sorted output. Cheap row/column and
 antidiagonal certificates give quadratic full sorting on a restricted
 deterministic class without floor or random-input assumptions. A separate
 construction forces n^2-O(n) batches for every fixed finite palette of
-straight-line directions, even with adaptive mixing. The next target is
-input-dependent certificates or shared deductions beyond such a palette;
-no faster arbitrary-input full-sorting theorem is established.
+straight-line directions, even with adaptive mixing.
+
+[An inferred oblique direction](sumset-adaptive-directions.md) now escapes
+that fixed-palette obstruction on its explicit input family. The direction
+search and certificate cost at most O(n^2); accepted inputs sort in O(n^2),
+and failed certificates use the charged row fallback. A distinct-sum family
+with a noninteger gap ratio still fails this candidate rule. The next target
+is two-coefficient direction inference or shared deductions beyond one
+candidate; no faster arbitrary-input full-sorting theorem is established.

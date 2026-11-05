@@ -94,6 +94,7 @@ branching investigations, classical connections, and later corrections.
 | Arbitrary-real sorting: charged threshold construction and classification | [Comparison-only buckets](notes/sumset-comparison-buckets.md) |
 | End-to-end sampled buckets and limits of exact comparison reuse | [Structured repair](notes/sumset-structured-repair.md) |
 | Whole-run merging, quadratic certified classes and a fixed-direction obstruction | [Run certificates](notes/sumset-run-certificates.md) |
+| Charged inference of an oblique direction, with exact success and failure families | [Adaptive directions](notes/sumset-adaptive-directions.md) |
 
 ## Reproduce
 
@@ -127,6 +128,7 @@ python3 sumset_buckets.py
 python3 sumset_partition.py
 python3 sumset_repair.py
 python3 sumset_runs.py
+python3 sumset_adaptive_runs.py
 python3 validate_artifacts.py
 ```
 

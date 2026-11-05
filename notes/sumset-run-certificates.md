@@ -225,6 +225,11 @@ No expected quadratic comparison-model bound follows from the experiments.
 
 ## 6. Relationship to known methods and next target
 
+Continuation: [adaptive directions](sumset-adaptive-directions.md) now infers
+one oblique direction, certifies it, and escapes the fixed-palette construction
+on that input family. It also gives an explicit nearby family that this
+candidate rule fails to certify. The bounds and obstruction above remain valid.
+
 Galloping/exponential search is standard adaptive merging. See the primary
 [CPython sorting design](https://github.com/python/cpython/blob/main/Objects/listsort.txt),
 which attributes earlier exponential-search analysis to McIlroy, and
