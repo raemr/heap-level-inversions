@@ -505,8 +505,8 @@ def loh_sign_proof_checks():
     (d) its inequality (1) with exact rationals through h=9."""
     from decimal import Decimal as D, getcontext
     from math import comb
-    getcontext().prec = 50
-    J = 60
+    getcontext().prec = 60
+    J = 80  # tail mean 2^-80 keeps eta correct past 20 digits
     rates = [D(2) ** l for l in range(J)]
     coef = []
     for j in range(J):
@@ -526,7 +526,7 @@ def loh_sign_proof_checks():
     assert margins[2] > 0.0010552 and margins[3] > 0.00065 and margins[4] > 1.509e-5 and margins[5] > 1.204e-7
     eta = sum(coef[j] * rates[j] ** 2 * (-2 * rates[j]).exp() for j in range(J))
     t = surv(D(2))
-    assert str(eta).startswith('0.2211362581053536471809255') and str(t).startswith('0.40559656667946290')
+    assert str(eta).startswith('0.22113625810535364718092') and str(t).startswith('0.405596566679462902')
     for h in range(3, 7):
         m = 2 ** (h + 1)
         for j in range(h + 1):
