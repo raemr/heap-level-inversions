@@ -197,12 +197,20 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   about 0.11 * 2^-r), hence E S_h = delta n - eta h + C_S + o(1) with
   C_S = C_D + tau is PROVED. eta certified to 30 digits;
   C_D = -0.461344497786 uncertified; tau has NO certified digits (the proof's
-  bound is of order 10^50) and tau ~ 2.36 is Monte Carlo. The greedy planner
-  in linear_repair.py has E(R_h - S_h) = 0 exactly for h <= 4 (my ideal DP);
-  exact finite values E(S_h - D_h) = 0, 0, 2/429, 39597959/756197910. Open
-  lines: the Chernoff sentence in localization Section 3 should condition on
-  the remaining sum, not the first exponential (bound unaffected); the status
-  table should record E(R_h - S_h) = 0 through h = 4. The first-event line of
+  bound is of order 10^50); tau ~ 2.36 is Monte Carlo, corroborated by my
+  exact-optimum sampling (E(S_h - D_h) = 2.20, 2.26, 2.51 +- 0.04, 0.06, 0.10
+  at h = 12, 14, 16). The greedy planner in linear_repair.py has
+  E(R_h - S_h) = 0 exactly for h <= 5 (my class DP, 33,838 histories) but is
+  NOT optimal in general: R > S on 0.7, 1.3, 1.8 percent of sampled heaps at
+  h = 12, 14, 16 (example in review_checks.loh_planner_gap_example); do not
+  conjecture R_h = S_h. Exact finite values E(S_h - D_h) = 0, 0, 2/429,
+  39597959/756197910, 0.186404954 (h = 5). tau_4 = 0.35076307027168 is
+  reproduced by the branch's own DP, not yet independently. Open lines: the
+  Chernoff sentence in localization Section 3 should condition on the
+  remaining sum, not the first exponential (bound unaffected); the status
+  table should record the exact zeros and the planner's failure rate; the
+  repair paper must cite colored token swapping on complete graphs
+  (Yamanaka et al. 2018: FPT in the number of colors) before its planner. The first-event line of
   transport-sign.md was fixed in 6abc322. Both LOH branches
   still fork before the xy restructuring; fast-forward or delete research/loh-repair.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed

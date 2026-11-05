@@ -1357,6 +1357,189 @@ def order_transformation_checks():
                 exhaustive_lex_growth_chains=lex_chains, minimum_integer_span_n3=minimum,
                 complete_pair_sign_checks=pair_checks, exact_local_dag_extensions=extensions,
                 author_self_review=True)
+def loh_sample_matrix(h, rng):
+    """One uniform heap of height h via exponential clocks (T_v = T_parent +
+    Exp(subtree size)); returns the (h+1)x(h+1) height-to-target-height
+    transport matrix."""
+    n = 2 ** (h + 1) - 1
+    T = [0.0] * n
+    for v in range(n):
+        d = (v + 1).bit_length() - 1
+        T[v] = (T[(v - 1) // 2] if v else 0.0) + rng.expovariate(2 ** (h - d + 1) - 1)
+    order = sorted(range(n), key=T.__getitem__)
+    q = h + 1
+    A = [[0] * q for _ in range(q)]
+    for rank, v in enumerate(order, 1):
+        A[h - ((v + 1).bit_length() - 1)][h - (rank.bit_length() - 1)] += 1
+    return A
+
+
+def loh_exact_swaps_sparse(A, budget=20.0):
+    """Exact minimum swaps for a many-color balanced matrix: cancel reciprocal
+    pairs (excess-preserving), then maximum cycle packing on the residual by
+    recursion over simple cycles through the first positive edge, memoized.
+    Returns (S, certified); certified is False if the time budget ran out."""
+    import time
+    from functools import lru_cache
+    q = len(A)
+    R = [[A[i][j] if i != j else 0 for j in range(q)] for i in range(q)]
+    cancelled = 0
+    for i in range(q):
+        for j in range(i + 1, q):
+            m = min(R[i][j], R[j][i])
+            R[i][j] -= m
+            R[j][i] -= m
+            cancelled += m
+    flat = tuple(R[i][j] for i in range(q) for j in range(q))
+    deadline = time.time() + budget
+
+    class Timeout(Exception):
+        pass
+
+    @lru_cache(None)
+    def cmax(rem):
+        if time.time() > deadline:
+            raise Timeout
+        if not any(rem):
+            return 0
+        e = next(i for i, x in enumerate(rem) if x)
+        a, b = divmod(e, q)
+        best = -1
+        stack = [(b, (a, b), (e,))]
+        while stack:
+            v, seen, edges = stack.pop()
+            if rem[v * q + a]:
+                r = list(rem)
+                for x in edges + (v * q + a,):
+                    r[x] -= 1
+                best = max(best, 1 + cmax(tuple(r)))
+            for u in range(q):
+                if u not in seen and rem[v * q + u]:
+                    stack.append((u, seen + (u,), edges + (v * q + u,)))
+        assert best >= 0
+        return best
+    try:
+        c = cmax(flat)
+    except Timeout:
+        return None, False
+    return cancelled + sum(flat) - c, True
+
+
+def loh_planner_gap_example(h=12, seed=9012, index=134):
+    """A uniform heap of height 12 on which the Section 6 planner is NOT optimal:
+    R = 1430 against S = 1429 (D = 1425). Found as sample 134 of the seeded
+    stream in the overnight run after pass 13; the planner is exactly optimal
+    through height 5 but not in general."""
+    import random
+    rng = random.Random(seed)
+    for _ in range(index):
+        loh_sample_matrix(h, rng)
+    A = loh_sample_matrix(h, rng)
+    S, ok = loh_exact_swaps_sparse(A)
+    assert ok
+    R = loh_greedy_swaps(A)
+    assert (S, R, _loh_D(A)) == (1429, 1430, 1425), (S, R, _loh_D(A))
+    return {'S': S, 'R': R, 'D': _loh_D(A), 'B': _loh_B(A)}
+
+
+def loh_exact_finite_classes(H):
+    """Exact E[S_H], E[D_H], E[R_H], E[B(A_H)] by a DP over isomorphism classes
+    of rooted ideals (canonical nested pairs), two-phase: forward with the early
+    profile history to size 2^(H-1)-1, then a backward DP for the law of the
+    size-(2^H - 1) profile given the mid class. Reproduces loh_exact_finite for
+    H <= 4; H = 5 takes about two minutes and gives 33,838 histories."""
+    import sys
+    sys.setrecursionlimit(10000)
+    n = 2 ** (H + 1) - 1
+    classes = [None]
+    index = {}
+
+    def intern(a, b):
+        if a > b:
+            a, b = b, a
+        if (a, b) not in index:
+            classes.append((a, b))
+            index[(a, b)] = len(classes) - 1
+        return index[(a, b)]
+    ROOT = intern(0, 0)
+    prof = {0: ()}
+
+    def profile(c):
+        if c not in prof:
+            a, b = classes[c]
+            pa, pb = profile(a), profile(b)
+            L = max(len(pa), len(pb))
+            p = (1,) + tuple((pa[i] if i < len(pa) else 0) + (pb[i] if i < len(pb) else 0) for i in range(L))
+            prof[c] = p + (0,) * (H + 1 - len(p))
+        return prof[c]
+    trans = {}
+
+    def transitions(c, d):
+        if (c, d) not in trans:
+            out = {}
+            if d < H:
+                a, b = classes[c]
+                w = 2 ** (H - d) - 1
+                for side, other in ((a, b), (b, a)):
+                    if side == 0:
+                        nc = intern(ROOT, other)
+                        out[nc] = out.get(nc, 0) + w
+                    else:
+                        for sub, ww in transitions(side, d + 1):
+                            nc = intern(sub, other)
+                            out[nc] = out.get(nc, 0) + ww
+            trans[(c, d)] = list(out.items())
+        return trans[(c, d)]
+    mid, last = 2 ** (H - 1) - 1, 2 ** H - 1
+    early = {2 ** (t + 1) - 1 for t in range(1, H - 2)}
+    states = {(ROOT, ()): 1}
+    for j in range(1, mid):
+        nxt = {}
+        for (c, hist), w in states.items():
+            for nc, ww in transitions(c, 0):
+                key = (nc, hist + ((profile(nc),) if (j + 1) in early else ()))
+                nxt[key] = nxt.get(key, 0) + w * ww
+        states = nxt
+    by_size = {mid: {c for (c, _) in states}}
+    for s in range(mid, last):
+        by_size[s + 1] = {nc for c in by_size[s] for nc, _ in transitions(c, 0)}
+    F = {c: {profile(c): 1} for c in by_size[last]}
+    for s in range(last - 1, mid - 1, -1):
+        G = {}
+        for c in by_size[s]:
+            acc = {}
+            for nc, w in transitions(c, 0):
+                for p, m in F[nc].items():
+                    acc[p] = acc.get(p, 0) + w * m
+            G[c] = acc
+        F = G
+    denom = 1
+    for j in range(1, last):
+        denom *= (n - j)
+    q = H + 1
+    full = tuple(2 ** d for d in range(q))
+    tot = {'S': 0, 'D': 0, 'R': 0, 'B': 0}
+    total = 0
+    cache = {}
+    for (c, hist), w in states.items():
+        for p_last, m in F[c].items():
+            key = ((1,) + (0,) * H,) + hist + (profile(c), p_last)
+            if key not in cache:
+                A = [[0] * q for _ in range(q)]
+                prev = (0,) * q
+                for t, p in enumerate(key + (full,)):
+                    for d in range(q):
+                        A[H - d][H - t] += p[d] - prev[d]
+                    prev = p
+                cache[key] = (loh_exact_swaps(A), _loh_D(A), loh_greedy_swaps(A), _loh_B(A))
+            ww = w * m
+            total += ww
+            for k, v in zip('SDRB', cache[key]):
+                tot[k] += ww * v
+    assert total == denom
+    out = {k: Fraction(v, denom) for k, v in tot.items()}
+    out['histories'] = len(cache)
+    return out
 
 
 def verify():
@@ -1400,11 +1583,15 @@ def verify():
     eta_tail = loh_eta_tail_estimate()
     assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
     orbit = xy_unordered_orbit()
+    # overnight run after pass 13: class DP agrees with the plain DP; planner not optimal in general
+    cls4 = loh_exact_finite_classes(4)
+    assert all(cls4[k] == finite[4][k] for k in 'SDRB') and cls4['histories'] == 155
+    gap = loh_planner_gap_example()
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
     transforms = order_transformation_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,

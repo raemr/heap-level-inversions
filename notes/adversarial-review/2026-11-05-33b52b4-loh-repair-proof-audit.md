@@ -75,3 +75,77 @@ The parked-address process is the hook process: a frontier vertex is hit by a ra
 ## 8. What could not be verified
 
 The exact statistics stop at height 4 (height 5 needs ideals of size up to 31 in a 63-node tree, beyond my DP). The DST truncation tau_4 = 0.350763070272 claimed in the owner's earlier summary is still not reproduced; it is not asserted on this branch. The Monte Carlo value of tau is not re-measured.
+
+## Addendum, 2026-11-05: overnight evidence run (corrects finding 3)
+
+Independent code: `loh_exact_finite_classes`, `loh_sample_matrix`,
+`loh_exact_swaps_sparse`, `loh_planner_gap_example` in `review_checks.py`.
+Nothing on the branch changed; this addendum adds data, not a re-review.
+
+**Correction to finding 3.** The planner is not optimal in general, and the
+conjecture I suggested there ("R_h = S_h with probability 1 - o(1)") is
+contradicted by data. With an exact optimizer on sampled heaps (reciprocal
+cancellation, which preserves the optimum, then exact maximum cycle packing on
+the sparse residual; every sample certified):
+
+| h | n | samples | exact E(S_h - D_h) | s.e. | E B(A_h) | samples with R > S | total gap |
+|---|---|---|---|---|---|---|---|
+| 12 | 8,191 | 3,000 | 2.204 | 0.040 | 5.73 | 21 (0.7%) | 21 |
+| 14 | 32,767 | 1,500 | 2.256 | 0.060 | 6.32 | 20 (1.3%) | 24 |
+| 16 | 131,071 | 600 | 2.513 | 0.104 | 7.29 | 11 (1.8%) | 11 |
+
+The failure rate grows with h. A reproducible example (`loh_planner_gap_example`,
+seed 9012, sample 134 at h = 12) has S = 1429, R = 1430, D = 1425, B = 10; its
+residual after cancellation has bad long edges 5 -> 3 (3 units), 7 -> 5 and
+11 -> 9. So the status row "E(R_h - S_h) converges, or tends to zero" stays
+open with the sign of the evidence reversed: E(R_h - S_h) is about 0.007,
+0.016, 0.018 at h = 12, 14, 16, small but not visibly decreasing. The exact
+zeros through height 5 (below) are a small-height phenomenon. The theorem's
+bounded-overhead statement is unaffected. The Monte Carlo values in the first
+sentence of my earlier Section 1 item 3 ("optimal on all 400 random heaps
+through n = 2047") were at heights where the failure rate is below 0.5 percent
+and are consistent with this table.
+
+**Exact height 5.** The class-based ideal DP (canonical nested pairs, two
+phases, agreeing with the plain DP at heights 1 to 4 fraction for fraction and
+summing to the exact normalizer) gives, over 33,838 boundary histories, the same
+count the branch reports:
+
+    E(S_5 - D_5) = 1202782762096574327399397479/6452525713083452406248644800 = 0.186404954...
+    E B(A_5)     = 516163693816214039315735647/1382684081375025515624709600  = 0.373305587...
+    E(R_5 - S_5) = 0 exactly.
+
+**tau_4.** The branch's `repair_localization.py --depth 4` returns the rational
+6947578383871838638185640475/19807040628566084398385987584 = 0.35076307027168...,
+which rounds to the claimed 0.350763070272. This is the branch's own code (88,057
+terminal states, about one minute). My own DST implementation, which reproduced
+tau_2 and tau_3, was killed by the kernel at 14 GB on tau_4, so the value is
+reproduced but not yet independently.
+
+**tau by Monte Carlo, with the planner bias separated.** Planner values
+E(R_h - D_h) at h = 10, 12, 14, 16, 18: 1.730, 2.130, 2.283, 2.319, 2.464 with
+standard errors 0.012, 0.024, 0.041, 0.044, 0.076 (the two h = 16 and h = 18
+batches pooled by weight). Exact values are in the table above. Both are
+finite-height expectations; the standard errors measure sampling error around
+those, not distance from tau. They are consistent with the owner's Monte Carlo
+tau near 2.36 and establish nothing beyond corroboration. Convergence in h is
+slow: the exact value moves from 0.186 at h = 5 to about 2.2 at h = 12.
+
+**Prior art the repair paper must cite.** Model, what was inspected, and what
+remains heap-specific.
+
+| Source | Inspected | Established there | Heap-specific remainder |
+|---|---|---|---|
+| Yamanaka, Horiyama, Keil, Kirkpatrick, Otachi, Saitoh, Uehara, Uno, *Swapping colored tokens on graphs*, WADS 2015; Theoret. Comput. Sci. 729 (2018) 1–10, doi 10.1016/j.tcs.2018.03.016; arXiv:1803.06816 | abstract and statement | c-Colored Token Swapping on complete graphs is fixed-parameter tractable in the number of colors c; NP-complete for unbounded c | Arbitrary-swap layer repair is exactly this problem with c = h + 1 colors, so an exact optimizer with running time f(h)·poly(n) exists in principle. The paper must say so before presenting its planner; the planner's claim is O(n) with bounded expected overhead, not exact optimality. |
+| Bonnet, Miltzow, Rzążewski, *Complexity of token swapping and its variants*, STACS 2017; Algorithmica 80 (2018) 2656–2682; arXiv:1607.07676 | abstract and the colored-token section as summarized | colored token swapping on cliques NP-hard with Omega(n) colors; W[1]-hardness of plain token swapping in the number of swaps | hardness source for the general problem; irrelevant to the random-input expectation |
+| Cayley's formula and the cycle formulation S = M - C_max | classical | minimum transpositions equals size minus number of cycles for permutations; for colored tokens on the complete graph, mass minus the maximum cycle decomposition | the branch's `arbitrary-swap-repair` note already proves the formulation; cite the token-swapping literature for it |
+| Kreitzberg, Pennington, Lucke, Serang, *Fast exact computation of the k most abundant isotope peaks with layer-ordered heaps*, Anal. Chem. 92 (2020) 10613–10619; arXiv:2004.07444 | abstract | introduces the layer-ordered heap | motivation only |
+| Pennington, Kreitzberg, Lucke, Serang, *Optimal construction of a layer-ordered heap*, arXiv:2007.13356 (2020) | abstract | LOH construction cost | the repair problem starts from a heap, not from unsorted input; cite as the construction baseline |
+| Serang, PeerJ Comput. Sci. 7 (2021) e501; Kreitzberg, Lucke, Pennington, Serang, PeerJ Comput. Sci. 7 (2021) e483 | abstracts | LOH-based optimal selection on X+Y and on m-fold sums | motivation; no asymptotics of random heaps |
+| Kaplan, Kozma, Zamir, Zwick, *Selection from heaps, row-sorted matrices and X+Y using soft heaps*, SOSA 2019, OASIcs 69, 5:1–5:21; Frederickson and Johnson, J. Comput. System Sci. 24 (1982) 197–208 | abstracts | the competing selection algorithms | context for why LOHs exist |
+| Doberkat, Inform. and Control 61 (1984) 114–131; Schaffer and Sedgewick, J. Algorithms 15 (1993) 76–100; Bollobás, Fenner, Frieze, J. Algorithms 20 (1996) 205–217; Frieze, Inform. Process. Lett. 27 (1988) 103–109; Hwang and Steyaert, in Mathematics and Computer Science II (Birkhäuser 2002) 294–310 | bibliographic records and abstracts | analyses of random heaps: Floyd construction, heapsort on a uniform heap, best case, counting | none of these studies the rank-by-level law or any distance to layer order; the exact rank-tail formula and the transport matrix appear to be new in this setting, which is a statement about what was inspected, not a priority claim |
+| Panholzer and Prodinger, level of nodes in heap-ordered trees (several papers) | abstracts | depth of the node with label j in random heap-ordered (increasing plane) trees | different model: increasing trees, not the perfect binary heap; cite to pre-empt the confusion |
+| Knuth, TAOCP vol. 3, Section 6.3; Flajolet and Sedgewick, SIAM J. Comput. 15 (1986); Drmota and Szpankowski, J. Combin. Theory Ser. A 118 (2011) on the DST profile | standard references | digital search tree depth and profile asymptotics | context for the tau_k truncations, which are DST functionals |
+
+Not inspected: the proofs in Yamanaka et al. and Bonnet et al.; the full
+text of Hwang and Steyaert and of Frieze 1988.
