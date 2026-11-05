@@ -55,3 +55,17 @@ Two completeness bugs in my first search (a bad edge landing on the cycle's star
 ## 5. What this is not
 
 Not a review of anything on a branch, not a claim about the general complexity of colored token swapping, and not a proof that E[2^β] is bounded. The author should check the two directions of Section 2 independently before relying on the statement.
+
+## Addendum, 2026-11-05: the tail of β and what it does to consequence 3
+
+Sampled distribution of the number of bad units β after cancellation:
+
+| h | samples | mean β | P(β ≥ 8) | P(β ≥ 12) | P(β ≥ 16) | max β |
+|---|---|---|---|---|---|---|
+| 10 | 20,000 | 1.96 | 0.014 | 0.0007 | 0 | 15 |
+| 12 | 10,000 | 2.69 | 0.047 | 0.0065 | 0.0008 | 19 |
+| 14 | 4,000 | 3.19 | 0.088 | 0.017 | 0.0033 | 24 |
+| 16 | 1,500 | 3.27 | 0.087 | 0.021 | 0.0027 | 21 |
+| 18 | 400 | 3.85 | 0.120 | 0.043 | 0.015 | 23 |
+
+The mean is still rising at height 18 and the tail is heavy; the sample estimate of E[2^β] is in the thousands and not stable. This is consistent with the proved bound sup_h E B(A_h) < ∞, whose constant is of order 10^50 because the margins c_g are astronomically small for gaps up to about twelve: at every computable height the long pairs at the deep levels fluctuate like centered Gaussians with standard deviation of order sqrt(N 2^-g), and β inherits that. Consequence 3 above is therefore withdrawn as stated: an optimizer exponential in β is exact and fast on typical heaps, but "expected linear time" is neither proved nor supported by data at realistic heights. The theorem of Section 1 is unaffected. The right algorithmic question is whether the minimum in Section 1 can be computed in time polynomial in β, for instance as a minimum-cost cycle cover of the bad units with climb costs, where the only obstacles are the simplicity constraint and the scarce good edges (an edge of multiplicity at least β never binds).

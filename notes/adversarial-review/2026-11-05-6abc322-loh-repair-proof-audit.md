@@ -33,3 +33,7 @@ Rate r = 1 - x/2 in [1/2, 1]; P(5u/4 <= E <= 3u/2) = e^-5ru/4 (1 - e^-ru/4) >= (
 ## 4. What this pass does not do
 
 It does not recheck the parts of these two notes verified in passes 8 and 9; the only changed hunks are the ones listed above, confirmed by the diff. It does not certify C_D: the new tail bound 3100 * 2^-R and the existing B-series tail bound do not cover rounding or truncation in the evaluation of (3), as the note itself says.
+
+## Re-pin, 2026-11-05
+
+The branch was rebased onto main 19304e1; this pass's commit 6abc322 was replayed as 3f0067d. `git diff review/pass-11-6abc322 3f0067d` touches only paths changed on main in the meantime (xy/, the review ledger, paper/, CLAUDE.md, README.md, review_checks.py, validate_artifacts.py, and two notes added on main at b2b063a); every path reviewed here is byte-identical. Pass 14 records the check. The tag stays on 6abc322.

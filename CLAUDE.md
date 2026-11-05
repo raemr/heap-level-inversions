@@ -230,9 +230,16 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   interval-cycle theorem; 5,866 exact samples agree; gives an exact
   optimizer exponential only in the number of bad units beta and explains
   the planner failures. Owed before use: the author's independent check of
-  Section 2, and a tail bound E[2^beta] = O(1) for expected linear time. The first-event line of
-  transport-sign.md was fixed in 6abc322. Both LOH branches
-  still fork before the xy restructuring; fast-forward or delete research/loh-repair.
+  Section 2. The expected-linear-time consequence is WITHDRAWN (P1 addendum):
+  mean beta is still rising at h = 18 (1.96 -> 3.85 from h = 10) and
+  P(beta >= 12) grows to 4 percent, so the proved O(1) regime for B and beta
+  starts beyond computable heights; the paper must say so. Pass 14 at 4c845c1
+  reviewed the rebased branch (passes 8, 9, 11 re-pinned to 1862fc3, b8fcf45,
+  3f0067d); its height-5 DP agrees with mine exactly; its status rows on R vs
+  S are superseded by the planner failures; it edits CLAUDE.md on the branch,
+  which is a merge hazard. The first-event line of transport-sign.md was fixed
+  in 6abc322. The branch is now rebased onto 19304e1 but not onto the latest
+  main; research/loh-repair still exists and should be deleted.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
   four-path race (plan in review Section 11.3); the proof obligation is a
   geometric tail bound in the LCA height, not written anywhere yet.

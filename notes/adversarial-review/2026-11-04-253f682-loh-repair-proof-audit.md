@@ -50,3 +50,7 @@ With pass 6's three questions: s = delta is proved; the D_h expansion is proved 
 - The same four-line "Update" paragraph was pasted into three notes. One sentence with a link in each is enough; the pass-6 review file now carries the dated correction pointing here.
 - `repair_limit.py` still needs NumPy and still sits in the reproduction block.
 - Main moved to bb52a28 ("xy: clarify restricted scope and reorganize proofs after adversarial review"), which answers pass 7's presentation findings: a lattice-drift note replaces the docstring theorem, a level-obstructions note splits the monotone-gaps note, the index rows carry model qualifiers, and Fredman 1976 and TOPP Problem 41 are cited. I confirmed those facts from the diff and the index but did not re-read the moved proofs; they were verified in pass 7 before the move.
+
+## Re-pin, 2026-11-05
+
+The branch was rebased onto main 19304e1; this pass's commit 253f682 was replayed as 1862fc3. `git diff review/pass-8-253f682 1862fc3` touches only paths changed on main in the meantime (xy/, the review ledger, paper/, CLAUDE.md, README.md, review_checks.py, validate_artifacts.py, and two notes added on main at b2b063a); every path reviewed here is byte-identical. Pass 14 records the check. The tag stays on 253f682.

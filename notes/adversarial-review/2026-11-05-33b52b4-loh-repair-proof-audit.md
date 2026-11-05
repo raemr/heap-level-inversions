@@ -149,3 +149,7 @@ remains heap-specific.
 
 Not inspected: the proofs in Yamanaka et al. and Bonnet et al.; the full
 text of Hwang and Steyaert and of Frieze 1988.
+
+## Re-pin, 2026-11-05
+
+The branch was rebased onto main 19304e1; this pass's commit 33b52b4 was replayed as b8fcf45. `git diff review/pass-9-33b52b4 b8fcf45` touches only paths changed on main in the meantime (xy/, the review ledger, paper/, CLAUDE.md, README.md, review_checks.py, validate_artifacts.py, and two notes added on main at b2b063a); every path reviewed here is byte-identical. Pass 14 records the check. The tag stays on 33b52b4.
