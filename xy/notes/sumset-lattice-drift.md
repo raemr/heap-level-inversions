@@ -179,6 +179,9 @@ find q=floor(a/b) by binary search among 0,...,2B and replace (a,b) by
 (b,a-qb). Every such search is bounded because a<=H and b>=epsilon; no
 real-floor operation is used.
 
+Real division and multiplication of a real by a bounded integer are allowed
+operations here; the search removes only the need for a real-floor primitive.
+
 Under (6.1), every nonzero remainder is an integer multiple of d and hence
 at least epsilon. Thus rejection at this cutoff is impossible. On success,
 the final g divides all C_j in the integer-multiple sense. Under (6.1) it is
@@ -202,8 +205,11 @@ O(log B) bound on each pair would unnecessarily lose another logarithm.
 
 ### 6.3 Integrate the integer curvatures
 
-Recover k_j=C_j/g as signed integers by bounded searches in [-2B,2B],
-checking equality. Put beta=(Y_1-Y_0)/g. Reject if |beta|>B+2. Otherwise
+Recover k_j=C_j/g as signed integers by bounded searches in [-2B,2B].
+Their exact equalities are invariants, enforced by assertions: every completed
+Euclidean pair ends at zero, and every later unit divides each earlier unit.
+They are not additional rejection branches. Put beta=(Y_1-Y_0)/g.
+Reject if |beta|>B+2. Otherwise
 compute ell=floor(beta) by a bounded search and set alpha'=beta-ell.
 Starting with Z_0=Z_1=0, integrate twice:
 
@@ -227,8 +233,9 @@ R_j-R_l=(A_j-A_l)/k+(\alpha/k-\alpha')(j-l).
 The first identity gives |beta|<=B+2. In the second,
 |alpha/k-alpha'|<=2, proving the stated span bound. Intermediate Z and R
 are O(B n^2), since |k_j|<=2B; their integer word costs stay within the model.
-The explicit equality checks certify every accepted input, independently of
-whether it originally satisfied (6.1).
+The final forward identities are likewise assertions implied by the two
+initial values and the recovered second differences. They certify every
+accepted input, independently of whether it originally satisfied (6.1).
 
 The relaxed acceptance is real: at n=4, p=1, Y=(6,5,0,0) is accepted with
 coordinates (6,5,0,0), although no bound-4 representation exists. Its
@@ -437,6 +444,12 @@ O_p(n^2). The present argument supplies neither a constant-size complete
 candidate list nor a way to share enough work across candidates. Failure of
 an individual candidate does not rule out the promise at another scale.
 
+The quadratic bound for known-scale recognition is only an upper bound;
+we do not claim it is tight. Rotation-gap structure may reduce its cost,
+but a complete faster detector would need to handle rational cycles and
+repeated residues as well as irrational rotations. It would not by itself
+settle unknown-scale discovery or improve the quadratic output cost.
+
 Bounded coordinates alone supply no improvement: choosing d>span(Y) puts
 every coordinate at zero and leaves the original sorting problem in the
 errors. The remaining questions are whether a less restrictive error class
@@ -481,6 +494,14 @@ Classical sorting boundaries:
   Theoretical Computer Science 103(1), 137–141 (1992),
   [DOI](https://doi.org/10.1016/0304-3975(92)90089-X). Explicit comparison
   efficiency likewise must be distinguished from the bookkeeping cost.
+- Kane, Lovett and Moran, *Near-optimal linear decision trees for k-SUM and
+  related problems*, JACM 66(3) (2019),
+  [DOI](https://doi.org/10.1145/3285953),
+  [primary preprint, Section 1.1.2 and Theorem 1.2](https://people.csail.mit.edu/virgi/6.s078/papers/ksumldt.pdf).
+  Sorting X+Y admits O(n log^2 n) linear queries, allowing comparisons of
+  differences of sums. This is a query bound, not a uniform quadratic bound
+  on all computation and output work; the queries are more general than
+  comparisons of two original sum keys.
 - [Open Problems Project, Problem 41](https://topp.openproblem.net/p41)
   records the general question and its classical references. It is a problem
   statement and bibliography, not evidence that this restricted theorem is new.
@@ -490,6 +511,17 @@ Classical sorting boundaries:
 
 The Fredman and Lambert publisher abstracts and the TOPP bibliography were
 checked; this review does not claim to have inspected Lambert's full proof.
+
+Hardness terminology comes from reductions, not from an observed failure of
+one sorter. Gajentaan and Overmars (1995),
+[On a class of O(n^2) problems in computational geometry](https://people.csail.mit.edu/virgi/6.s078/papers/gajovermars.pdf),
+introduce the 3SUM-hard framework. Barequet and Har-Peled (2001),
+*Polygon Containment and Translational Min-Hausdorff-Distance between Segment
+Sets are 3SUM-Hard*, further develop this context
+([author's 1998 preprint inspected](https://sarielhp.org/p/98/nshard/nshard.pdf)).
+These are decision-problem reductions, not a superquadratic lower bound for
+the labelled full-output problem here. No reduction from general 3SUM or
+general X+Y to this bounded-coordinate promise has been established here.
 
 **Constructive additive combinatorics.** Randolph and Węgrzycki,
 *Parameterized Algorithms on Integer Sets with Small Doubling: Integer

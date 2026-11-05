@@ -34,7 +34,7 @@ assumption of arbitrary real-to-word conversion.
 | What if one axis lies on a polynomial-span lattice? | O(n^2) using exact real arithmetic and bounded-index radix sorting, including coordinate searches | [Implementation and proof](sumset_lattice.py) |
 | What if supplied Y_j=A_j+alpha*j? | O_p(n^2) using exact real arithmetic and bounded-index radix sorting; integer 0<=A_j<=n^p, fixed p, alpha in [0,2] | [Statement, proof and scope](notes/sumset-lattice-drift.md) |
 | Can that representation be found from Y? | O_p(n log(n+1)) discovery of unknown shift, positive scale, coordinates and drift in the given order; accepted cases sort in O_p(n^2); bounded relaxation, exact data only | [Discovery theorem and limitations](notes/sumset-lattice-drift.md#6-discover-the-certificate-from-y) |
-| Can the useful order be hidden too? | With positive scale supplied, O_p(n^2) discovery from unordered values and O_p(n^2) full sorting; repeated residues allowed; jointly unknown scale and order remain open | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
+| Can the useful order be hidden too? | Positive scale must be supplied; jointly unknown scale and order remain open. At that scale, O_p(n^2) discovery and full sorting, including repeated residues; exact data only | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
 
 ## Reproduce
 
