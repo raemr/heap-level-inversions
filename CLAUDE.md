@@ -202,6 +202,18 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   transformations note rather than opening another special-case thread.
   Self-review S5 at 45b4696 checks the exact multinomials, compact graph
   and scope. It is author-only, not independent review, and carries no tag.
+- X+Y shared-gap follow-up (2026-11-05): sort red keys
+  (X_i-X_k,i-k,0) of color i and blue keys (Y_l-Y_j,0,l-j) of color j,
+  red first at equality. Blue-j-before-red-i pair counts are exactly the
+  decorated sum ranks, including ties. The word has 2n^2 symbols. The
+  reference catalog costs O(n^2 log n), and dense/sparse vector decoding
+  is cubic. Two arbitrary balanced-word count tables recover an exact
+  binary matrix product by swapping red/blue blocks; this is NOT a
+  reduction to X+Y because those words need not be realizable gap orders.
+  Chunk factorization gives O(n^((omega+3)/2)) via an assumed actual matrix
+  multiplication exponent, not a sorting improvement. Keep the construction
+  and realizable-word decoding obligations separate. See structured repair
+  Sections 6-9; novelty remains unestablished.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),

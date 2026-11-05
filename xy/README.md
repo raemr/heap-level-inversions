@@ -40,6 +40,7 @@ assumption of arbitrary real-to-word conversion.
 | Can both scale and order be omitted? | Proved restricted O_p(n^2) discovery and full sorting for Y_i=t+g*A_i+h*B_i with integer coordinates in [0,n^p], fixed p; no supplied generators, coordinates or order. Acceptance allows relaxed coordinate bounds | [Joint recovery theorem and bounded relation proof](notes/sumset-lattice-drift.md#8-joint-recovery-through-bounded-integer-relations) |
 | Can arbitrary inputs be transformed into that class? | Closed negative at fixed rank: polynomial coordinates require Theta_p(n/log(n+1)) generators in the worst case. O(n)-bit integer realizations always exist; no quadratic construction or growing-rank sorter found | [Order transformations and the remaining DAG route](notes/sumset-order-transformations.md) |
 | Do fully sorted local blocks supply the needed order certificate? | Grid plus sorted b-by-b tiles retains Theta(n^2 log(n/b)) abstract extension entropy as n/b grows; a witness retains this scale even with free coarse global separation. Extra relations between pieces are still needed | [Local-block and bucket certificates](notes/sumset-order-transformations.md#fully-sorted-local-blocks-still-fail-the-entropy-target) |
+| Can a shared gap order reconstruct the global ranks? | Exact reduction to colored-event precedence counts, including ties. Direct aggregation is cubic; two generic balanced-word aggregations recover binary matrix multiplication. No matrix-product hardness claim for realizable X+Y words | [Global gap aggregation and its cost](notes/sumset-structured-repair.md#6-an-exact-global-transformation-into-a-colored-sequence) |
 
 ## Reproduce
 
@@ -75,6 +76,7 @@ python3 -m xy.bounded_relations --verify
 python3 -m xy.sumset_rank_two_discovery --verify
 python3 -m xy.sumset_order_transforms --verify
 python3 -m xy.sumset_block_certificates --verify
+python3 -m xy.sumset_gap_aggregation --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -137,6 +139,12 @@ Fast compact local orders are already available in the 3SUM literature;
 retaining only tile chains discards the extra additive relations a useful
 global merge must exploit. These are elementary certificate bounds, not
 numerical sorting lower bounds or a new local-sorting algorithm.
+The shared-gap follow-up retains the whole order in an O(n^2)-symbol
+sequence and reconstructs exact sum ranks, but the reference decoder is
+cubic and catalog construction still costs O(n^2 log n). Generic sequence
+aggregation can recover a binary matrix product; those constructed words
+need not be realizable gap orders. Any speedup must charge construction
+and exploit the actual translated-gap constraints, or use another route.
 
 The [literature assessment](notes/sumset-lattice-drift.md#9-literature-boundary-and-novelty-assessment)
 compares primary sources on bounded-integer X+Y, real sumsets, bimonotone

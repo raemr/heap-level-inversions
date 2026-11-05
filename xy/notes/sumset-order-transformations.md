@@ -389,6 +389,12 @@ claimed new results in sorting theory. A cheap construction using relations
 between different pieces remains open here. No unrestricted speedup has
 been found.
 
+The [shared-gap investigation](sumset-structured-repair.md#6-an-exact-global-transformation-into-a-colored-sequence)
+now supplies an O(n^2)-symbol representation retaining every global rank.
+Its construction and decoding still exceed the target budget; generic
+colored-sequence decoding admits a binary-matrix-product reduction that
+does not apply automatically to realizable gap words.
+
 ## 6. Verification
 
 `python3 -m xy.sumset_order_transforms --verify` checks subset-sum injection
