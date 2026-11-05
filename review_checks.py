@@ -1,0 +1,1203 @@
+"""Independent checks written for the adversarial review (standard library).
+
+These deliberately avoid the project's clock-based machinery where possible:
+a permutation brute force, a discrete sequential-removal sampler, and direct
+evaluation of exact moments. See notes/adversarial-review/README.md.
+"""
+import argparse
+import json
+import random
+import sys
+from collections import Counter
+from fractions import Fraction
+from itertools import permutations
+from math import sqrt
+
+from heap_level_inversions import distribution, perfect_mean_by_pairs
+
+C_MIDPOINT = Fraction("0.0275450710344168816415129528058277138757406140593921656")
+BETA_MIDPOINT = (Fraction("0.194728829890971617")+Fraction("0.194728831022249200"))/2
+
+
+def brute_force_seven():
+    """All 80 heaps of the 7-node tree: I-polynomial and BFS total inversions."""
+    n = 7
+    depth = [(v+1).bit_length()-1 for v in range(n)]
+    cross, total = Counter(), Counter()
+    for p in permutations(range(1, n+1)):
+        if all(p[(v-1)//2] < p[v] for v in range(1, n)):
+            cross[sum(1 for u in range(n) for v in range(n)
+                      if depth[u] < depth[v] and p[u] > p[v])] += 1
+            total[sum(1 for u in range(n) for v in range(u+1, n)
+                      if p[u] > p[v])] += 1
+    poly = lambda c: [c[i] for i in range(max(c)+1)]
+    return {'cross_level_polynomial': poly(cross),
+            'bfs_total_inversion_polynomial': poly(total)}
+
+
+def q_hook_quotient_seven():
+    """[7]_q! / ([7]_q [3]_q^2) as an integer coefficient list."""
+    def mul(a, b):
+        r = [0]*(len(a)+len(b)-1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                r[i+j] += x*y
+        return r
+
+    def div(a, b):
+        a = a[:]
+        q = [0]*(len(a)-len(b)+1)
+        for i in range(len(q)-1, -1, -1):
+            q[i] = a[i+len(b)-1]//b[-1]
+            for j, y in enumerate(b):
+                a[i+j] -= q[i]*y
+        assert not any(a)
+        return q
+    num = [1]
+    for k in range(1, 8):
+        num = mul(num, [1]*k)
+    return div(num, mul([1]*7, mul([1]*3, [1]*3)))
+
+
+def sample_discrete(h, rng):
+    """Uniform heap by removing an available root with probability t_u/N."""
+    n = 2**(h+1)-1
+    sub = [0]*n
+    for v in range(n-1, -1, -1):
+        sub[v] = 1+sum(sub[c] for c in (2*v+1, 2*v+2) if c < n)
+    depth = [(v+1).bit_length()-1 for v in range(n)]
+    available, assigned, inversions = [0], [0]*(h+1), 0
+    for _ in range(n):
+        ticket = rng.randrange(sum(sub[v] for v in available))
+        for index, v in enumerate(available):
+            if ticket < sub[v]:
+                break
+            ticket -= sub[v]
+        available.pop(index)
+        inversions += sum(assigned[d] for d in range(depth[v]+1, h+1))
+        assigned[depth[v]] += 1
+        available.extend(c for c in (2*v+1, 2*v+2) if c < n)
+    return inversions
+
+
+def sampler_check(trials, seed=20261104):
+    rng = random.Random(seed)
+    rows = []
+    for h, exact_mean, exact_var in [(3, Fraction(159, 40), Fraction(5095331, 686400)),
+                                     (4, None, Fraction(42293847026385701, 520533032448000))]:
+        xs = [sample_discrete(h, rng) for _ in range(trials)]
+        m = sum(xs)/trials
+        v = sum((x-m)**2 for x in xs)/(trials-1)
+        row = {'n': 2**(h+1)-1, 'trials': trials, 'sample_mean': m,
+               'sample_variance': v, 'exact_variance': float(exact_var),
+               'variance_z': (v-float(exact_var))/(v*sqrt(2/(trials-1)))}
+        if exact_mean is not None:
+            row['exact_mean'] = float(exact_mean)
+            row['mean_z'] = (m-float(exact_mean))/sqrt(v/trials)
+        rows.append(row)
+    return rows
+
+
+def mean_remainder(max_height=14):
+    """E[I_h] - (c n^2 - beta n), using the exact pair-race mean."""
+    rows, previous = [], None
+    for h in range(2, max_height+1):
+        n = 2**(h+1)-1
+        delta = perfect_mean_by_pairs(h, exact=True)-C_MIDPOINT*n*n+BETA_MIDPOINT*n
+        rows.append({'h': h, 'n': n, 'remainder': float(delta),
+                     'increment': None if previous is None else float(delta-previous)})
+        previous = delta
+    return rows
+
+
+def shape_check(max_n=127):
+    """Skewness and two-sigma tails of the exact distributions."""
+    rows = []
+    for n in (15, 31, 63, 127):
+        if n > max_n:
+            break
+        coefficients, _ = distribution(n)
+        total = sum(coefficients)
+        m = sum(i*c for i, c in enumerate(coefficients))/Fraction(total)
+
+        def moment(k):
+            return sum((i-m)**k*c for i, c in enumerate(coefficients))/Fraction(total)
+        var = moment(2)
+        sd = sqrt(float(var))
+        rows.append({'n': n, 'skewness': float(moment(3))/float(var)**1.5,
+                     'skewness_times_sqrt_n': float(moment(3))/float(var)**1.5*sqrt(n),
+                     'excess_kurtosis': float(moment(4))/float(var)**2-3,
+                     'upper_two_sigma_mass': sum(c for i, c in enumerate(coefficients)
+                                                 if i > float(m)+2*sd)/total,
+                     'lower_two_sigma_mass': sum(c for i, c in enumerate(coefficients)
+                                                 if i < float(m)-2*sd)/total})
+    return rows
+
+
+# ---- Sumset track (origin/main 56091af), independent of the sumset_*.py code ----
+
+def mundhra_from_pseudocode(x, y):
+    """Algorithm 1 of arXiv:2504.16393v1 transcribed from the paper's own
+    pseudocode (low[] array, ip/cp pointers), not from sumset_ranks.py.
+    Returns (advancing comparisons, cp_end of last row, ip_0, sum of the
+    nonnegative slack terms cp_end[i]-ip[i+1] that Theorem 15 drops)."""
+    n = len(x)
+    z, low, ip = [], [x[i] + y[0] for i in range(n)], 0
+    advances, slack, ip0 = 0, 0, 0
+    for i in range(n):
+        cp = ip
+        ip_next = ip
+        for j in range(n):
+            s = x[i] + y[j]
+            while cp < len(z) and z[cp] <= s:
+                cp += 1
+                advances += 1
+            z.insert(cp, s)
+            if i + 1 < n and s <= low[i + 1]:
+                ip_next = cp
+        if i + 1 < n:
+            slack += cp - ip_next
+        ip = ip_next
+    assert z == sorted(a + b for a in x for b in y)
+    return advances, cp, ip0, slack
+
+
+def mundhra_check(sizes=(3, 5, 8, 13, 21)):
+    """T_adv = cp_end - ip_0 + sum(slack): dropping slack LOWER-bounds T_adv,
+    so Theorem 15's telescoping gives a lower, not an upper, bound. On the
+    separated family the advances alone exceed the claimed 2n^2 total."""
+    rows = []
+    for n in sizes:
+        x, y = list(range(n)), [n * j for j in range(n)]
+        adv, cp_end, ip0, slack = mundhra_from_pseudocode(x, y)
+        assert adv == cp_end - ip0 + slack
+        assert adv == (n ** 3 + n) // 2 - 1
+        rows.append({'n': n, 'advances': adv, 'telescoped_part': cp_end - ip0,
+                     'dropped_slack': slack, 'claimed_total_bound': 2 * n * n})
+        assert n < 4 or adv > 2 * n * n
+    return rows
+
+
+def _piecewise_integral_q_squared(N):
+    """Exact integral over x in [0,1] of sum_k |I_k ∩ [x,x+1]|^2 for the N
+    equal-width buckets I_k=[2k/N,2(k+1)/N) of [0,2]: the shared-endpoint
+    collision probability for two sums x+Y, x+Y' with Y,Y' iid U[0,1]."""
+    w = Fraction(2, N)
+    edges = [k * w for k in range(N + 1)]
+    # breakpoints of x where some bucket edge equals x or x+1
+    pts = sorted({Fraction(0), Fraction(1)} | {e for e in edges if 0 <= e <= 1}
+                 | {e - 1 for e in edges if 0 <= e - 1 <= 1})
+    total = Fraction(0)
+    for a, b in zip(pts, pts[1:]):
+        # on (a,b) each q_k(x) is affine; integrate its square exactly by
+        # Simpson on an affine-squared (quadratic) integrand
+        def f(xv):
+            return sum((min(xv + 1, edges[k + 1]) - max(xv, edges[k])) ** 2
+                       for k in range(N)
+                       if min(xv + 1, edges[k + 1]) > max(xv, edges[k]))
+        m = (a + b) / 2
+        total += (b - a) / 6 * (f(a) + 4 * f(m) + f(b))
+    return total
+
+
+def linear_bucket_exact(max_n=8):
+    """Exact E[sum_k B_k^2] for equal-width buckets, iid U[0,1] axes, N=n^2
+    buckets, against the note's dependence-safe bound 3N-2."""
+    rows = []
+    for n in range(2, max_n + 1):
+        N = n * n
+        w = Fraction(2, N)
+        def tri(t):
+            t = max(Fraction(0), min(Fraction(2), t))
+            return t * t / 2 if t <= 1 else 1 - (2 - t) ** 2 / 2
+        p = [tri((k + 1) * w) - tri(k * w) for k in range(N)]
+        assert sum(p) == 1
+        indep = sum(v * v for v in p)
+        shared = _piecewise_integral_q_squared(N)
+        assert shared <= Fraction(2, N)
+        exact = N + n * n * (n - 1) ** 2 * indep + 2 * n * n * (n - 1) * shared
+        assert exact <= 3 * N - 2
+        rows.append({'n': n, 'exact_E_sum_B2': str(exact),
+                     'exact_div_n2': float(exact / N),
+                     'shared_collision_prob_times_N': float(shared * N),
+                     'note_bound_div_n2': (3 * N - 2) / N})
+    return rows
+
+
+def repair_with_clipping(max_n=4):
+    """Repair lemma of sumset-rank-certificates §1 with out-of-range
+    predictions, exercising the clipping step the repo test leaves out."""
+    import heapq
+    from itertools import permutations, product
+    cases = 0
+    for n in range(1, max_n + 1):
+        for preds in product(range(-2, n + 2), repeat=n):
+            d = max(abs(preds[r] - r) for r in range(n))
+            for values in permutations(range(n)):
+                buckets = [[] for _ in range(n)]
+                for v in values:
+                    buckets[min(n - 1, max(0, preds[v]))].append(v)
+                flat = [v for b in buckets for v in b]
+                width = min(n, 2 * d + 1)
+                heap, out = flat[:width], []
+                heapq.heapify(heap)
+                for v in flat[width:]:
+                    out.append(heapq.heappop(heap)); heapq.heappush(heap, v)
+                while heap:
+                    out.append(heapq.heappop(heap))
+                assert out == list(range(n))
+                cases += 1
+    return cases
+
+
+# ---- LOH swap-repair track (branch research/loh-repair, e704ee0), independent code ----
+
+def loh_transport_matrix(H=24, J=60, prec=40):
+    """Limiting level-transport matrix a[s][t] = p_s (F_s(q_t) - F_s(q_{t+1})) with
+    q_t = -log(1 - 2^-t) and F_s the CDF of sum_{j>=s} Exp(2^(j+1)-1), by partial
+    fractions in Decimal. Returns delta = sum_{s>t} a[s][t], mu, and the smallest
+    long-pair difference a[i][j]-a[j][i] (j>=i+2) over entries above noise."""
+    from decimal import Decimal as D, getcontext
+    getcontext().prec = prec
+    lam = [D(2) ** (j + 1) - 1 for j in range(H + J + 2)]
+    def surv(s, x):
+        tot = D(0)
+        for j in range(s, s + J):
+            c = D(1)
+            for k in range(s, s + J):
+                if k != j:
+                    c *= lam[k] / (lam[k] - lam[j])
+            tot += c * (-lam[j] * x).exp()
+        return tot
+    def cdf(s, t):
+        return D(1) if t == 0 else D(1) - surv(s, -(D(1) - D(2) ** (-t)).ln())
+    p = [D(2) ** (-s - 1) for s in range(H)]
+    F = [[cdf(s, t) for t in range(H + 1)] for s in range(H)]
+    a = [[p[s] * (F[s][t] - F[s][t + 1]) for t in range(H)] for s in range(H)]
+    delta = sum(a[s][t] for s in range(H) for t in range(s))
+    mu = 1 - sum(a[s][s] for s in range(H))
+    noise = D(10) ** (-(prec - 8))
+    # Heights beyond H are dropped, so delta is short by at most 2^-(H+1) and the
+    # cut identity holds only up to that omitted mass; restrict the sign-pattern
+    # check to pairs whose entries dominate the truncation.
+    worst = min((a[i][j] - a[j][i] for i in range(H - 6) for j in range(i + 2, H - 6)
+                 if a[i][j] + a[j][i] > noise), default=None)
+    omitted = D(2) ** (-(H - 2))
+    cut_ok = all(abs(sum(a[i][j] - a[j][i] for i in range(k + 1)
+                         for j in range(k + 1, H) if j >= i + 2)
+                     - (a[k + 1][k] - a[k][k + 1])) < omitted
+                 for k in range(6))
+    delta_ok = abs(delta - D('0.174300579944129')) < D(2) ** (-(H + 1)) + D(10) ** (-(prec - 8))
+    return {'delta': str(delta)[:16], 'mu': str(mu)[:14], 'delta_within_truncation': delta_ok,
+            'min_long_pair_margin': float(worst), 'cut_balance_identity': cut_ok}
+
+
+def loh_rank_tail(n, sizes, k):
+    """P(label at a vertex > k) for a uniform heap; sizes = subtree sizes on the
+    root path including both endpoints. Brute-force verified below."""
+    from math import comb
+    tot = Fraction(0)
+    for i, t in enumerate(sizes):
+        b = Fraction(1)
+        for j, u in enumerate(sizes):
+            if j != i:
+                b *= Fraction(u, u - t)
+        if t <= n - k:
+            tot += b * Fraction(comb(n - k, t), comb(n, t))
+    return tot
+
+
+def loh_down_movers(max_h=10):
+    """Exact E[D_h] (vertices whose label exceeds the top rank of their level's
+    block) and the remainder E[D_h] - delta n, whose increments should approach
+    -eta = -0.221136258 if the claimed expansion holds."""
+    from itertools import permutations
+    for n in range(1, 8):
+        hist, cnt = [{} for _ in range(n)], 0
+        for a in permutations(range(1, n + 1)):
+            if all(a[(i - 1) // 2] < a[i] for i in range(1, n)):
+                cnt += 1
+                for v, x in enumerate(a):
+                    hist[v][x] = hist[v].get(x, 0) + 1
+        sizes_all = [1] * n
+        for w in range(n - 1, 0, -1):
+            sizes_all[(w - 1) // 2] += sizes_all[w]
+        for v in range(n):
+            path, u = [], v
+            while True:
+                path.append(sizes_all[u])
+                if u == 0:
+                    break
+                u = (u - 1) // 2
+            for k in range(n + 1):
+                assert loh_rank_tail(n, path, k) == Fraction(
+                    sum(c for x, c in hist[v].items() if x > k), cnt)
+    delta = Fraction('0.174300579944129')
+    rows, prev = [], None
+    for h in range(1, max_h + 1):
+        n = 2 ** (h + 1) - 1
+        ed = sum(2 ** (h - s) * loh_rank_tail(n, [2 ** (j + 1) - 1 for j in range(s, h + 1)],
+                                              2 ** (h - s + 1) - 1) for s in range(1, h + 1))
+        r = float(ed - delta * n)
+        rows.append({'h': h, 'n': n, 'E_D_minus_delta_n': r,
+                     'increment': None if prev is None else r - prev})
+        prev = r
+    return rows
+
+
+def loh_excess_fifteen():
+    """n=15: every heap with S > D violates the long-pair sign pattern, and
+    E[S-D] = 2/429. S by BFS over arbitrary swaps of depth words (root fixed)."""
+    from collections import deque
+    h, n, k = 3, 15, 4
+    depth_of_rank = [None] + [r.bit_length() - 1 for r in range(1, n + 1)]
+    target = tuple(depth_of_rank[r] for r in range(1, n + 1))[1:]
+    dist, q = {target: 0}, deque([target])
+    while q:
+        w = q.popleft()
+        for i in range(len(w)):
+            for j in range(i + 1, len(w)):
+                if w[i] != w[j]:
+                    x = list(w); x[i], x[j] = x[j], x[i]; x = tuple(x)
+                    if x not in dist:
+                        dist[x] = dist[w] + 1; q.append(x)
+    r, w = [1] + [0] * h, [0]
+    tot = sumS = sumD = bad = 0
+    def rec(weight):
+        nonlocal tot, sumS, sumD, bad
+        if len(w) == n:
+            S = dist[tuple(w[1:])]
+            A = [[0] * k for _ in range(k)]
+            for rank, cur in enumerate(w, 1):
+                A[cur][depth_of_rank[rank]] += 1
+            Dn = sum(A[c][t] for c in range(k) for t in range(c + 1, k))
+            ok = all(A[h - i][h - j] >= A[h - j][h - i] for i in range(k) for j in range(i + 2, k))
+            assert S >= Dn
+            if S > Dn and ok:
+                bad += weight
+            tot += weight; sumS += weight * S; sumD += weight * Dn
+            return
+        for d in range(1, k):
+            avail = 2 * r[d - 1] - r[d]
+            if avail > 0:
+                r[d] += 1; w.append(d); rec(weight * avail); w.pop(); r[d] -= 1
+    rec(1)
+    assert tot == 21964800 and bad == 0
+    return {'E_S': str(Fraction(sumS, tot)), 'E_D': str(Fraction(sumD, tot)),
+            'E_excess': str(Fraction(sumS - sumD, tot)), 'pattern_ok_with_excess': bad}
+
+
+def loh_dst_tau(k):
+    """Owner's tau_k model: random digital search tree, first 2^(k+1)-1
+    insertions, depths > k aggregated, vacant top slots are down-movers to the
+    deep bucket; expected (optimal swaps - downward movers). Exact."""
+    from functools import lru_cache
+    N, Q = 2 ** (k + 1) - 1, k + 1
+    q = Q + 1
+    @lru_cache(None)
+    def cycle_max(flat):
+        try:
+            e = next(i for i, x in enumerate(flat) if x)
+        except StopIteration:
+            return 0
+        a, b = divmod(e, q)
+        best = -1
+        def paths(v, seen, edges):
+            nonlocal best
+            if flat[v * q + a]:
+                rem = list(flat)
+                for x in edges + (v * q + a,):
+                    rem[x] -= 1
+                best = max(best, 1 + cycle_max(tuple(rem)))
+            for u in range(q):
+                if u not in seen and flat[v * q + u]:
+                    paths(u, seen | {u}, edges + (v * q + u,))
+        paths(b, {a, b}, (e,))
+        return best
+    states = {((1,), tuple([1] + [0] * (q * q - 1))): Fraction(1)}
+    for rank in range(2, N + 1):
+        t = rank.bit_length() - 1
+        new = {}
+        for (prof, A), pr in states.items():
+            prof = list(prof) + [0]
+            for d in range(1, len(prof)):
+                vac = 2 * prof[d - 1] - prof[d]
+                if vac <= 0:
+                    continue
+                np_ = prof[:]; np_[d] += 1
+                while np_[-1] == 0:
+                    np_.pop()
+                B = list(A); B[min(d, Q) * q + t] += 1
+                key = (tuple(np_), tuple(B))
+                new[key] = new.get(key, 0) + pr * vac * Fraction(1, 2 ** d)
+        states = new
+    tau = Fraction(0)
+    for (prof, A), pr in states.items():
+        B = list(A); prof = list(prof) + [0] * q
+        for d in range(Q):
+            B[d * q + Q] += 2 ** d - prof[d]
+        off = tuple(0 if i // q == i % q else x for i, x in enumerate(B))
+        S = sum(off) - cycle_max(off)
+        D = sum(B[c * q + t] for c in range(q) for t in range(c + 1, q))
+        tau += pr * (S - D)
+    return tau
+
+
+# ---- Monotone-gap sorting (xy track, 9bd7199), independent of xy/ code ----
+
+def monotone_gap_structure(trials=300, seed=20261105):
+    """Independent check of two lemmas behind the O(n^2 log(W+1)) monotone-gap
+    bound: for convex sorted Y, each pair of rows changes relative order at
+    most once over their common reference levels; and the number of levels that
+    still hold an unemitted entry after level l never exceeds W = 1+ceil(E/d)."""
+    import random
+    from math import ceil
+    rng = random.Random(seed)
+    worst_live, checks = 0, 0
+    for _ in range(trials):
+        n = rng.randint(2, 7)
+        gaps = sorted(Fraction(rng.randint(0, 6), rng.randint(1, 3)) for _ in range(n - 1))
+        y = [Fraction(0)]
+        for g in gaps:
+            y.append(y[-1] + g)
+        x = sorted(Fraction(rng.randint(-20, 20), rng.randint(1, 4)) for _ in range(n))
+        if y[-1] == y[0]:
+            continue
+        d = (y[-1] - y[0]) / (n - 1)
+        e = [y[j] - y[0] - j * d for j in range(n)]
+        W = 1 + ceil((max(e) - min(e)) / d)
+        # one cluster suffices for the lemma: force X into [0, n*d) span-wise
+        x = [v - x[0] for v in x]
+        x = [v % (n * d) for v in x]
+        x.sort()
+        q = [int(v // d) for v in x]                 # oracle floor, allowed in a checker
+        levels = {}
+        for i in range(n):
+            for j in range(n):
+                levels.setdefault(q[i] + j, []).append((x[i] + y[j], i, j))
+        # single crossing
+        for i in range(n):
+            for k in range(i + 1, n):
+                common = [l for l in levels if 0 <= l - q[i] < n and 0 <= l - q[k] < n]
+                signs = []
+                for l in sorted(common):
+                    a, b = (x[i] + y[l - q[i]], i), (x[k] + y[l - q[k]], k)
+                    signs.append(a < b)
+                assert sum(s1 != s2 for s1, s2 in zip(signs, signs[1:])) <= 1
+                checks += 1
+        # live levels under the uniform emission rule
+        C = y[0] + min(e)
+        for l in sorted(levels):
+            threshold = C + (l + 1) * d
+            live = sum(1 for m, entries in levels.items() if m <= l
+                       and any(v >= threshold for v, _, _ in entries))
+            assert live <= W
+            worst_live = max(worst_live, live)
+    return {'pair_crossing_checks': checks, 'max_live_levels_seen': worst_live}
+
+
+# ---- Transport-sign proof and downward-mover expansion (253f682), independent ----
+
+def loh_sign_proof_checks():
+    """(a) inequality (1) of transport-sign at x=1/16 for g=2..5 with my own Y-path
+    CDF, against the certified lower bounds; (b) eta=-rho'(2) and t=P(Y>2);
+    (c) the finite/infinite coefficient-ratio identity used in downward-expansion;
+    (d) its inequality (1) with exact rationals through h=9."""
+    from decimal import Decimal as D, getcontext
+    from math import comb
+    getcontext().prec = 60
+    J = 80  # tail mean 2^-80 keeps eta correct past 20 digits
+    rates = [D(2) ** l for l in range(J)]
+    coef = []
+    for j in range(J):
+        c = D(1)
+        for k in range(J):
+            if k != j:
+                c *= rates[k] / (rates[k] - rates[j])
+        coef.append(c)
+    def surv(t):
+        return sum(coef[j] * (-rates[j] * t).exp() for j in range(J))
+    x = D(1) / 16
+    margins = {}
+    for g in range(2, 6):
+        u = D(1) / 2 ** g
+        val = (surv(u / (1 - x * u / 2)) - surv(2 * u * (1 - x / 2))) - u * surv((1 - x * u / 2) / u)
+        margins[g] = float(val)
+    assert margins[2] > 0.0010552 and margins[3] > 0.00065 and margins[4] > 1.509e-5 and margins[5] > 1.204e-7
+    eta = sum(coef[j] * rates[j] ** 2 * (-2 * rates[j]).exp() for j in range(J))
+    t = surv(D(2))
+    assert str(eta).startswith('0.22113625810535364718092') and str(t).startswith('0.405596566679462902')
+    for h in range(3, 7):
+        m = 2 ** (h + 1)
+        for j in range(h + 1):
+            lam = 2 ** (j + 1) - 1
+            prod = D(1)
+            for k in range(h + 1, 300):
+                prod *= 1 - D(lam) / (2 ** (k + 1) - 1)
+            closed = D(1)
+            for e in range(j + 1):
+                closed *= 1 - D(2 ** e) / m
+            assert abs(prod - closed) < D(10) ** -30
+    worst = Fraction(0)
+    for h in range(1, 10):
+        m = 2 ** (h + 1)
+        for r in range(1, h + 1):
+            xq = Fraction(1, 2 ** r); y = 1 - xq; z = 1 / (m * xq)
+            for j in range(r, h + 3):
+                lam = 2 ** (j + 1) - 1
+                H = Fraction(0)
+                if j <= h and lam <= m * y:
+                    pre = Fraction(1)
+                    for e in range(j + 1):
+                        pre *= 1 - Fraction(2 ** e, m)
+                    H = pre * Fraction(comb(int(m * y), lam), comb(m - 1, lam)) / y ** lam
+                A = xq * lam * (lam - 1) / (2 * m * y)
+                worst = max(worst, abs(H - 1 + A) / (512 * 16 ** (j - r) * z * z))
+    assert worst <= 1
+    return {'sign_margins_x_1_16': margins, 'eta': str(eta)[:28], 't': str(t)[:20],
+            'expansion_inequality_worst_ratio': float(worst)}
+
+
+def unordered_drift_checks():
+    from itertools import combinations_with_replacement
+    from xy.sumset_unordered_drift import discover, _try_rotation, run
+    from xy.sumset_quadratic_axis import Q2, SQRT2
+
+    fixed = arbitrary = lifted = 0
+    # Oracle: enumerate every start, using modular integer arithmetic only.
+    # No production successor graph, defect identity, or candidate reduction.
+    for modulus in range(2, 8):
+        for n in range(1, 6):
+            for values in combinations_with_replacement(range(modulus), n):
+                support = sorted(set(values))
+                residues = [Q2(Fraction(v, modulus)) for v in support]
+                groups = [[i for i, v in enumerate(values) if v == s] for s in support]
+                for step in range(modulus):
+                    expected = any(tuple(sorted((start+j*step) % modulus for j in range(n))) == values
+                                   for start in range(modulus))
+                    counts = Counter()
+                    order = _try_rotation(residues, groups, Q2(Fraction(step, modulus)), counts)
+                    assert (order is not None) == expected, (modulus, values, step)
+                    if order is not None:
+                        assert sorted(order) == list(range(n))
+                        assert all((values[order[j]]-values[order[j-1]]) % modulus == step
+                                   for j in range(1, n))
+                    assert counts['rotation_merge_decisions'] <= 2*len(support)
+                    assert counts['orbit_visit_attempts'] <= n
+                    fixed += 1
+    # A different oracle: enumerate every permutation, including irrational
+    # mixtures, and test constant consecutive differences on the circle.
+    alphabet = [Q2(), Q2(Fraction(1, 3)), Q2(Fraction(1, 2)), SQRT2/4, (2-SQRT2)/3]
+    for n in range(1, 6):
+        for values in combinations_with_replacement(alphabet, n):
+            expected = False
+            for order in set(permutations(values)):
+                differences = []
+                for a, b in zip(order, order[1:]):
+                    delta = b-a
+                    if delta < 0:
+                        delta += 1
+                    differences.append(delta)
+                if not differences or all(d == differences[0] for d in differences):
+                    expected = True
+                    break
+            certificate, _ = discover(values, 1, 1)
+            assert (certificate is not None) == expected, values
+            if certificate is not None:
+                permutation = certificate['permutation']
+                assert sorted(permutation) == list(range(n))
+                coords = certificate['coordinates']
+                assert all(isinstance(a, int) and 0 <= a <= n+3*(n-1) for a in coords)
+                assert all(values[permutation[j]] == certificate['shift']+
+                           certificate['scale']*(coords[j]+certificate['alpha']*j)
+                           for j in range(n))
+                lifted += 1
+            arbitrary += 1
+    # Two permutations, same axis, irrational scale, repeated residues, and ties.
+    d = Q2(3, 1)
+    y = [Q2(-10**25, 7)+d*(a+Fraction(2, 3)*j)
+         for j, a in enumerate((0, 6, 1, 4, 0, 2, 5))]
+    x = [Q2(v) for v in (0, 0, -3, 2, 7, 11, 15)]
+    expected = sorted((a+b, i, j) for i, a in enumerate(sorted(x))
+                      for j, b in enumerate(sorted(y)))
+    for order in (y[::-1], y[2:]+y[:2]):
+        output, counts = run(x, order, d, 1)
+        assert output == expected and counts['path'] == 'unordered_drift'
+    return {'fixed_rotation_checks': fixed, 'exhaustive_permutation_multisets': arbitrary,
+            'forward_certificate_checks': lifted, 'independent_full_sorts': 2}
+def _simple_cycles(q):
+    from itertools import combinations, permutations
+    out = []
+    for l in range(2, q + 1):
+        for verts in combinations(range(q), l):
+            for perm in permutations(verts[1:]):
+                cyc = (verts[0],) + perm
+                out.append(tuple(zip(cyc, cyc[1:] + cyc[:1])))
+    return out
+
+
+_CYCLES = {}
+
+
+def loh_exact_swaps(A):
+    """Minimum arbitrary swaps for a balanced color matrix: mass minus the maximum
+    number of simple cycles in a decomposition, found by DFS over the explicit
+    list of simple cycles of K_q (a different search from the project's)."""
+    from functools import lru_cache
+    q = len(A)
+    cycles = _CYCLES.setdefault(q, _simple_cycles(q))
+    flat = tuple(A[i][j] if i != j else 0 for i in range(q) for j in range(q))
+
+    @lru_cache(None)
+    def best(rem):
+        if not any(rem):
+            return 0
+        e = next(i for i, x in enumerate(rem) if x)
+        a, b = divmod(e, q)
+        res = -10 ** 9
+        for cyc in cycles:
+            if (a, b) in cyc and all(rem[i * q + j] for i, j in cyc):
+                r = list(rem)
+                for i, j in cyc:
+                    r[i * q + j] -= 1
+                res = max(res, 1 + best(tuple(r)))
+        return res
+    c = best(flat)
+    assert c >= 0, 'unbalanced'
+    return sum(flat) - c
+
+
+def _loh_D(A):
+    return sum(A[i][j] for i in range(len(A)) for j in range(i))
+
+
+def _loh_B(A, b=None):
+    q = len(A)
+    stop = q if b is None else b + 1
+    return sum((j - i) * max(0, A[j][i] - A[i][j]) for i in range(stop) for j in range(i + 2, q))
+
+
+def loh_greedy_swaps(A):
+    """The repair planner of repair-localization.md Section 6, reimplemented from
+    the prose: reciprocal two-cycles, then interval cycles i->j->j-1->...->i in
+    increasing (i, j), then fallback cycles found by following the least positive
+    successor from the least nonempty row. Returns the swap count R(A)."""
+    q = len(A)
+    R = [[A[i][j] if i != j else 0 for j in range(q)] for i in range(q)]
+    cost = [0]
+
+    def take(cyc):
+        edges = list(zip(cyc, cyc[1:] + cyc[:1]))
+        m = min(R[i][j] for i, j in edges)
+        for i, j in edges:
+            R[i][j] -= m
+        cost[0] += m * (len(cyc) - 1)
+    for i in range(q):
+        for j in range(i + 1, q):
+            take([i, j])
+    for i in range(q):
+        for j in range(i + 2, q):
+            take([i] + list(range(j, i, -1)))
+    while any(any(r) for r in R):
+        v = next(i for i in range(q) if any(R[i]))
+        path, pos = [], {}
+        while v not in pos:
+            pos[v] = len(path)
+            path.append(v)
+            v = next(j for j in range(q) if R[v][j])
+        take(path[pos[v]:])
+    return cost[0]
+
+
+def loh_localization_lemmas(trials=25, seed=9):
+    """Inequalities (1), (2), (8) and balanced-addition monotonicity of
+    repair-localization.md on random balanced matrices, with the equality case
+    of (2) (no bad long pair touching the collapsed colors) tested exactly."""
+    import random
+    rng = random.Random(seed)
+
+    def collapse(A, b):
+        q = len(A)
+        C = [[0] * (q - b) for _ in range(q - b)]
+        for i in range(q):
+            for j in range(q):
+                C[max(0, i - b)][max(0, j - b)] += A[i][j]
+        return C
+
+    def rand(q, cycles):
+        A = [[0] * q for _ in range(q)]
+        for _ in range(cycles):
+            cyc = rng.sample(range(q), rng.randrange(2, q + 1))
+            w = rng.randrange(1, 3)
+            for i, j in zip(cyc, cyc[1:] + cyc[:1]):
+                A[i][j] += w
+        return A
+    eq = ineq = greedy_gap = 0
+    for q in range(3, 6):
+        for _ in range(trials):
+            A = rand(q, 4)
+            S = loh_exact_swaps(A)
+            E = S - _loh_D(A)
+            Rg = loh_greedy_swaps(A)
+            assert 0 <= E <= _loh_B(A)
+            assert S <= Rg <= _loh_D(A) + _loh_B(A)
+            greedy_gap = max(greedy_gap, Rg - S)
+            for b in range(0, q - 2):
+                C = collapse(A, b)
+                Ec = loh_exact_swaps(C) - _loh_D(C)
+                assert 0 <= E - Ec <= _loh_B(A, b)
+                if any(A[j][i] > A[i][j] for i in range(b + 1) for j in range(i + 2, q)):
+                    ineq += 1
+                else:
+                    assert E == Ec
+                    eq += 1
+            T = rand(q, 1)
+            AT = [[A[i][j] + T[i][j] for j in range(q)] for i in range(q)]
+            assert S <= loh_exact_swaps(AT) <= S + loh_exact_swaps(T)
+    return {'equality_cases': eq, 'inequality_cases': ineq, 'max_greedy_minus_optimum': greedy_gap}
+
+
+def loh_exact_finite(h):
+    """Exact E[S_h], E[D_h], E[R_h] (greedy) and E[B(A_h)] for the uniform heap of
+    height h, by a DP over rooted ideals recording level profiles at the block
+    boundaries (the transport matrix is a function of those profiles)."""
+    n = 2 ** (h + 1) - 1
+    depth = [(v + 1).bit_length() - 1 for v in range(n)]
+    size = [1] * n
+    for v in range(n - 1, 0, -1):
+        size[(v - 1) // 2] += size[v]
+    bounds = {2 ** (t + 1) - 1 for t in range(h)}
+
+    def profile(mask):
+        p = [0] * (h + 1)
+        v = 0
+        while mask:
+            if mask & 1:
+                p[depth[v]] += 1
+            mask >>= 1
+            v += 1
+        return tuple(p)
+    last = 2 ** h - 1
+    states = {(1, (profile(1),)): 1}
+    for j in range(1, last):
+        nxt = {}
+        for (mask, prof), w in states.items():
+            m, v = mask, 0
+            while m:
+                if m & 1:
+                    for c in (2 * v + 1, 2 * v + 2):
+                        if c < n and not (mask >> c) & 1:
+                            nm = mask | (1 << c)
+                            key = (nm, prof + ((profile(nm),) if (j + 1) in bounds else ()))
+                            nxt[key] = nxt.get(key, 0) + w * size[c]
+                m >>= 1
+                v += 1
+        states = nxt
+    denom = 1
+    for j in range(1, last):
+        denom *= (n - j)
+    dist = {}
+    for (mask, prof), w in states.items():
+        dist[prof] = dist.get(prof, 0) + w
+    assert sum(dist.values()) == denom
+    q = h + 1
+    tot = {'S': 0, 'D': 0, 'R': 0, 'B': 0}
+    for prof, w in dist.items():
+        prof = prof + (tuple(2 ** d for d in range(q)),)
+        A = [[0] * q for _ in range(q)]
+        prev = (0,) * q
+        for t, p in enumerate(prof):
+            for d in range(q):
+                A[h - d][h - t] += p[d] - prev[d]
+            prev = p
+        S, D, R, B = loh_exact_swaps(A), _loh_D(A), loh_greedy_swaps(A), _loh_B(A)
+        assert D <= S <= R <= D + B
+        for k, v in zip('SDRB', (S, D, R, B)):
+            tot[k] += w * v
+    return {k: Fraction(v, denom) for k, v in tot.items()}
+
+
+def loh_stopped_profile_sensitivity():
+    """Section 2 of repair-localization.md on the seven-node tree: deleting one
+    address changes the stopped ideal by at most one deletion and one addition
+    (level counts by at most one); replacing one changes level counts by at most
+    two. Also: the hook process gives every one of the 80 heap orders mass 1/80."""
+    from itertools import product
+    n = 7
+    depth = [(v + 1).bit_length() - 1 for v in range(n)]
+
+    def park(stream, k):
+        occ = set()
+        for a in stream:
+            path, v = [], a
+            while True:
+                path.append(v)
+                if v == 0:
+                    break
+                v = (v - 1) // 2
+            for v in reversed(path):
+                if v not in occ:
+                    occ.add(v)
+                    break
+            if len(occ) == k:
+                break
+        return occ
+
+    def prof(s):
+        p = [0, 0, 0]
+        for v in s:
+            p[depth[v]] += 1
+        return p
+    dels = reps = 0
+    for stream in product(range(n), repeat=4):
+        for k in (1, 2, 3, 4):
+            base = park(stream, k)
+            for pos in range(4):
+                d = park(stream[:pos] + stream[pos + 1:], k)
+                assert len(base - d) <= 1 and len(d - base) <= 1
+                assert max(abs(x - y) for x, y in zip(prof(base), prof(d))) <= 1
+                dels += 1
+                for a2 in range(n):
+                    r = park(stream[:pos] + (a2,) + stream[pos + 1:], k)
+                    assert max(abs(x - y) for x, y in zip(prof(base), prof(r))) <= 2
+                    reps += 1
+    size = [7, 3, 3, 1, 1, 1, 1]
+    count = [0]
+
+    def rec(ideal, p):
+        if len(ideal) == n:
+            assert p == Fraction(1, 80)
+            count[0] += 1
+            return
+        for v in range(n):
+            if v not in ideal and (v == 0 or (v - 1) // 2 in ideal):
+                rec(ideal | {v}, p * Fraction(size[v], n - len(ideal)))
+    rec(frozenset(), Fraction(1))
+    assert count[0] == 80
+    return {'deletions': dels, 'replacements': reps}
+
+
+def loh_uniform_error_bounds(max_h=10, L=70):
+    """Section 3 of repair-localization.md: for every height r and block boundary
+    k <= n/2, |N_r P(R <= k) - N_r P(T_r <= q_t)| <= 4 sqrt(k) + 3 + N_r exp(-n/8)
+    (exact rank CDF against the limit path CDF), and the reverse-flow bound (4)
+    E A_ji <= N r_g. Returns the worst observed ratios to the bounds."""
+    from decimal import Decimal, getcontext
+    from math import sqrt, exp
+    getcontext().prec = 50
+
+    def lam(l):
+        return 2 ** (l + 1) - 1
+
+    def surv(r, t):
+        rates = [lam(l) for l in range(r, r + L)]
+        s = Decimal(0)
+        for j, lj in enumerate(rates):
+            c = Decimal(1)
+            for k, lk in enumerate(rates):
+                if k != j:
+                    c *= Decimal(lk) / Decimal(lk - lj)
+            s += c * (-Decimal(lj) * t).exp()
+        return s
+    worst = rev = 0.0
+    checks = 0
+    for h in range(2, max_h + 1):
+        n = 2 ** (h + 1) - 1
+        for r in range(h + 1):
+            Nr = 2 ** (h - r)
+            sizes = [lam(l) for l in range(r, h + 1)]
+            for t in range(1, h + 1):
+                k = 2 ** (h - t + 1) - 1
+                if k > n // 2:
+                    continue
+                fin = 1 - loh_rank_tail(n, sizes, k)
+                qt = -(Decimal(1) - Decimal(2) ** (-t)).ln()
+                lim = 1 - surv(r, qt)
+                err = float(abs(Decimal(fin.numerator) / Decimal(fin.denominator) - lim)) * Nr
+                bound = 4 * sqrt(k) + 3 + Nr * exp(-n / 8)
+                assert err <= bound
+                worst = max(worst, err / bound)
+                checks += 1
+        for i in range(h - 1):
+            N = 2 ** (h - i)
+            for j in range(i + 2, h + 1):
+                g = j - i
+                sizes = [lam(l) for l in range(j, h + 1)]
+                EA = 2 ** (h - j) * (loh_rank_tail(n, sizes, N - 1) - loh_rank_tail(n, sizes, 2 * N - 1))
+                rg = min(1.0, 8 * 2 ** (-g) * exp(-2 ** (g - 3)))
+                assert float(EA) <= N * rg
+                rev = max(rev, float(EA) / (N * rg))
+    return {'boundary_checks': checks, 'worst_error_over_bound': worst, 'worst_reverse_flow_ratio': rev}
+
+
+def xy_drift_discovery(trials=150, seed=3):
+    """Section 6 of xy/notes/sumset-lattice-drift.md reimplemented with exact
+    rationals: capped Euclid on second differences never rejects a promised
+    input, returns an exact certificate with alpha in [0,1) and span at most
+    B + 2(n-1), uses at most 2(n-2) + 2 log2(2B) + 4 divisions, terminates on
+    arbitrary rational input, and reproduces the note's two examples."""
+    import random
+    from math import floor, log2
+
+    def discover(y, p):
+        n, divisions = len(y), 0
+        B = n ** p
+        if n <= 2:
+            return 'affine', divisions
+        C = [y[j + 2] - 2 * y[j + 1] + y[j] for j in range(n - 2)]
+        H = max(abs(c) for c in C)
+        if H == 0:
+            return 'affine', divisions
+        eps, g = H / (2 * B), H
+        for c in C:
+            a, b = (g, abs(c)) if g >= abs(c) else (abs(c), g)
+            while b != 0:
+                if b < eps:
+                    return None, divisions
+                qq = floor(a / b)
+                assert 0 <= qq <= 2 * B
+                a, b = b, a - qq * b
+                divisions += 1
+            g = a
+        k = [c / g for c in C]
+        assert all(x.denominator == 1 and abs(x) <= 2 * B for x in k)
+        beta = (y[1] - y[0]) / g
+        if abs(beta) > B + 2:
+            return None, divisions
+        l = floor(beta)
+        alpha = beta - l
+        Z = [0, 0]
+        for kj in k:
+            Z.append(int(kj) + 2 * Z[-1] - Z[-2])
+        Rr = [Z[j] + l * j for j in range(n)]
+        m = min(Rr)
+        if max(Rr) - m > B + 2 * (n - 1):
+            return None, divisions
+        A = [r - m for r in Rr]
+        tau = y[0] + g * m
+        assert all(y[j] == tau + g * (A[j] + alpha * j) for j in range(n))
+        return (tau, g, alpha, A), divisions
+    rng = random.Random(seed)
+    accepted = 0
+    for _ in range(trials):
+        n, p = rng.randrange(3, 40), rng.choice([1, 2])
+        B = n ** p
+        d = Fraction(rng.randrange(1, 10 ** 6), rng.randrange(1, 10 ** 6))
+        tau = Fraction(rng.randrange(-10 ** 9, 10 ** 9), rng.randrange(1, 10 ** 4))
+        alpha = Fraction(rng.randrange(0, 2001), 1000)
+        kk = rng.choice([1, 1, 2, 3, 7])
+        A = [kk * rng.randrange(0, B // kk + 1) for _ in range(n)]
+        res, divs = discover([tau + d * (A[j] + alpha * j) for j in range(n)], p)
+        assert res is not None and divs <= 2 * (n - 2) + 2 * log2(2 * B) + 4
+        if res != 'affine':
+            _, g, al, A2 = res
+            assert g > 0 and 0 <= al < 1 and min(A2) == 0 and max(A2) <= B + 2 * (n - 1)
+            accepted += 1
+    res, _ = discover([Fraction(6), Fraction(5), Fraction(0), Fraction(0)], 1)
+    assert res[3] == [6, 5, 0, 0] and res[1] == 1 and res[2] == 0
+    res, _ = discover([Fraction(0), Fraction(0), Fraction(1), Fraction(3) + Fraction(1, 10 ** 100)], 1)
+    assert res is None
+    for _ in range(trials):
+        n = rng.randrange(3, 30)
+        y = [Fraction(rng.randrange(-10 ** 6, 10 ** 6), rng.randrange(1, 10 ** 3)) for _ in range(n)]
+        _, divs = discover(y, 1)
+        assert divs <= 2 * (n - 2) + 2 * log2(2 * n) + 4
+    return {'promised_nonaffine_accepted': accepted, 'examples_ok': True}
+
+
+def loh_eta_tail_estimate(max_r=20, L=60):
+    """Section 2 of downward-expansion.md (6abc322): majorants M_1, M_2, M_3 by
+    exact summation; |eta_r - eta| <= 3100 * 2^-r from the hypoexponential
+    series with rates 2^l - x/2 computed directly; coefficient bounds (2a)
+    sampled. Returns the observed |eta_r - eta| / 2^-r, about 0.11."""
+    from decimal import Decimal, getcontext
+    getcontext().prec = 60
+    M = [sum(Fraction(2) ** (k * l - l * (l + 1) // 2) for l in range(40)) for k in (1, 2, 3)]
+    assert M[0] < 3 and M[1] < 7 and M[2] < 27
+
+    def coeffs(x):
+        rates = [Decimal(2) ** l - x / 2 for l in range(L)]
+        b = []
+        for l in range(L):
+            c = Decimal(1)
+            for k in range(L):
+                if k != l:
+                    c *= rates[k] / (rates[k] - rates[l])
+            b.append(c)
+        return rates, b
+
+    def f_ft(x, t):
+        rates, b = coeffs(x)
+        f = sum(b[l] * rates[l] * (-rates[l] * t).exp() for l in range(L))
+        ft = -sum(b[l] * rates[l] ** 2 * (-rates[l] * t).exp() for l in range(L))
+        return f, ft
+    eta = -f_ft(Decimal(0), Decimal(2))[1]
+    assert str(eta).startswith('0.221136258105353647')
+    worst = 0.0
+    for r in range(1, max_r + 1):
+        x = Decimal(2) ** (-r)
+        t = -2 * (1 - x).ln() / x
+        f, ft = f_ft(x, t)
+        eta_r = -(ft + x / 2 * f) / (1 - x)
+        err = abs(eta_r - eta)
+        assert err <= 3100 * x
+        worst = max(worst, float(err / x))
+    wb = wd = 0.0
+    for xi in range(0, 11):
+        x = Decimal(xi) / 20
+        _, b = coeffs(x)
+        _, b2 = coeffs(x + Decimal('1e-20'))
+        for l in range(12):
+            w = Decimal(2) ** (-l * (l + 1) // 2)
+            wb = max(wb, float(abs(b[l]) / (17 * w)))
+            wd = max(wd, float(abs((b2[l] - b[l]) / Decimal('1e-20')) / (23 * w)))
+    assert wb < 1 and wd < 1
+    return {'M_bounds': [float(m) for m in M], 'worst_eta_gap_over_2^-r': worst,
+            'worst_b_ratio': wb, 'worst_b_prime_ratio': wd}
+
+
+def xy_unordered_orbit(trials=300, seed=7):
+    """Section 7 of xy/notes/sumset-lattice-drift.md reimplemented with exact
+    rationals and no import from xy/: anchor candidates, defect, forced start,
+    traversal and integer lift; compared with brute force over permutations."""
+    import random
+    from itertools import permutations
+    from math import floor
+
+    def unordered(ys, d, p):
+        n = len(ys)
+        B = n ** p
+        M = B + 2 * (n - 1)
+        ymin = min(ys)
+        if max(ys) - ymin > d * M:
+            return None
+        z = [(y - ymin) / d for y in ys]
+        q = [floor(v) for v in z]
+        r = [v - fl for v, fl in zip(z, q)]
+        occ = {}
+        for i, ri in enumerate(r):
+            occ.setdefault(ri, []).append(i)
+        R = sorted(occ)
+        c = {ri: len(occ[ri]) for ri in R}
+        a = R[0]
+        for cand in R:
+            h = (cand - a) % 1
+            defect = sum(max(c[x] - c.get((x - h) % 1, 0), 0) for x in R)
+            if defect > 1:
+                continue
+            start = next(x for x in R if c[x] - c.get((x - h) % 1, 0) > 0) if defect == 1 else a
+            used = {x: 0 for x in R}
+            cur, perm, ok = start, [], True
+            for _ in range(n):
+                if cur not in c or used[cur] >= c[cur]:
+                    ok = False
+                    break
+                perm.append(occ[cur][used[cur]])
+                used[cur] += 1
+                cur = (cur + h) % 1
+            if not ok:
+                continue
+            s = r[perm[0]]
+            b = [q[perm[j]] - floor(s + j * h) for j in range(n)]
+            m = min(b)
+            A = [bj - m for bj in b]
+            tau = ymin + d * (s + m)
+            assert all(ys[perm[j]] == tau + d * (A[j] + h * j) for j in range(n))
+            assert 0 <= max(A) <= B + 3 * (n - 1) and sorted(perm) == list(range(n))
+            return perm, h, A
+        return None
+
+    def brute(ys, d):
+        n = len(ys)
+        r = [((y - min(ys)) / d) % 1 for y in ys]
+        for perm in set(permutations(range(n))):
+            if len({(r[perm[j + 1]] - r[perm[j]]) % 1 for j in range(n - 1)}) <= 1:
+                return True
+        return False
+    rng = random.Random(seed)
+    promised = agree = 0
+    for _ in range(trials):
+        n = rng.randrange(1, 7)
+        B = n
+        d = Fraction(rng.randrange(1, 50), rng.randrange(1, 50))
+        tau = Fraction(rng.randrange(-1000, 1000), rng.randrange(1, 7))
+        alpha = Fraction(rng.randrange(0, 25), 12)
+        A = [rng.randrange(0, B + 1) for _ in range(n)]
+        ys = [tau + d * (A[j] + alpha * j) for j in range(n)]
+        rng.shuffle(ys)
+        assert unordered(ys, d, 1) is not None
+        promised += 1
+    for _ in range(trials):
+        n = rng.randrange(1, 6)
+        ys = [Fraction(rng.randrange(0, 12), 6) for _ in range(n)]
+        res = unordered(ys, Fraction(1), 1)
+        assert (res is not None) == brute(ys, Fraction(1)) or (res is None and max(ys) - min(ys) > 3 * n - 2)
+        agree += 1
+    assert unordered([Fraction(0)] * 3 + [Fraction(10)], Fraction(1), 1) is not None
+    trap = [Fraction(0), Fraction(1, 5), Fraction(2, 5), Fraction(1, 2), Fraction(7, 10)]
+    assert unordered(trap, Fraction(1), 1) is None and not brute(trap, Fraction(1))
+    return {'promised_accepted': promised, 'brute_force_agreements': agree, 'trap_rejected': True}
+
+
+def verify():
+    seven = brute_force_seven()
+    assert seven['cross_level_polynomial'] == [48, 24, 8]
+    hook = q_hook_quotient_seven()
+    assert len(hook)-1 == 11
+    # The BFS reading's total inversion count is NOT the q-hook quotient.
+    assert seven['bfs_total_inversion_polynomial'] != hook
+    remainder = mean_remainder(10)
+    increments = [r['increment'] for r in remainder if r['increment'] is not None]
+    # Remainder increases by about 0.2 per level: a genuine log term.
+    assert all(0.18 < x < 0.21 for x in increments)
+    mundhra = mundhra_check()
+    buckets = linear_bucket_exact()
+    clipped = repair_with_clipping()
+    loh = loh_transport_matrix()
+    assert loh['delta_within_truncation'] and loh['min_long_pair_margin'] > 0 and loh['cut_balance_identity']
+    movers = loh_down_movers()
+    assert -0.2225 < movers[-1]['increment'] < -0.2205
+    fifteen = loh_excess_fifteen()
+    assert fifteen['E_excess'] == '2/429'
+    sign = loh_sign_proof_checks()
+    mono = monotone_gap_structure()
+    assert mono['pair_crossing_checks'] > 1000
+    unordered = unordered_drift_checks()
+    assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
+    # pass 9: localization lemmas, sampler sensitivity, exact small heights, uniform error bounds
+    lemmas = loh_localization_lemmas()
+    assert lemmas['equality_cases'] > 20
+    finite = {h: loh_exact_finite(h) for h in range(1, 5)}
+    assert finite[3]['S'] - finite[3]['D'] == Fraction(2, 429) and finite[3]['B'] == Fraction(4, 429)
+    assert finite[4]['S'] - finite[4]['D'] == Fraction(39597959, 756197910)
+    assert all(finite[h]['R'] == finite[h]['S'] for h in finite)  # greedy optimal in expectation through h=4
+    sens = loh_stopped_profile_sensitivity()
+    bounds = loh_uniform_error_bounds()
+    assert bounds['worst_error_over_bound'] < 0.1 and bounds['worst_reverse_flow_ratio'] < 0.02
+    # pass 10: xy drift discovery lemma
+    drift = xy_drift_discovery()
+    # passes 11 and 12: eta tail estimate; unordered orbit recognition
+    eta_tail = loh_eta_tail_estimate()
+    assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
+    orbit = xy_unordered_orbit()
+    return {'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
+            'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+'seven_node': seven, 'q_hook_quotient': hook,
+            'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
+            'repair_clipping_cases': clipped}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify', action='store_true')
+    parser.add_argument('--trials', type=int, default=100000)
+    parser.add_argument('--max-height', type=int, default=14)
+    parser.add_argument('--max-n', type=int, default=127)
+    args = parser.parse_args()
+    out = {'verification': verify() if args.verify else None,
+           'sampler': sampler_check(args.trials),
+           'mean_remainder': mean_remainder(args.max_height),
+           'shape': shape_check(args.max_n)}
+    print(json.dumps(out, indent=2, allow_nan=False))
+    print('Checks complete.', file=sys.stderr)

@@ -109,7 +109,7 @@ note supplies the decomposition explicitly; publisher full text was blocked.
 
 **X+Y.** [Serang (2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8114817/)
 already achieves O(n+k) selection, and describes O(k) selection on prepared
-heaps using earlier work. The completed [investigation](xy-investigation.md)
+heaps using earlier work. The completed selection comparison
 compares four known baselines and proves subtree-symmetry invariance of
 product-heap best-first work. No stronger algorithmic claim remains.
 

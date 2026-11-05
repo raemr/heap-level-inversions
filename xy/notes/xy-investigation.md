@@ -1,5 +1,7 @@
 # X+Y: algorithms, symmetry invariance, and measured regimes
 
+Status: Closed negative for symmetry-based improvement of the tested traversal; known selection baselines.
+
 ## Problem and baseline
 
 Given numeric arrays X,Y, return k smallest Cartesian sums, retaining
@@ -70,7 +72,7 @@ above, rather than those examples alone, explains the result.
 Three input families (uniform, exponential, clustered), three sizes, three k
 values, four methods, and three timing repetitions were used. The full data,
 seeds implicit in the benchmark generator, Python version, operation counters,
-and median timings are in `results/xy-benchmark.json`. Raw repetition timings
+and median timings are in `xy/results/xy-benchmark.json`. Raw repetition timings
 are omitted. The saved run used Python 3.12.14 on
 Linux-6.18.57-x86_64-with-glibc2.39; these are historical measurements from that
 environment, not measurements on a reader's current machine.
@@ -98,11 +100,21 @@ Those choices are known and the crossover is platform-dependent. The data
 does not demonstrate an asymptotic improvement or a new use of heap symmetry.
 
 ```sh
-python3 xy_selection.py --verify
-python3 benchmark_xy.py
+python3 -m xy.xy_selection --verify
+python3 -m xy.benchmark_xy
 ```
 
 ## Decision
+
+The separate [rank-certificate investigation](sumset-rank-certificates.md)
+addresses full sorting. It provides a conditional sorting reduction, exact
+convolution brackets, a restricted lower bound for block-maxima summaries,
+and a cubic counterexample to the 2025 insertion-sort preprint. These do not
+give an improved general full-sorting algorithm.
+
+[Two-sample rank projection](sumset-projection.md) gives a distributional
+continuation: expected maximum rank error O(n), and O(n^2) batch prediction
+for uniform inputs. The generic sorting-repair bound remains O(n^2 log n).
 
 Keep X+Y as a tested limitation and separate engineering experiment. The
 probabilistic heap statistic does not currently justify an X+Y research claim.

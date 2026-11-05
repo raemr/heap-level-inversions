@@ -1,0 +1,32 @@
+{
+  "bracket_checks": 8448,
+  "repair_checks": 6327,
+  "maxima_only_lower_bound_checks": 119,
+  "mundhra_counterexamples": [
+    {
+      "n": 4,
+      "advances": 33,
+      "claimed_total_comparison_bound": 32
+    },
+    {
+      "n": 8,
+      "advances": 259,
+      "claimed_total_comparison_bound": 128
+    },
+    {
+      "n": 16,
+      "advances": 2055,
+      "claimed_total_comparison_bound": 512
+    },
+    {
+      "n": 32,
+      "advances": 16399,
+      "claimed_total_comparison_bound": 2048
+    },
+    {
+      "n": 64,
+      "advances": 131103,
+      "claimed_total_comparison_bound": 8192
+    }
+  ]
+}

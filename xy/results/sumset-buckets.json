@@ -1,0 +1,45 @@
+{
+  "verification": {
+    "exact_cartesian_sort_checks": 3482,
+    "occupancy_pair_identity_checks": 3
+  },
+  "diagnostics": {
+    "seed": 20261105,
+    "arithmetic": "floating diagnostics; Fraction verification separate",
+    "input_model": "dyadic pseudorandom proxy for continuous independent uniform samples",
+    "rows": [
+      {
+        "n": 16,
+        "trials": 24,
+        "mean_bucket_square_sum_div_n2": 2.0989583333333335,
+        "proved_expected_square_sum_upper_bound_div_n2": 2.11328125,
+        "mean_repair_comparisons_div_n2": 0.478515625,
+        "largest_bucket_seen": 7
+      },
+      {
+        "n": 32,
+        "trials": 24,
+        "mean_bucket_square_sum_div_n2": 2.057861328125,
+        "proved_expected_square_sum_upper_bound_div_n2": 2.0595703125,
+        "mean_repair_comparisons_div_n2": 0.468994140625,
+        "largest_bucket_seen": 8
+      },
+      {
+        "n": 64,
+        "trials": 24,
+        "mean_bucket_square_sum_div_n2": 2.0208333333333335,
+        "proved_expected_square_sum_upper_bound_div_n2": 2.030517578125,
+        "mean_repair_comparisons_div_n2": 0.4545491536458333,
+        "largest_bucket_seen": 9
+      },
+      {
+        "n": 128,
+        "trials": 24,
+        "mean_bucket_square_sum_div_n2": 2.0089213053385415,
+        "proved_expected_square_sum_upper_bound_div_n2": 2.01544189453125,
+        "mean_repair_comparisons_div_n2": 0.45033009847005206,
+        "largest_bucket_seen": 8
+      }
+    ]
+  }
+}

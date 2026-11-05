@@ -1,0 +1,94 @@
+{
+  "verification": {
+    "exhaustive_margin_trials": 3477,
+    "accepted_exact_orders": 120,
+    "nonuniform_positive_margin_checks": 39,
+    "exact_cubic_reversal_and_two_piece_checks": 60,
+    "no_three_term_progression_checks": 60
+  },
+  "diagnostics": {
+    "timings_recorded": false,
+    "rows": [
+      {
+        "n": 16,
+        "epsilon": "1/8",
+        "pair_reversals": 616,
+        "outputs": 256,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 710,
+        "cover_heap_slot_writes": 903
+      },
+      {
+        "n": 16,
+        "epsilon": "1/1000000000000",
+        "pair_reversals": 616,
+        "outputs": 256,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 710,
+        "cover_heap_slot_writes": 903
+      },
+      {
+        "n": 32,
+        "epsilon": "1/8",
+        "pair_reversals": 5200,
+        "outputs": 1024,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 2150,
+        "cover_heap_slot_writes": 3847
+      },
+      {
+        "n": 32,
+        "epsilon": "1/1000000000000",
+        "pair_reversals": 5200,
+        "outputs": 1024,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 2150,
+        "cover_heap_slot_writes": 3847
+      },
+      {
+        "n": 64,
+        "epsilon": "1/8",
+        "pair_reversals": 42656,
+        "outputs": 4096,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 6774,
+        "cover_heap_slot_writes": 15879
+      },
+      {
+        "n": 64,
+        "epsilon": "1/1000000000000",
+        "pair_reversals": 42656,
+        "outputs": 4096,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 6774,
+        "cover_heap_slot_writes": 15879
+      },
+      {
+        "n": 128,
+        "epsilon": "1/8",
+        "pair_reversals": 345408,
+        "outputs": 16384,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 22582,
+        "cover_heap_slot_writes": 64519
+      },
+      {
+        "n": 128,
+        "epsilon": "1/1000000000000",
+        "pair_reversals": 345408,
+        "outputs": 16384,
+        "cover_pieces": 2,
+        "cover_source": "periodic_gaps",
+        "cover_value_comparisons": 22582,
+        "cover_heap_slot_writes": 64519
+      }
+    ]
+  }
+}

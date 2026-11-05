@@ -1,0 +1,172 @@
+# Project memory: heap-level-inversions
+
+## What this is
+
+Research notes, a manuscript, and standard-library Python on the cross-level
+inversion count I of a uniformly labelled perfect binary heap. The candidate
+main result is the law of I: mean c n^2 - beta n + lower order, variance
+limit Var(I)/n^3 -> v, a CLT, and a bounded-height-weight extension.
+`paper/heap-inversions.tex` is the consolidated statement; `notes/` holds the
+arguments; every claim-bearing note pairs with a script and a `results/*.json`.
+
+## Conventions
+
+- Python 3.10+, standard library only. Every script has `--verify`; the README
+  lists the full reproduction set. Run all of it before claiming the tree is
+  consistent. `python3 review_checks.py --verify` runs the independent checks
+  from the adversarial review.
+- Status vocabulary is strict and must never be upgraded in prose: proved,
+  certified (interval arithmetic plus a proved error bound), exact finite
+  data, Monte Carlo evidence, conjecture. Floats are uncertified and are
+  labelled so in the JSON.
+- The PDF in `paper/` is committed and must be rebuilt with `paper/build.sh`
+  whenever the tex changes. The build must be warning-free.
+- Do not commit unless asked. Scratch work goes in the session scratchpad.
+
+## Review standard (set by the owner, 2026-11-04)
+
+Reviews of this project are adversarial and skeptical by default, not
+confirmatory. That means:
+
+- Rederive every displayed constant and inequality by hand; do not accept a
+  lemma because its script passes.
+- Recompute key claims with code written independently of the project's
+  machinery (brute force, a different sampler, a different formula).
+- Treat the project's `--verify` suites as part of the object under review.
+- Separate three questions: is it correct, is it sharp, is it new. Report
+  loose bounds and understated results, not only errors.
+- Attack the framing too: motivation, literature coverage, what a referee at
+  a specialist journal would object to.
+- State plainly what could not be verified.
+
+Write each review pass as its own file in `notes/adversarial-review/` on
+main, never on the reviewed branch: name it `<date>-<short-hash>.md` for a
+main commit and `<date>-<short-hash>-<branch>.md` for any other branch, with
+a header table recording the exact commit reviewed, the branch, the commit
+range covered, how it was reviewed (local checkout or detached worktree),
+and a one-paragraph verdict. Tag the reviewed commit `review/pass-<k>-<hash>`
+and push the tag. If a reviewed branch is later rebased, re-pin the pass
+with a dated line only after checking that the reviewed paths are unchanged
+against the tag; otherwise the new head gets a new pass. Rank findings
+with the ones that change the paper's statements first. Never edit a past
+pass; append a dated correction that names the later pass. Add a row to
+`notes/adversarial-review/README.md`. Independent code goes in
+`review_checks.py`.
+
+## Repository architecture: two tracks, one repo (set by the owner, 2026-11-04)
+
+The owner keeps the X+Y sumset exploration in this repository. It must not
+cost the heap paper a single minute of a referee's time. Rules:
+
+- **Two surfaces.** `README.md` is the paper's front door: heap statement,
+  heap notes table, and a reproduction block containing only the commands
+  that back the paper. The sumset track gets one short section at the end
+  with a single link to its index note and its own reproduction block.
+  `paper/review-request.md` never mentions the sumset track.
+- **Directory separation.** New sumset work goes under `xy/`: `xy/README.md`
+  (the track index with a one-line status per question), `xy/notes/`,
+  `xy/results/`, and the scripts as `xy/*.py` importing each other
+  relatively. Existing `sumset_*` files move there in one dedicated commit
+  that touches nothing else and updates the README paths. Until that commit
+  lands, the `sumset_` prefix is the separation and no sumset file may
+  live in `notes/` without the prefix.
+- **Claim firewall.** `paper/` and heap notes never cite sumset notes.
+  Sumset notes may cite heap notes only for history. `notes/research-map.md`
+  states the independence in one sentence and links to `xy/README.md`
+  instead of listing sumset rows in the heap table.
+- **One note per question.** A sumset question gets one note that is
+  rewritten as it progresses, with a `Status:` line at the top (proved on
+  class X / restricted / open / closed negative). No "continuation" chains;
+  when a later note supersedes an earlier one, fold the earlier one in and
+  delete it. Obstructions that are tautologies get one sentence.
+- **Same conventions, enforced.** Every sumset script takes `--verify` via
+  argparse and exits nonzero on failure; `validate_artifacts.py` covers
+  `xy/results/` too. The status vocabulary and the adversarial review
+  standard apply unchanged; a pass that covers sumset commits says so in
+  its header and verdict.
+- **Commit hygiene.** Prefix sumset commits `xy:` and paper-affecting
+  commits `paper:` or `heap:`. One track per commit. A commit that touches
+  both `paper/` and `xy/` is wrong by construction.
+- **Growth check before adding.** A new sumset note must answer, in its
+  status line, what a referee could evaluate in it. If the answer is "a
+  charged implementation of a known method", it is a script docstring, not
+  a note.
+
+## Standing findings from the 2026-11-04–05 reviews
+
+One file per reviewed commit in `notes/adversarial-review/` (index in its
+README): pass 1 at 714f3ef (proof chain, three understated results, referee
+list); pass 2 at 93a4571 (additions verified, my K-growth remark corrected);
+pass 3 at fd1451e (Floyd uniformity, kappa q-product, a_h to h=32; my
+first-pass miss on the Floyd sentence acknowledged); pass 4 at 56091af
+(sumset track: correct, nothing new, coherence and citation findings); pass 5
+at 7517fae (four more sumset commits, one elementary theorem, b_h plan in its
+Section 11.3); pass 6 at e704ee0 on branch research/loh-repair (swap repair to
+a layer-ordered heap: S = M - C_max, LLN, certified s, closed forms; plus an
+uncommitted summary claiming eta, C_D, C_S); pass 7 at 9bd7199 (xy restructuring
+done; monotone-gap, lattice and quadratic-axis theorems correct); pass 8 at
+253f682 on research/loh-repair-proof-audit (s = delta proved; D_h expansion
+proved up to one unwritten estimate); pass 9 at 33b52b4 on the same branch
+(E(S_h - D_h) -> tau proved; linear repair algorithm exactly optimal through
+height 4); pass 10 at a8ce14b (xy certificate discovery, classical, correct).
+Pass 11 at 6abc322 (LOH branch: Section 2 estimate written, D_h and S_h
+expansions now proved); pass 12 at 36a035a (xy unordered orbit recognition at
+supplied scale, correct, elementary).
+A self-review of 36a035a by the authoring session (file 2026-11-05-36a035a.md,
+listed as S1) is not an independent pass; the independent review of 36a035a is
+pass 12 (file 2026-11-05-36a035a-independent.md).
+
+- Proof chain of the main theorem checks out line by line, including the
+  additions at 93a4571: the kappa log n mean term, positivity iff the array is
+  nonzero, the n^{-1/9} rate, and the bifurcating-Markov-chain embedding
+  (Theorem 3.1 of Bitseki Penda and Delmas was read in the original).
+- Independent evidence: exact means to 32,767 nodes give remainder increments
+  converging to 0.20305 per level, matching the certified kappa computed from
+  the density integral; the BFS total inversion count is not the q-hook
+  statistic (degree 9 against 11 at n=7).
+- Still open: Lemma 4 should say "unordered" pairs and be expanded; the fact
+  that v is 97 percent determined by block height 4 is unused as motivation;
+  the 2,000-sample Monte Carlo is noise; incomplete shapes; the second-order
+  variance coefficient remains a conjecture.
+- The sumset track now lives under xy/ with the architecture rules applied
+  (checked in pass 7). Its evaluable statements: O(n^2) for one arithmetic
+  axis; O(n^2 log(W+1)) for one monotone-gap axis with chord overlap W;
+  O(n^2) for one axis of polynomially bounded integers plus a drift alpha j,
+  with bounded integer indexing. All correct. The presentation, note-splitting
+  and citation defects identified in pass 7 were fixed subsequently; the
+  literature assessment still establishes no novelty. Pattern to resist:
+  proposing a hardness family and then discovering it is integer-structured.
+- X+Y follow-up: pass-7 presentation/citation fixes landed, followed by
+  ordered unknown-scale discovery in O_p(n log n), and unordered known-scale
+  discovery plus full sorting in O_p(n^2). Pass 9 checks the latter by hand
+  and with 10,263 independent rotation cases and 251 exhaustive permutation
+  multisets. Both detectors relax the original coordinate bound. Jointly
+  unknown scale and ordering remain open, as does novelty. The exact real
+  RAM includes bounded integer indexing; no arbitrary real floor is assumed.
+  Pass 9 is self-review, not external review. Its exact commit/tree are pinned;
+  the remote review tag is outstanding because the connector lacks tag writes.
+- LOH swap-repair (research/loh-repair-proof-audit, with research/loh-repair
+  fast-forwarded to the same head): s = delta is PROVED (transport-sign.md, pass 8).
+  E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
+  unconditionally. E D_h = delta n - eta h + C_D + o(1) is PROVED after 6abc322
+  wrote the Section 2 estimate |eta_r - eta| <= 3100 * 2^-r (pass 11; true gap
+  about 0.11 * 2^-r), hence E S_h = delta n - eta h + C_S + o(1) with
+  C_S = C_D + tau is PROVED. eta certified to 30 digits;
+  C_D = -0.461344497786 uncertified; tau has NO certified digits (the proof's
+  bound is of order 10^50) and tau ~ 2.36 is Monte Carlo. The greedy planner
+  in linear_repair.py has E(R_h - S_h) = 0 exactly for h <= 4 (my ideal DP);
+  exact finite values E(S_h - D_h) = 0, 0, 2/429, 39597959/756197910. Open
+  research questions remain certification of tau and the algorithm's optimality
+  beyond height 4. The remaining-sum conditioning and coarse-cancellation
+  sentences from pass 9 are now explicit (bounds unchanged), and the status
+  table records the exact zero algorithm gaps through h=4. The exhaustive
+  executable word test asserts optimality through 15 nodes. The first-event
+  line of transport-sign.md was fixed in 6abc322. The LOH branches now include
+  main at d1508bb and its xy restructuring via a history-preserving merge;
+  main itself is unchanged. Reviewed commits retain their original identities.
+- Second-order coefficient: computing b_h past h=8 needs a height-indexed
+  four-path race (plan in review Section 11.3); the proof obligation is a
+  geometric tail bound in the LCA height, not written anywhere yet.
+- `review_checks.py` reruns the independent checks, including the sumset
+  ones (Mundhra slack identity, exact bucket occupancy, repair with
+  clipping).

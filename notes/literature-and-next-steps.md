@@ -66,7 +66,7 @@ and [positivity for every nonzero real array](signed-positivity.md).
 
 ## X+Y outcome
 
-The [completed investigation](xy-investigation.md) implements four known methods,
+The completed selection comparison implements four known methods,
 checks correctness, records timings, and proves that rooted subtree symmetries
 preserve abstract best-first product-heap work (with the stated tie convention).
 There is no resulting speedup. Serang's LOH method already achieves O(n+k) for

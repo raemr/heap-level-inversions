@@ -145,7 +145,7 @@ def verify():
         assert downward(matrix) <= len(swaps) <= downward(matrix)+defect(matrix)
         if exact:
             optimum = distance_from_matrix(tuple(x for row in matrix for x in row))
-            assert optimum <= len(swaps)
+            assert optimum == len(swaps), (values, optimum, len(swaps))
 
     for h in range(4):
         for word, _ in perfect_words(h):
@@ -159,6 +159,7 @@ def verify():
             check(values)
             count += 1
     return {'executed_repairs': count, 'exhaustive_depth_words_through_n': 15,
+            'exact_optimality_through_n': 15,
             'random_heaps_through_n': 8191, 'seed': 78392,
             'status': 'finite correctness checks; asymptotic claims rely on the proof'}
 
