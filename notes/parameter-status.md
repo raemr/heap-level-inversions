@@ -33,6 +33,18 @@ asymptotic statement is
 
 $$E I_h=cn^2-\beta n+\kappa\log_2 n+O(1),\quad n=2^{h+1}-1.$$
 
+## Recurrence versus closed form
+
+The constants above are asymptotic moment coefficients, not parameters that
+specify the full generating function of I. That finite polynomial is computed
+by the frontier recurrence. The finite mean also has an explicit sum-of-products
+formula, so its exact definition does not require recursion. See the
+[closed-form status and rank formulas](closed-form-status.md) for the precise
+distinction, the equivalent q-gamma expression
+kappa=sqrt(3)/(6*Gamma_(1/4)(1/2)), and new finite rank-distribution formulas.
+No compact closed forms for c, beta, v or the separate swap constant s have
+been established by this investigation.
+
 ## Which earlier statement is sharpened?
 
 Within this project, the stages were a leading quadratic asymptotic, a linear

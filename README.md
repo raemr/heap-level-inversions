@@ -139,12 +139,17 @@ novelty is not established, and the LP numerical outputs are not certified. The
 actual swap coefficient as 0.174300579922 < s < 0.174300579981 using exact
 interval arithmetic and explicit cycle witnesses.
 
-Additional checks (the first three use only the standard library):
+The [closed-form status note](notes/closed-form-status.md) distinguishes the
+full generating-function recurrence from explicit formulas for its moments.
+It also derives nonrecursive node-rank distributions and level-misplacement means.
+
+Additional checks (the first four use only the standard library):
 
 ```sh
 python3 arbitrary_swaps.py --max-height 5 --output results/arbitrary-swaps.json
 python3 maximum_inversions.py --verify
 python3 repair_certificate.py --verify
+python3 closed_forms.py --verify
 # Optional numerical exploration: requires NumPy and SciPy.
 python3 repair_limit.py --verify
 ```
