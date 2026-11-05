@@ -162,12 +162,11 @@ level misplacements and their cycles. The exact reduction is standard prior
 art. The concrete counterexamples and finite uniform-heap statistics are useful
 project-specific findings; priority for those statistics is not established.
 
-The promising next mathematical problem is the limiting random level-transport
-matrix, followed by its maximum-cycle functional: can S/n be proved to converge,
-and can its limit and fluctuations be computed? First establish concentration
-or a law of large numbers for matrix entries. Computing E[M] is a simpler first
-target, since M already sandwiches S within a factor two. This is a proposed
-research program, not a theorem proved by the current experiment.
+The subsequent [repair-limit note](repair-limit.md) supplies a newly derived
+proof that S_h/n converges in probability and L1 to a positive constant, using
+the limiting level-transport matrix and fractional cycle programs. That proof
+requires independent review; it is separate from the finite computations here.
+The next targets are certified evaluation of the limit and the fluctuations.
 
 An alternative question is whether requiring the heap condition after every
 arbitrary swap changes the optimum. This investigation does NOT settle that
