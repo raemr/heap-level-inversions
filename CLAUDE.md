@@ -214,6 +214,9 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   multiplication exponent, not a sorting improvement. Keep the construction
   and realizable-word decoding obligations separate. See structured repair
   Sections 6-9; novelty remains unestablished.
+  Self-review S6 at 41d74eb rederives the rank identity and reduction and
+  checks all 2,520 balanced two-color words by direct pair enumeration.
+  It is author-only, not independent review, and carries no tag.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),

@@ -1706,6 +1706,64 @@ def loh_excess_characterization_check(h=8, samples=300, seed=4250):
     return {'agree': agree, 'skipped': skipped}
 
 
+def gap_aggregation_checks():
+    """S6 self-review: direct pair enumeration and bitset matrix products."""
+    from itertools import product
+    from xy.sumset_gap_aggregation import precedence_counts, rank_via_gaps, matrix_words
+
+    def pairs(word, n):
+        out = [[0]*n for _ in range(n)]
+        for a in range(len(word)):
+            for b in range(a+1, len(word)):
+                if word[a][0] == 1 and word[b][0] == 0:
+                    out[word[b][1]][word[a][1]] += 1
+        return out
+
+    def words(prefix, remaining):
+        if not any(remaining):
+            yield prefix
+            return
+        for letter, count in enumerate(remaining):
+            if count:
+                rest = list(remaining)
+                rest[letter] -= 1
+                yield from words(prefix+[(letter//2, letter % 2)], rest)
+
+    total = 0
+    for word in words([], [2, 2, 2, 2]):
+        expected = pairs(word, 2)
+        assert precedence_counts(word, 2)[0] == expected
+        assert precedence_counts(word, 2, sparse=True)[0] == expected
+        total += 1
+    assert total == 2520
+    rng = random.Random(1861)
+    ranks_checked = 0
+    for n in range(1, 6):
+        cases = [([0]*n, [0]*n)]
+        cases += [([Fraction(rng.randrange(-3, 4), 7) for _ in range(n)],
+                   [Fraction(rng.randrange(-3, 4), 3) for _ in range(n)]) for _ in range(20)]
+        for x, y in cases:
+            expected = [[sum((x[k]+y[l], k, l) < (x[i]+y[j], i, j)
+                             for k, l in product(range(n), repeat=2))
+                         for j in range(n)] for i in range(n)]
+            actual, work = rank_via_gaps(x, y, sparse=True)
+            assert actual == expected
+            assert work['scalar_additions'] >= n*n*(n-1)//2
+            ranks_checked += 1
+    matrices = [[list(bits[:2]), list(bits[2:])] for bits in product((0, 1), repeat=4)]
+    products_checked = 0
+    for a, b in product(matrices, repeat=2):
+        plus, minus = matrix_words(a, b)
+        cp, cm = pairs(plus, 2), pairs(minus, 2)
+        row_bits = [sum(value << k for k, value in enumerate(row)) for row in a]
+        col_bits = [sum(b[k][j] << k for k in range(2)) for j in range(2)]
+        expected = [[(left & right).bit_count() for right in col_bits] for left in row_bits]
+        assert [[cp[i][j]-cm[i][j] for j in range(2)] for i in range(2)] == expected
+        products_checked += 1
+    return dict(all_balanced_two_color_words=total, direct_rank_tables=ranks_checked,
+                exhaustive_binary_bitset_products=products_checked, author_self_review=True)
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1757,6 +1815,7 @@ def verify():
     bounded = bounded_relation_checks()
     transforms = order_transformation_checks()
     transforms['block_certificates'] = block_certificate_checks()
+    transforms['gap_aggregation'] = gap_aggregation_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
             'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
