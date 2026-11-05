@@ -282,6 +282,13 @@ of H_n, so that substitution does not yield a free distribution-free oracle.
 
 ## 7. Evidence and next question
 
+The subsequent [ordered-bucket repair note](sumset-bucket-repair.md) establishes
+expected quadratic full sorting for bounded-density random inputs with
+unit-cost floor. It bypasses global rank prediction by controlling local
+bucket crowding. Thus the projection residual does not obstruct quadratic
+sorting in that stronger, distributional model.
+
+
 `sumset_projection.py --verify` compares the sweep with the direct formula
 using Fractions, exhausts small discrete probability spaces to check the
 projection variance and orthogonality independently, and checks the exact
