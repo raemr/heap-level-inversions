@@ -615,16 +615,16 @@ Resolving this self-selected example establishes the restricted theorem,
 not progress in the worst-case complexity of unrestricted real X+Y sorting.
 The stronger representation statement is what a reviewer should assess.
 
-For fixed n and p, even allowing permutation, translation and positive
-scaling, these axes lie in a finite union of subspaces spanned by
-(1,A,(0,...,n-1)), of dimension at most three; hence they have measure zero
+For the drift subclass, fixed n and p, and even allowing permutation,
+translation and positive scaling, the axes lie in a finite union of subspaces
+spanned by (1,A,(0,...,n-1)), of dimension at most three. The general rank-two
+class instead uses the finite collection (1,A,B). Both have measure zero
 in R^n for n>3. This is a scope observation, not a computational lower bound,
 and does not rule out transformations that preserve order without preserving
 the original values.
 
-Section 6 removes the requirement that the representation be handed to the
-algorithm in a useful order; Section 7 removes that ordering assumption
-when d is supplied. Neither changes the finite-dimensional scope observation
+Section 6 discovers the representation in a supplied useful order; Section 7
+recovers that order when d is supplied. Neither changes the finite-dimensional scope observation
 above or provides robustness to noise. Sorting Y first may destroy the
 linear-drift relation needed by Section 6. Recovering a suitable scale and
 permutation jointly within a quadratic budget remains open here.
