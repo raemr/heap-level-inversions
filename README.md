@@ -98,6 +98,7 @@ branching investigations, classical connections, and later corrections.
 | Arbitrary X plus one arithmetic progression in quadratic total time | [Reusable remainder order](notes/sumset-one-progression.md) |
 | Full sorting in O(n^2 log(r+1)) for r discovered arithmetic pieces | [Progression covers](notes/sumset-progression-cover.md) |
 | Perturbation margins, cubic pair reversals and exact-cover limitations | [Stability and obstructions](notes/sumset-progression-stability.md) |
+| Monotone-gap repair in O(n^2 log(W+1)); quadratic for bounded chord error in step units | [Nonperiodic shared order](notes/sumset-monotone-gaps.md) |
 
 ## Reproduce
 
@@ -135,6 +136,7 @@ python3 sumset_adaptive_runs.py
 python3 sumset_one_progression.py
 python3 sumset_progression_cover.py
 python3 sumset_progression_stability.py
+python3 sumset_monotone_gaps.py
 python3 validate_artifacts.py
 ```
 

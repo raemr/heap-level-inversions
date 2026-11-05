@@ -117,6 +117,12 @@ This closes small amplitude or smoothness alone as a route to constant-size
 does not rule out approximate covers, margin certificates, richer shared
 order, or a faster way to combine many pieces.
 
+The subsequent [monotone-gap construction](sumset-monotone-gaps.md) now sorts
+this entire smooth family with arbitrary X in O(n^2), by allowing the shared
+order to change and merging at most two live reference levels. Thus the
+linear exact-cover lower bound remains valid, but it is not an unresolved
+sorting obstruction for this particular family.
+
 ## 4. Verification and implications
 
 Run `python3 sumset_progression_stability.py` to regenerate
@@ -139,6 +145,7 @@ is unnecessary, not a timing benchmark.
 The resulting research boundaries are concrete: a certified margin is enough
 for zero repair; periodic perturbations admit a constant-piece method even
 when pairwise repair is cubic; and smooth tiny perturbations can force a
-linear number of exact pieces. A general extension needs a bound on the
-cost of a richer shared-order representation, not merely on error amplitude
-or exact piece count.
+linear number of exact pieces. The monotone-gap continuation supplies the
+richer shared-order bound for convex and concave perturbations with bounded
+normalized chord error. Extending to large overlap or general nonmonotone
+perturbations still needs additional structure.

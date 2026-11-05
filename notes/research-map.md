@@ -33,6 +33,7 @@ its checks pass. That does not establish independent review or novelty.
 | One arithmetic X+Y axis | Arbitrary exact X; sorted Y is an arithmetic progression; no real floor | Deterministic O(n^2) full sorting, with charged quotient searches and reusable remainder order | [One progression](sumset-one-progression.md) |
 | Arithmetic-piece X+Y sorting | Arbitrary X; r verified disjoint progression pieces of Y; no real floor | O(n^2 log(r+1)) including discovery for two implemented cover schemes and all merging; constant-period sorted gap patterns give quadratic sorting | [Progression covers](sumset-progression-cover.md) |
 | Perturbed progression order | Supplied reference step; exact real comparisons | Margin certificate for unchanged order; tiny errors may cause cubic pair reversals or force ceil(n/2) exact pieces | [Stability and obstructions](sumset-progression-stability.md) |
+| Monotone-gap X+Y sorting | Arbitrary X; convex or concave sorted Y; no real floor | O(n^2 log(W+1)), where W=1+ceil(chord-error oscillation/endpoint step); bounded W gives quadratic full sorting even without long exact pieces | [Nonperiodic shared order](sumset-monotone-gaps.md) |
 
 ## Dependency and separation
 
@@ -61,6 +62,8 @@ replaced by efficient comparisons and additive identities; this is open here.
 | “Quadratic certified sorting” versus “no general quadratic algorithm” | The deterministic certificate is sufficient and can fail. Its fallback retains an O(n^2 log n) upper bound. |
 | “Tiny errors cause cubic reversals” versus “periodic errors sort quadratically” | The cubic count obstructs processing each pair reversal or adjacent swap; an arithmetic-piece algorithm avoids that work. |
 | “Small perturbation” versus “small exact arithmetic cover” | These are different properties: a tiny quadratic perturbation can have no three-term arithmetic subsequence. |
+| “Linear exact-cover count” versus “quadratic sorting of smooth perturbations” | Monotone-gap repair uses evolving shared order and bounded overlap, so it does not need a small exact cover. |
+| “Quadratic within-level repair” versus “logarithmic full-sorting overhead” | Global merging costs O(n^2 log(W+1)); broad curvature can make W linear in n. |
 | “Order-n rank residual” versus “linear repair in N=n^2” | Global rank displacement and local bucket occupancy are different measures. Only the generic rank-repair upper bound retains the logarithm. |
 | “Additive predictors are optimal” versus “better algorithms may exist” | Optimality is for fixed-threshold MSE within predictors A(X)+B(Y)+constant, not all sorting algorithms. |
 | “CDF convergence” versus “heap Kolmogorov CLT rate” | The former concerns numerical Cartesian sums, the latter the law of a heap-inversion count. |
@@ -122,7 +125,12 @@ pieces gives quadratic sorting. [Stability](sumset-progression-stability.md)
 adds a supplied-step margin certificate and two explicit obstructions: tiny
 alternating errors cause cubic pair reversals but need only two pieces;
 tiny smooth quadratic errors force ceil(n/2) exact pieces in every cover.
-The remaining target is richer shared order or approximate-piece repair
-with total discovery/maintenance bounded, rather than processing every
-reversal or assuming a small exact cover. General quadratic full sorting
-is still unestablished here.
+[Monotone-gap repair](sumset-monotone-gaps.md) now resolves that tiny smooth
+family for arbitrary X in O(n^2). It applies the classical bounded-inversions
+row-sorting method of Kravets–Park to changing reference levels, then bounds
+their merge by the normalized chord error W. The full bound is
+O(n^2 log(W+1)), with discovery and maintenance included; broad convexity
+alone does not remove the logarithm. The remaining targets are merging many
+overlapping levels using additive structure, and representing nonmonotone
+perturbations without processing each reversal. General quadratic full
+sorting is still unestablished here.
