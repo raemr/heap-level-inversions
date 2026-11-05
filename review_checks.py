@@ -443,6 +443,59 @@ def loh_dst_tau(k):
     return tau
 
 
+# ---- Monotone-gap sorting (xy track, 9bd7199), independent of xy/ code ----
+
+def monotone_gap_structure(trials=300, seed=20261105):
+    """Independent check of two lemmas behind the O(n^2 log(W+1)) monotone-gap
+    bound: for convex sorted Y, each pair of rows changes relative order at
+    most once over their common reference levels; and the number of levels that
+    still hold an unemitted entry after level l never exceeds W = 1+ceil(E/d)."""
+    import random
+    from math import ceil
+    rng = random.Random(seed)
+    worst_live, checks = 0, 0
+    for _ in range(trials):
+        n = rng.randint(2, 7)
+        gaps = sorted(Fraction(rng.randint(0, 6), rng.randint(1, 3)) for _ in range(n - 1))
+        y = [Fraction(0)]
+        for g in gaps:
+            y.append(y[-1] + g)
+        x = sorted(Fraction(rng.randint(-20, 20), rng.randint(1, 4)) for _ in range(n))
+        if y[-1] == y[0]:
+            continue
+        d = (y[-1] - y[0]) / (n - 1)
+        e = [y[j] - y[0] - j * d for j in range(n)]
+        W = 1 + ceil((max(e) - min(e)) / d)
+        # one cluster suffices for the lemma: force X into [0, n*d) span-wise
+        x = [v - x[0] for v in x]
+        x = [v % (n * d) for v in x]
+        x.sort()
+        q = [int(v // d) for v in x]                 # oracle floor, allowed in a checker
+        levels = {}
+        for i in range(n):
+            for j in range(n):
+                levels.setdefault(q[i] + j, []).append((x[i] + y[j], i, j))
+        # single crossing
+        for i in range(n):
+            for k in range(i + 1, n):
+                common = [l for l in levels if 0 <= l - q[i] < n and 0 <= l - q[k] < n]
+                signs = []
+                for l in sorted(common):
+                    a, b = (x[i] + y[l - q[i]], i), (x[k] + y[l - q[k]], k)
+                    signs.append(a < b)
+                assert sum(s1 != s2 for s1, s2 in zip(signs, signs[1:])) <= 1
+                checks += 1
+        # live levels under the uniform emission rule
+        C = y[0] + min(e)
+        for l in sorted(levels):
+            threshold = C + (l + 1) * d
+            live = sum(1 for m, entries in levels.items() if m <= l
+                       and any(v >= threshold for v, _, _ in entries))
+            assert live <= W
+            worst_live = max(worst_live, live)
+    return {'pair_crossing_checks': checks, 'max_live_levels_seen': worst_live}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -463,8 +516,10 @@ def verify():
     assert -0.2225 < movers[-1]['increment'] < -0.2205
     fifteen = loh_excess_fifteen()
     assert fifteen['E_excess'] == '2/429'
+    mono = monotone_gap_structure()
+    assert mono['pair_crossing_checks'] > 1000
     assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
-    return {'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+    return {'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}
