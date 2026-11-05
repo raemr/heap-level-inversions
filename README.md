@@ -1,5 +1,10 @@
 # Cross-level inversions in random heaps
 
+Start with the [research map and claim boundaries](notes/research-map.md) for
+the separate heap, selection, rank-prediction and full-sorting tracks. The
+expected quadratic bucket result assumes random inputs and unit-cost floor;
+arbitrary-real comparison-model full sorting remains open in this project.
+
 A min-heap orders ancestors before descendants but leaves much of its rank
 order unspecified. This project studies the remaining disorder *between tree
 levels*, under uniform valid labeling of a fixed tree. For distinct labels,
@@ -86,6 +91,7 @@ branching investigations, classical connections, and later corrections.
 | Full sumset sorting: rank repair and a restricted sketch obstruction | [Rank certificates](notes/sumset-rank-certificates.md) |
 | Random-input sumsets: uniform rank-error bounds and quadratic prediction | [Two-sample projection](notes/sumset-projection.md) |
 | Expected quadratic full sorting with bounded densities and floor | [Ordered bucket repair](notes/sumset-bucket-repair.md) |
+| Arbitrary-real sorting: charged threshold construction and classification | [Comparison-only buckets](notes/sumset-comparison-buckets.md) |
 
 ## Reproduce
 
@@ -116,6 +122,7 @@ python3 xy_selection.py --verify
 python3 sumset_ranks.py --verify
 python3 sumset_projection.py --verify
 python3 sumset_buckets.py
+python3 sumset_partition.py
 python3 validate_artifacts.py
 ```
 

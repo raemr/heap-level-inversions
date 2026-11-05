@@ -129,3 +129,8 @@ on bucket sort. [Bercea and Even, Upper Tail Analysis of Bucket Sort and Random
 Tries (2020)](https://arxiv.org/abs/2002.10499) studies the standard independent
 key setting. The elementary dependence calculation above is supplied in full;
 no priority or novelty claim is made for this specialization.
+
+The [comparison-only continuation](sumset-comparison-buckets.md) gives an
+explicit threshold-classification cost and identifies the two remaining
+batching/repair questions. See the [research map](research-map.md) for how
+this direction fits the heap and rank-prediction tracks.
