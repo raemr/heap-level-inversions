@@ -1144,6 +1144,63 @@ def xy_unordered_orbit(trials=300, seed=7):
     return {'promised_accepted': promised, 'brute_force_agreements': agree, 'trap_rejected': True}
 
 
+def rank_two_reduction_checks():
+    """Self-review S2: production recovery tested with a new exhaustive oracle.
+
+    The oracle below knows no hidden coordinates and imports no production
+    relation helper. It enumerates rational relations, so its work is not
+    evidence for the fast arbitrary-real oracle assumed by the theorem.
+    This tests the implementation; it is not an independent reviewer.
+    """
+    from xy.sumset_rank_two_discovery import run_with_oracle
+    calls = probes = cases = 0
+
+    def exhaustive(values, bound):
+        nonlocal calls, probes
+        calls += 1
+        # Test inputs and their affine differences are rational. Extracting
+        # these exact fractions is verification only, not a RAM primitive.
+        assert all(v.b == 0 for v in values)
+        u, v, w = [z.a for z in values]
+        if w == 0:
+            return (0, 0, 1)
+        for first in range(-bound, bound+1):
+            for second in range(-bound, bound+1):
+                probes += 1
+                third = -(first*u+second*v)/w
+                if third.denominator == 1 and abs(third) <= bound:
+                    answer = (first, second, int(third))
+                    if any(answer):
+                        return answer
+        return None
+
+    fine = Fraction(1, 10**40+7)
+    base = (Fraction(0), Fraction(2), 3*fine, 1+fine)
+    x = [Fraction(-3, 7), Fraction(0), Fraction(0), Fraction(10**50)]
+    for order in permutations(base):
+        result, counts = run_with_oracle(x, order, exhaustive, 1)
+        assert result is not None and counts['reason'] == 'rank_two_with_oracle'
+        expected = sorted((a+b, i, j) for i, a in enumerate(sorted(x))
+                          for j, b in enumerate(sorted(order)))
+        assert [(v.a, i, j) for v, i, j in result] == expected
+        assert all(v.b == 0 for v, _, _ in result)
+        assert counts['relation_calls'] == len(order)
+        cases += 1
+    # Unmodified PSLQ's first Hermite rounding is unbounded despite a
+    # norm-1 relation. Normalization of the input cancels in this ratio.
+    magnitudes = []
+    for bits in (8, 64, 256, 1024):
+        epsilon = Fraction(1, 2**bits)
+        ratio = -epsilon/(2*epsilon*epsilon)
+        assert ratio == -2**(bits-1)
+        assert -epsilon+epsilon == 0
+        magnitudes.append(bits-1)
+    return {'fine_rational_permutations': cases, 'exhaustive_oracle_calls': calls,
+            'enumerated_relation_pairs': probes,
+            'pslq_first_rounding_log2_magnitudes': magnitudes,
+            'fast_arbitrary_real_oracle_verified': False}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1185,7 +1242,8 @@ def verify():
     eta_tail = loh_eta_tail_estimate()
     assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
     orbit = xy_unordered_orbit()
-    return {'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
+    rank_two = rank_two_reduction_checks()
+    return {'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
             'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,

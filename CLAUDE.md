@@ -145,6 +145,17 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   RAM includes bounded integer indexing; no arbitrary real floor is assumed.
   S1 is self-review, not external review, and carries no tag. Independent
   pass 12 supplies a from-scratch reimplementation and confirms the theorem.
+- X+Y joint-recovery follow-up (2026-11-05): supplied general bounded rank-two
+  coordinates Y_i=t+g*A_i+h*B_i now sort in O_p(n^2). Recovery from values
+  reduces to n bounded three-number integer-relation queries plus
+  O_p(n log^2(n+1)) work; rational degeneracies and common denominators are
+  controlled. This is CONDITIONAL: no fast same-model arbitrary-real
+  relation primitive is implemented/proved. The test-only oracle inspects
+  Q2 coefficients or enumerates, and its cost is not counted. Self-review S2
+  at 0f55a6f checks the proof and a separate exhaustive rational oracle;
+  it is not independent review. Next target: audit/adapt existing HJLS/PSLQ
+  algorithms with bounded rounding, no added square-root primitive, and
+  rejection/intermediate-size guarantees. Novelty remains unestablished.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
