@@ -1,5 +1,10 @@
 # Generating functions, recurrences, and closed-form status
 
+**Update:** the former open sign condition and identity s=delta are now
+proved in [transport-sign](transport-sign.md), with a rational certificate.
+Statements below describing that identity as open record the earlier stage.
+The new proof awaits independent review.
+
 This note separates three objects that should not be conflated: the exact
 finite distribution of I, asymptotic coefficients describing its moments,
 and the separate arbitrary-swap repair statistic S. It also records two

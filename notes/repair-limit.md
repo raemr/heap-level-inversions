@@ -1,5 +1,10 @@
 # A law of large numbers for minimum arbitrary-swap repair
 
+**Update:** the former open sign condition and identity s=delta are now
+proved in [transport-sign](transport-sign.md), with a rational certificate.
+Statements below describing that identity as open record the earlier stage.
+The new proof awaits independent review.
+
 **Status:** newly derived research argument, with internal checks but no
 independent review or established novelty. The finite-color optimization
 machinery is existing colored-token-swapping theory. This note supplies a

@@ -158,6 +158,16 @@ python3 compact_mean.py --verify
 python3 repair_limit.py --verify
 ```
 
+## New repair proof audit
+
+The [transport-sign proof](notes/transport-sign.md) establishes s=delta using
+analytic bounds and 20 certified inequalities. This new argument is not yet
+independently reviewed. Reproduce with:
+
+```sh
+python3 transport_sign.py --verify
+```
+
 ## Status
 
 These are research notes prepared with AI assistance. The arguments require
