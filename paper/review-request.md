@@ -116,3 +116,47 @@ the BMC authors' publication list
 version (https://arxiv.org/abs/2012.04741), and DLMF's Euler identity
 (https://dlmf.nist.gov/17.5.E1). This is a focused citation check, not a new
 novelty assessment or a substitute for the requested submission review.
+
+### Editorial revision after the manuscript read (November 5, 2026)
+
+The abstract and Theorem 1 now state the unit-weight logarithmic expansion,
+kappa product, quantitative Gaussian bound, and full positivity criterion.
+The introduction connects cross-level disorder to layer-ordered heaps with
+published selection references, distinguishes adjacent exchanges from arbitrary
+swaps, and collects scope limitations into one paragraph. The seven-node
+polynomials are in Appendix A. Appendix C restores the certified finite
+values a_32 approximately -0.03872 and b_8 approximately 0.04414, with no
+inference that either sequence converges.
+
+The stated four-significant-digit roundings were checked against the exact
+rational certificate endpoints, and increase of b_h over the computed heights
+2 through 8 was checked using disjoint certified intervals. LaTeX labels and
+references were checked, the complete README command list was rerun, and the
+rebuilt PDF was rendered for visual inspection and reproduced byte-for-byte
+without warnings. These are author reproduction checks, not a numbered or
+independent review pass. The submission pass, its ledger entry and tag, and
+the human read remain outstanding.
+
+The BMC and Defant references now use their published versions; the
+Billey-Swanson journal version was also located and substituted. Serang's
+published X+Y selection paper and the Cartesian-product-tree paper establish
+the LOH motivation. Pennington et al.'s construction preprint is explicitly
+labelled as such and cited alongside Pennington's deposited 2021 thesis;
+no journal version of that construction preprint was identified.
+
+### Candidate human reader after the submission pass
+
+Mark Huber (Claremont McKenna College) is a candidate for the probability and
+uniform-linear-extension aspects. His faculty profile lists computational
+probability and his paper on perfect sampling of linear extensions:
+https://www.cmc.edu/academic/faculty/profile/mark-huber.
+For combinatorial positioning, Andres R. Vindas Melendez (Harvey Mudd College)
+lists trees, q-analogues and posets among his research interests:
+https://math.hmc.edu/arvm/research/.
+
+Neither has been contacted or agreed to read this revision. After the
+submission pass, the initial request should be a bounded read of the main
+theorem and Section 3 with the notes closed, followed by an assessment of
+whether the projection argument is understandable from the paper and whether
+closer prior results need to be cited. This is an initial reading request,
+not a claim that either person has validated the manuscript.

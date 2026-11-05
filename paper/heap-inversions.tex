@@ -22,24 +22,24 @@
 \newcommand{\ind}{\mathbf 1}
 \title{Height-weighted inversions in uniformly labelled binary heaps}
 \author{Raem Rahman}
-\date{Working draft for submission review --- November 5, 2026}
+\date{November 5, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a uniformly chosen increasing labelling of a perfect binary tree, we study
-pairs whose label order disagrees with their depth order, excluding pairs at
-the same depth. More generally, each pair receives a fixed bounded real weight
-depending on the heights of its endpoints above the leaves. We derive a
-quadratic mean with linear and logarithmic corrections for unit weights and prove a variance limit on the
-cubic scale, together with finite-dimensional Gaussian limits. Every nonzero bounded real weight array gives strictly positive limiting
-variance. The variance
-coefficient is a monotone limit of block projections with an explicit
-geometric remainder. For unit weights, product formulas and directed rounding
-certify the mean and variance constants. An exact residual decomposition
-isolates the unresolved second-order variance problem. The additive Gaussian step is covered by existing bifurcating Markov chain
-theory after a homogeneous state-space embedding. The contributions under
-investigation are the heap-specific reduction, logarithmic mean term,
-nondegeneracy criterion, and effective coefficients.
+Let $I_h$ count cross-level inversions in a uniformly labelled perfect binary
+heap with $n=2^{h+1}-1$ vertices. We prove
+$\E I_h=cn^2-\beta n+\kappa\log_2 n+O(1)$ and
+$\Var(I_h)/n^3\to v>0$, and obtain a Gaussian limit for
+$(I_h-cn^2)/n^{3/2}$ with Kolmogorov error
+$O(n^{-1/9}(\log n)^{4/9})$.
+The logarithmic coefficient has the product formula
+$\kappa=\frac13\prod_{j\ge0}(1-2^{-(2j+1)})/(1-2^{-(2j+2)})$.
+For every fixed bounded real array of endpoint-height weights, we establish
+joint Gaussian limits; the limiting variance is positive exactly for nonzero
+arrays, and joint covariance is nonsingular exactly for linearly independent
+arrays. A reduction to additive block projections gives a monotone variance
+series with an explicit geometric remainder. Convergent coefficient formulas
+and interval arithmetic certify all four unit-weight constants.
 \end{abstract}
 
 \section{Model, question, and relation to prior work}
@@ -48,8 +48,7 @@ $n=2^{h+1}-1$ vertices. A heap is a bijection $A:T_h\to\{1,\ldots,n\}$ such that
 $A(u)<A(v)$ whenever $u$ is a proper ancestor of $v$. We choose $A$ uniformly
 among these bijections. This is a uniform linear extension of the ancestor
 partial order. Standard bottom-up Floyd heap construction on a uniform random
-permutation has exactly this output law \cite{floyd,doberkat}; the uniformity is not
-a claim about arbitrary heap update procedures.
+permutation has exactly this output law \cite{floyd,doberkat}.
 Write $r(u)=h-\operatorname{depth}(u)$ for height above the leaves.
 For a fixed array $w=(w_{rs}:r>s\ge0)$ with $B=\sup_{r>s}|w_{rs}|<\infty$, put
 \begin{equation}\label{eq:stat}
@@ -60,17 +59,27 @@ $I_h$ for unit weights. A heap only constrains ancestors and descendants;
 ordering whole levels is a strictly stronger requirement. The statistic $I_h$
 is zero exactly when every shallower level contains smaller labels than every
 deeper level, and otherwise counts the pairs violating that requirement.
-It therefore measures the depth disorder left by a uniform heap. The theorem
+With level sizes $1,2,4,\ldots,2^h$, its zero set is precisely the
+layer-ordered heaps of growth factor two. Layer-ordered heaps support
+selection on $X+Y$ \cite{serang} and on larger Cartesian sums \cite{lohcart};
+their construction is studied in \cite{lohconstruction,lohthesis}.
+Reading vertex depths in increasing label order gives a word whose inversion
+count is $I_h$. Thus $I_h$ measures cross-level disorder, or equivalently the
+minimum number of adjacent exchanges needed to put that word in layer order.
+The theorem
 quantifies both its typical size, of order $n^2$, and its fluctuations, of
 order $n^{3/2}$: normalized disorder becomes increasingly predictable even
-though the number of violating pairs grows quadratically.
+though the number of violating pairs grows quadratically. The fluctuations
+are strongly localized near the leaves: numerical evaluation of the block
+coefficients defined below gives $v_4/v\approx0.9707$, so the height-four
+projection captures about $97\%$ of the limiting variance. This ratio is a
+numerical illustration; the geometric remainder in Theorem~\ref{thm:main}
+provides the rigorous truncation bound.
 
 Weights distinguish where that disorder occurs: an array can isolate adjacent
 heights, discount large height gaps, or compare two collections of height
 pairs with opposite signs. The joint limit and strict positivity criterion
-show which such measurements have independent limiting directions. These
-are distributional statements, not estimates of heap-construction runtime;
-no algorithmic application of the inversion asymptotics is established.
+show which such measurements have independent limiting directions.
 
 Breadth-first readings of heaps as permutations already occur in
 Levin--Pudwell--Riehl--Sandberg \cite{levin} and Defant \cite{defant}.
@@ -78,16 +87,10 @@ Our unweighted statistic is the inversion count of that reading minus
 within-level inversions. Pair-weighted inversions, including restrictions
 to subsets of permutations, are an established framework \cite{degenhardt}.
 The tree hook formula and its forest refinements are classical \cite{bw}.
-Three distinct quantities must be separated: BFS total inversions, its
-cross-level part $I_h$, and the forest $q$-hook statistic. The subtraction
-identity above involves only the first two. BFS total inversions have degree
-9 at seven nodes, not degree 11. The distribution of $I_h$ is also not the
-ordinary forest $q$-hook quotient: at $n=7$
-its counting polynomial is $48+24q+8q^2$, with variance $9/20$, whereas
-$[7]_q!/([7]_q[3]_q^2)$ has degree $11$ and variance $23/4$.
-Thus the forest limit laws in \cite{billey} do not apply by identifying those
-two distributions. This does not exclude a different specialization of a
-more general theorem. The present draft makes no priority claim.
+BFS total inversions, their cross-level part, and the forest $q$-hook
+statistic have distinct distributions, as the seven-node calculation in
+Appendix~\ref{sec:finite} demonstrates. The forest limit laws in \cite{billey}
+therefore require a different connection to apply here.
 
 Bifurcating Markov chain CLTs \cite{guyon,bmc,bmcl2} and branching-particle
 $U$-statistics \cite{ou} provide closer probabilistic context than heap
@@ -96,15 +99,24 @@ projection in a homogeneous BMC and verifies the hypotheses of
 \cite[Theorem 3.1]{bmc}. Gaussianity of that projection is therefore an
 application of existing theory. The reduction of the heap pair statistic to
 its projection and the explicit refinements still require separate arguments.
-Biggins's branching-random-walk results \cite{biggins} include varying
-environments, so height dependence by itself is not a novelty distinction.
+Biggins's branching-random-walk results \cite{biggins} also treat varying
+environments.
 
 The proof uses independent exponential clocks, an Efron--Stein residual
 bound \cite{efron}, and classical order-two projection theory \cite{hoeffding}.
 The model-specific steps are the squared-resampling estimate, the uniform
 block approximation, and the coefficient calculations. All of these are
-proved below. Computational checks supplement rather than establish the
-asymptotic arguments.
+proved below.
+
+The results concern perfect binary trees and fixed bounded height arrays,
+with joint convergence for each finite collection of arrays. Extensions to
+incomplete trees, growing families, or unbounded weights require further
+analysis. The layer-order connection motivates the statistic; the present
+asymptotics do not give runtime bounds or an improvement to selection
+algorithms. In particular the adjacent-exchange interpretation differs from
+minimum repair by arbitrary swaps. Numerical certificates concern the stated
+coefficients and finite quantities; the second-order variance limit in
+Appendix~\ref{sec:second} remains open.
 
 \section{Main theorem and coefficient definitions}
 Set $\lambda_r=2^{r+1}-1$, $p_r=2^{-r-1}$, and
@@ -135,13 +147,20 @@ With $A_K\sim S_{K+1}$ independent of the block, put
 The expectation over $A_K$ is inside each $g$: $W_K$ depends only on block clocks.
 
 \begin{theorem}\label{thm:main}
-For every fixed bounded real array $w$,
-\begin{align}
- \E I_h(w)&=c(w)n^2-\beta(w)n+O(Bh),\label{eq:mean}\\
- \frac{\Var I_h(w)}{n^3}&\longrightarrow v(w),\qquad
- \frac{I_h(w)-c(w)n^2}{n^{3/2}}\xrightarrow{d}N(0,v(w)).\label{eq:clt}
-\end{align}
-Here $\beta(w)=2\sum_{K\ge0}2^K(c(w)-c_{K,K}(w))$ converges absolutely, and
+For every fixed bounded real array $w$, the following hold as $h\to\infty$.
+
+\textup{(i)} The mean satisfies
+\begin{equation}\label{eq:mean}
+ \E I_h(w)=c(w)n^2-\beta(w)n+O(Bh),
+\end{equation}
+where $\beta(w)=2\sum_{K\ge0}2^K(c(w)-c_{K,K}(w))$ converges absolutely.
+
+\textup{(ii)} The variance and normalized fluctuations satisfy
+\begin{equation}\label{eq:clt}
+ \frac{\Var I_h(w)}{n^3}\longrightarrow v(w),\qquad
+ \frac{I_h(w)-c(w)n^2}{n^{3/2}}\xrightarrow{d}N(0,v(w)).
+\end{equation}
+The block coefficients obey
 \begin{equation}\label{eq:tail}
  0\le v_K(w)\uparrow v(w)\le16B^2,\qquad
  v(w)-v_K(w)\le B^2\min\left\{
@@ -154,27 +173,32 @@ For any finite collection of bounded arrays, the normalized statistics in
  \Sigma_{ij}=\tfrac12\{v(w^{(i)}+w^{(j)})-v(w^{(i)})-v(w^{(j)})\}.
 \]
 This matrix is nonsingular exactly when the arrays are linearly independent.
+For $w\ne0$, the Kolmogorov distance satisfies
+\begin{equation}\label{eq:rate}
+ d_{\rm Kol}\left(\frac{I_h(w)-c(w)n^2}{n^{3/2}},N(0,v(w))\right)
+ =O_w\bigl(n^{-1/9}(\log n)^{4/9}\bigr).
+\end{equation}
+
+\textup{(iii)} For unit weights, the mean has the sharper expansion
+\begin{equation}\label{eq:logmean}
+ \E I_h=cn^2-\beta n+\kappa\log_2 n+O(1),
+\end{equation}
+where
+\begin{equation}\label{eq:kappaproduct}
+ \kappa=\frac13\prod_{j=0}^{\infty}
+ \frac{1-2^{-(2j+1)}}{1-2^{-(2j+2)}}>0.
+\end{equation}
 \end{theorem}
-There is no assertion here for incomplete trees, $h$-dependent weights,
-unbounded weights, or a process indexed by all arrays.
 
 For unit weights, Section~\ref{sec:compute} supplies certificates for all
-four constants. For comparable display precision, their values rounded to
-seven decimal places are
+four constants. Their values rounded to seven decimal places are
 \[
  c\approx0.0275451,\qquad \beta\approx0.1947288,\qquad
  \kappa\approx0.2030499,\qquad v\approx0.0033489.
 \]
 The exact rational interval endpoints, with their individual error budgets,
-are recorded in the repository; precision is not presented as a measure of
-the mathematical significance of a coefficient.
-The block coefficients also describe localization of the fluctuations:
-for unit weights, numerical evaluation gives $v_4/v\approx0.9707$.
-This ratio is an uncertified numerical illustration, not a truncation bound.
-The rigorous bounds in \eqref{eq:tail} control the omitted contribution
-and explain why a finite block calculation can certify the full coefficient.
-In particular $I_h/n^2\to c$ in $L^2$ and probability. We do not assert an
-almost-sure statement without specifying a coupling across heights.
+are recorded in the repository. In particular $I_h/n^2\to c$ in $L^2$
+and probability.
 
 \section{Clock representation and the mean}
 \begin{lemma}\label{lem:clocks}
@@ -243,9 +267,8 @@ This proves the coarser $O(Bh^2)$ mean remainder and allows the centering used
 in \eqref{eq:clt}. The following refinement proves \eqref{eq:mean}.
 
 \subsection{The genuine logarithmic term}
-For unit weights there is a sharper expansion
-\begin{equation}\label{eq:logmean}
- \E I_h=cn^2-\beta n+\kappa\log_2 n+O(1),\qquad
+For unit weights we prove \eqref{eq:logmean} by identifying
+\begin{equation}\label{eq:kappaintegral}
  \kappa=\frac23\int_0^\infty\rho(x)^2\,dx>0,
 \end{equation}
 where $\rho$ is the density of $Y=\sum_{j\ge0}\Exp(2^j)$ with independent
@@ -333,11 +356,10 @@ Finally $\sum_{K\ge h}K2^{-K}=2^{1-h}(h+1)$ in the mean remainder gives
 $R_h=\kappa(h+1)+O(1)$ and proves \eqref{eq:logmean}.
 
 \subsection{A single-product expression for \texorpdfstring{$\kappa$}{kappa}}
-The integral in \eqref{eq:logmean} simplifies to
-\begin{equation}\label{eq:kappaproduct}
- \kappa=\frac{(q;q^2)_\infty}{3(q^2;q^2)_\infty},\qquad q=\tfrac12,
-\end{equation}
-where $(a;q)_\infty=\prod_{j\ge0}(1-aq^j)$. Indeed the density of
+The integral in \eqref{eq:kappaintegral} equals the product in
+\eqref{eq:kappaproduct}. Put $q=1/2$ and
+$(a;q)_\infty=\prod_{j\ge0}(1-aq^j)$, so the product is
+$(q;q^2)_\infty/[3(q^2;q^2)_\infty]$. The density of
 $Y=\sum_{j\ge0}\Exp(q^{-j})$ has the partial-fraction expansion
 \[
  \rho(t)=\sum_{k\ge0}b_ke^{-q^{-k}t},\qquad
@@ -358,8 +380,7 @@ Therefore
 \]
 The last equality is Euler's classical second sum with base $q^2$ and
 argument $q$ \cite{euler}. Multiplication by $2/3$ proves
-\eqref{eq:kappaproduct}. This is a special-function expression, not an
-assertion of an elementary closed form.
+\eqref{eq:kappaproduct}.
 
 For $R_N=\frac13\prod_{j=0}^{N-1}(1-q^{2j+1})/(1-q^{2j+2})$,
 positive-product tail bounds give the rational enclosure
@@ -557,17 +578,13 @@ Finally every linear combination of finitely many bounded arrays is bounded.
 The scalar theorem and Cramer--Wold prove joint convergence, and polarization
 of finite variances gives the covariance formula. Since
 $a^T\Sigma a=v(\sum_i a_iw^{(i)})$, strict positivity proves the stated
-linear-independence criterion. This completes
-Theorem~\ref{thm:main}, except for the geometric tail established next.
+linear-independence criterion. The remaining rate and geometric-tail
+estimates in Theorem~\ref{thm:main} are established below.
 
 \subsection{A quantitative but nonoptimal rate}
-For each fixed nonzero array $w$, the same estimates give
-\begin{equation}\label{eq:rate}
- d_{\rm Kol}\left(\frac{I_h(w)-c(w)n^2}{n^{3/2}},N(0,v(w))\right)
- =O_w\bigl(n^{-1/9}(\log n)^{4/9}\bigr).
-\end{equation}
-This is a coarse consequence of the iid Berry--Esseen theorem \cite{berry},
-not a sharp-rate claim. Constants and the threshold in $n$ depend on $w$.
+We prove \eqref{eq:rate} for each fixed nonzero array $w$ using the iid
+Berry--Esseen theorem \cite{berry}. Constants and the threshold in $n$
+depend on $w$.
 For $K$ sufficiently large, $v_K(w)\ge v_*>0$. Since
 $|W_K-\E W_K|\le2Bd$ and $\Var W_K=dv_K$, the standardized third moment is
 at most $2B\sqrt d/\sqrt{v_K}$. Thus the leading iid sum has Gaussian
@@ -592,7 +609,12 @@ Take dyadic $d$ within a factor two of $n^{1/3}(h+1)^{2/3}$.
 The cube-root term is $O(n^{-1/9}(h+1)^{4/9})$; the deterministic term
 $n^{-1/6}(h+1)^{5/3}$ is smaller asymptotically. Changing the centering to
 $c(w)n^2$ costs only $O_w(n^{-1/2})$. This proves \eqref{eq:rate}.
-An $n^{-1/2}$ rate remains unproved here; skewness observations do not establish it.
+The exponent comes from two losses in this argument. Increasing the block
+size reduces the upper-clock residual but increases the finite-block error.
+Their squared $L^2$ bounds balance at order $n^{-1/3}(\log n)^{4/3}$;
+the CDF sandwich converts this squared error into its cube root, giving
+$n^{-1/9}(\log n)^{4/9}$. Obtaining a sharper rate requires stronger residual
+control or a Gaussian comparison that avoids this smoothing loss.
 
 \section{A geometric remainder for the variance series}
 We give the details because the sharper remainder supports the numerical
@@ -694,8 +716,7 @@ In particular
 \]
 The finite coefficients are bounded uniformly by a constant times
 $q^{(k-r)(k-r+1)/2}$, because $(q;q)_\infty>0$. This summable bound, followed
-by the summable outer weights, justifies the limits. No reduction to an
-elementary constant or a single named special function is asserted.
+by the summable outer weights, justifies the limits.
 
 The logarithmic coefficient has an independent finite-density certificate.
 For $Y_N=\sum_{j=0}^N\Exp(2^j)$ write
@@ -768,15 +789,33 @@ Appendix~\ref{sec:second} states the last problem through an exact residual
 identity, without asserting the existence of its limiting coefficient.
 
 \appendix
-\section{Finite enumeration and elementary background}
+\section{Finite enumeration and elementary background}\label{sec:finite}
 For any fixed rooted shape, the number of heaps is $n!/\prod_u t_u$.
 The number with no cross-level inversions is $\prod_j w_j!$, where $w_j$
 is the number of vertices at depth $j$: consecutive rank blocks must occupy
 successive levels, and the order within each level is arbitrary. Distinct-label
-automorphisms act freely and preserve height-weighted counts. These facts are
-background, not contributions of the limit theorem. The minimum adjacent-rank
+automorphisms act freely and preserve height-weighted counts. The minimum adjacent-rank
 sorting distance of the depth word is its ordinary inversion count; the heap
 constraint adds no obstruction at a descent.
+
+At seven nodes the counting polynomials for cross-level and BFS total
+inversions are, respectively,
+\begin{align*}
+ P_I(q)&=48+24q+8q^2,\\
+ P_{\rm BFS}(q)&=1+5q+12q^2+17q^3+16q^4+12q^5
+                  +8q^6+5q^7+3q^8+q^9.
+\end{align*}
+The ordinary forest $q$-hook quotient is instead
+\[
+ \frac{[7]_q!}{[7]_q[3]_q^2}
+ =1+3q+5q^2+8q^3+11q^4+12q^5+12q^6+11q^7
+   +8q^8+5q^9+3q^{10}+q^{11},
+\]
+where $[m]_q=1+q+\cdots+q^{m-1}$ and $[m]_q!=\prod_{j=1}^m[j]_q$.
+All three polynomials count $80$ objects; their variances are $9/20$,
+$18/5$, and $23/4$. The subtraction of within-level inversions relates
+$I_h$ to BFS total inversions, whereas the forest limit laws of
+\cite{billey} concern the $q$-hook statistic.
 
 An exact enumeration uses available-subtree types, with type carrying depth
 and child types. A frontier state records each type's multiplicity. Assigned
@@ -848,8 +887,7 @@ $B(K+1)2^{-K/2}+\sqrt{v-v_K}$; let $K\to\infty$.
 Finally $|W_h-L_h|\le12Bn\E A_h=O(B)$ uniformly, so the same reduction holds
 with $L_h$. Existing BMC theory consequently supplies an alternative Gaussian
 limit after this reduction. The self-contained proof is retained for its
-effective block coefficients and quantitative error control, not as a new
-general branching CLT mechanism.
+effective block coefficients and quantitative error control.
 
 \section{Open question: the second-order variance term}\label{sec:second}
 The estimate $v-v_K=O(4^{-K})$ does not itself prove a finite-$n$ correction
@@ -891,12 +929,14 @@ convergence of $2a_h+b_h$; if $a_h\to a$ and $b_h\to b$, then
 $\gamma=-3v-2a-b$. Neither limit is proved here. The unresolved part is now
 explicitly the quadratic residual and its covariance with the first projection.
 
-Finite-height calculations of $a_h$ and $b_h$ and their separate certificates
-are given in the accompanying second-order-decomposition and mixed-covariance
-notes. They do not establish convergence of either sequence. The question is
-whether the quadratic residual admits a sufficiently uniform covariance
-estimate to pass to the second-order limit; the geometric block-tail estimate
-alone does not supply one.
+Certified finite-height intervals give $a_{32}\approx-0.03872$ to four
+significant digits. The certified $b_h$ values increase over the computed
+heights $2\le h\le8$, with $b_8\approx0.04414$.
+The data are consistent with geometric convergence of $a_h$, but convergence
+of either sequence remains unproved. The separate certificates are in the
+accompanying second-order-decomposition and mixed-covariance notes.
+A sufficiently uniform covariance estimate for the quadratic residual is
+still needed to pass to the second-order limit.
 
 \begin{thebibliography}{99}
 \bibitem{euler} NIST Digital Library of Mathematical Functions, Eq. 17.5.1,
@@ -906,15 +946,30 @@ Euler's second sum. \url{https://dlmf.nist.gov/17.5.E1}.
 \href{https://doi.org/10.1145/355588.365103}{doi:10.1145/355588.365103}.
 \bibitem{doberkat} E. E. Doberkat. An average case analysis of Floyd's
 algorithm to construct heaps. \emph{Information and Control} 61 (1984), 114--131.
+\bibitem{serang} O. Serang. Optimally selecting the top $k$ values from
+$X+Y$ with layer-ordered heaps. \emph{PeerJ Computer Science} 7 (2021), e501.
+\href{https://doi.org/10.7717/peerj-cs.501}{doi:10.7717/peerj-cs.501}.
+\bibitem{lohcart} P. Kreitzberg, K. Lucke, J. Pennington, and O. Serang.
+Selection on $X_1+X_2+\cdots+X_m$ via Cartesian product trees.
+\emph{PeerJ Computer Science} 7 (2021), e483.
+\href{https://doi.org/10.7717/peerj-cs.483}{doi:10.7717/peerj-cs.483}.
+\bibitem{lohconstruction} J. Pennington, P. Kreitzberg, K. Lucke, and O. Serang.
+Optimal construction of a layer-ordered heap.
+\href{https://arxiv.org/abs/2007.13356}{arXiv:2007.13356} (2020), preprint.
+\bibitem{lohthesis} J. Pennington. \emph{Optimal construction of a layer-ordered
+heap and its applications}. Master's thesis, University of Montana (2021).
+\url{https://scholarworks.umt.edu/etd/11811/}.
 \bibitem{guyon} J. Guyon. Limit theorems for bifurcating Markov chains.
 Application to the detection of cellular aging. \emph{Ann. Appl. Probab.}
 17 (2007), 1538--1569. \href{https://arxiv.org/abs/0710.5434}{arXiv:0710.5434}.
 \bibitem{bmc} V. Bitseki Penda and J.-F. Delmas. Central limit theorem for
 bifurcating Markov chains under pointwise ergodic conditions.
-\href{https://arxiv.org/abs/2012.04741}{arXiv:2012.04741}, Theorem 3.1.
+\emph{Ann. Appl. Probab.} 32 (2022), 3817--3849.
+\href{https://doi.org/10.1214/21-AAP1774}{doi:10.1214/21-AAP1774}.
 \bibitem{bmcl2} V. Bitseki Penda and J.-F. Delmas. Central limit theorem for
 bifurcating Markov chains under $L^2$-ergodic conditions.
-\href{https://arxiv.org/abs/2106.07711}{arXiv:2106.07711}.
+\emph{Adv. Appl. Probab.} 54 (2022), 999--1031.
+\href{https://doi.org/10.1017/apr.2022.3}{doi:10.1017/apr.2022.3}.
 \bibitem{ou} R. Adamczak and P. Mi\l o\'s. $U$-statistics of
 Ornstein--Uhlenbeck branching particle system. \emph{J. Theoret. Probab.}
 27 (2014), 1071--1111. \href{https://arxiv.org/abs/1111.4560}{arXiv:1111.4560}.
@@ -932,14 +987,16 @@ $q$-Hook length formulas for forests. \emph{J. Combin. Theory Ser. A}
 Pattern avoidance in $k$-ary heaps. \emph{Australas. J. Combin.} 64 (2016), 120--139.
 \url{https://ajc.maths.uq.edu.au/pdf/64/ajc_v64_p120.pdf}.
 \bibitem{defant} C. Defant. Proofs of conjectures about pattern-avoiding linear
-extensions. \href{https://arxiv.org/abs/1905.02309}{arXiv:1905.02309} (2019).
+extensions. \emph{Discrete Math. Theor. Comput. Sci.} 21(4) (2019), article 16.
+\href{https://doi.org/10.23638/DMTCS-21-4-16}{doi:10.23638/DMTCS-21-4-16}.
 \bibitem{degenhardt} S. Degenhardt and S. C. Milne.
 Weighted-Inversion Statistics and Their Symmetry Groups.
 \emph{J. Combin. Theory Ser. A} 90 (2000), 49--103.
 \href{https://doi.org/10.1006/jcta.1999.3019}{doi:10.1006/jcta.1999.3019}.
 \bibitem{billey} S. C. Billey and J. P. Swanson.
 The metric space of limit laws for $q$-hook formulas.
-\href{https://arxiv.org/abs/2010.12701}{arXiv:2010.12701}.
+\emph{Combinatorial Theory} 2(2) (2022), article 5.
+\href{https://doi.org/10.5070/C62257868}{doi:10.5070/C62257868}.
 \bibitem{efron} B. Efron and C. Stein. The jackknife estimate of variance.
 \emph{Ann. Statist.} 9 (1981), 586--596.
 \href{https://doi.org/10.1214/aos/1176345462}{doi:10.1214/aos/1176345462}.
