@@ -1,6 +1,6 @@
-# Sorting an integer axis with a linear real drift
+# Sorting bounded rank-two axes and discovering their coordinates
 
-Status: proved restricted O_p(n^2) full sorting; O_p(n log(n+1)) discovery when the useful order is supplied, and O_p(n^2) discovery from an unordered axis when the positive scale is supplied. Jointly unknown scale and order remain open. Exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished.
+Status: proved restricted O_p(n^2) full sorting for supplied bounded rank-two coordinates; proved discovery for the drift subclass when either its order or scale is supplied. Joint recovery reduces to n bounded three-number integer-relation queries, but its quadratic-time implementation remains conditional on that primitive. Exact-real-arithmetic RAM with bounded integer indexing; novelty unestablished.
 
 ## 1. Question, statement and model
 
@@ -411,7 +411,198 @@ Section 7 discovers order using a supplied scale. They do not compose into
 an algorithm with neither supplied. A comparison-sort fallback always
 returns correct output when a certificate is rejected, at O(n^2 log(n+1)).
 
-## 8. Scope and research significance
+## 8. Joint recovery through bounded integer relations
+
+Recovering the original scale and permutation is unnecessary if another
+efficiently sortable representation can be certified. Consider the larger class
+
+\[
+Y_i=\tau+g A_i+h B_i,\qquad A_i,B_i\in\{0,\ldots,M\},\quad M=n^p,
+\tag{8.1}
+\]
+
+with arbitrary exact real generators g,h and no ordering assumption on either
+integer array. The drift promise is a subclass, since B_i can be the hidden
+index. Below, sorting is proved and discovery is conditional on an explicitly
+specified primitive. An integer-relation oracle is not supplied for free.
+
+### 8.1 Supplied rank-two coordinates suffice
+
+**Theorem.** With (8.1) supplied, arbitrary X+Y can be fully sorted in
+O_p(n^2) time and space in the existing model.
+
+Flip integer coordinates for negative generators, shift their minima to zero,
+and absorb shifts into tau. Swap generators so g>=h>=0. A constant axis is
+immediate; otherwise divide by g. It suffices to treat Y_i=A_i+alpha B_i,
+alpha=h/g in [0,1], with both coordinate arrays in [0,M].
+
+Compute a/q with 1<=q<=Q:=2M and |alpha-a/q|<=1/(qQ). Do not enumerate Q
+fractional parts: use the last continued-fraction convergent with denominator
+at most Q. If the previous denominators are q_1,q_0, search the next partial
+quotient only up to floor((Q-q_0)/q_1). If the complete quotient exceeds that
+cap, stop before taking its floor. Fibonacci growth gives O(log Q) iterations,
+each costing O(log Q) bounded-search work. A rational endpoint stops exactly;
+the consecutive-convergent inequality proves the error bound. All discovered
+integers are O(Q). This also handles alpha arbitrarily close to 0 or 1.
+
+Set d=1/q, delta=alpha-a/q and C_i=q A_i+a B_i. The integer span L of C is
+at most 4M^2. The exact errors e_i=delta B_i-min_j delta B_j have span at most
+d/2. They need not form a progression, but lie on an affine integer lattice
+of step |delta| and integer span at most M. Split X into separated clusters
+as in Section 3 and write X_i=o_c+Q_i d+r_i, 0<=r_i<d. All input quotients
+have polynomial bounds.
+
+Collect **all n row residues**, retaining outer-cluster identifiers. One
+lattice-sorter call sorts the n^2 values r_i+e_j in O_p(n^2). If delta=0,
+all errors vanish. Split at d, subtract the carry, merge, and rank the
+normalized remainders globally. Each final key is
+
+\[
+(\text{cluster},\ Q_i+C_j-\min C+c_{ij},\ R_{ij},\
+ i,\operatorname{rank}_Y(j)).
+\tag{8.2}
+\]
+
+Cluster output ranges are strictly separated; within a cluster this is exactly
+numerical order. Global remainder ranks remain valid within every cluster.
+Each key has O_p(1) base-n digits, constructed by input searches and output
+carries. One stable radix sort finishes the output in O_p(n^2), including ties.
+Calling a padded n-by-n sorter separately for each outer cluster would be
+cubic; the algorithm specifically avoids that.
+
+### 8.2 Complete rank-one detection
+
+Given an integer span bound L, let H=max Y-min Y. Constants are immediate.
+Otherwise fold capped Euclid over H and all Y_i-min Y, rejecting any nonzero
+remainder below H/L. Success gives a unit dividing every offset and at least
+H/L, certifying span at most L. Conversely any promised lattice has step at
+least H/L, so rejection is impossible. The Section 6 telescoping argument
+gives O(n+log L) divisions, each costing O(log L). This is complete at L;
+the older smallest-adjacent-gap candidate rule is not.
+
+For nonzero u,v, apply this to {0,u,v} with span 2T. A pair relation of
+infinity norm at most T guarantees acceptance. Acceptance supplies a pair
+relation of norm at most 2T; rejection rules out norm at most T. This costs
+O(log^2(T+1)) and needs no relation oracle.
+
+### 8.3 The assumed primitive and the conditional theorem
+
+For three exact reals (u,v,w) and integer T, require a routine that returns
+a nonzero exact integer relation
+
+\[
+m_1u+m_2v+m_3w=0,\qquad \|m\|_\infty\le4T,
+\tag{8.3}
+\]
+
+or rejects **only if** no relation of norm at most T exists. Acceptance may
+relax T to 4T. It must terminate on every input. Let C(T) be its charged
+running time in the same model. Verifying a returned relation does not
+verify the routine's completeness or cost.
+
+**Conditional recovery theorem.** At most n calls to (8.3), plus
+O_p(n log^2(n+1)) other work, recover a polynomially bounded rank-two
+certificate from every promised (8.1). Every acceptance is checked exactly.
+The full sorting cost is therefore
+
+\[
+O_p(n^2)+O(n C(2n^{2p})).
+\tag{8.4}
+\]
+
+A same-model C(T)=polylog(T+1) routine would give O_p(n^2) total time for
+the drift class and the larger class (8.1). The reduction below is proved.
+Such a routine is **not implemented or proved in this repository**:
+the executable takes it as an explicit callback.
+
+### 8.4 Proof: remove degeneracies before choosing anchors
+
+Put T=2M^2. First run Section 8.2 with L=48M^4. Acceptance already supplies
+a sortable rank-one certificate. Suppose it rejects. In an unknown promised
+representation let z_i=(A_i-A_0,B_i-B_0), both coordinates bounded by M in
+absolute value, and w_i=Y_i-Y_0=(g,h) dot z_i.
+
+**Small-relation lemma.** Every exact relation of norm at most 4T among at
+most three w_i also holds among the integer vectors z_i.
+
+Otherwise its coordinate sums give (P,Q)!=(0,0), with |P|,|Q|<=12MT and
+Pg+Qh=0. If both generators are nonzero, their rational ratio puts all Y
+on a lattice of coordinate span at most
+M(|P|+|Q|)<=24M^2T=48M^4. If P or Q is zero, the corresponding generator
+vanishes and the span is smaller still. Either contradicts the first
+rejection. This proves the lemma. No irrationality assumption is needed:
+rational generators with a very fine common lattice may remain on the
+rank-two path.
+
+Choose any nonzero u=w_i and scan for a v=w_j rejected by the pair detector
+at threshold T. Collinear integer vectors have a pair relation of norm at
+most M and cannot be rejected. An accepted pair has a relation of norm at
+most 2T and is collinear by the lemma. Thus the first rejected pair has
+coordinate-independent anchors z_u,z_v. Such a pair exists: otherwise a
+primitive integer direction for all the z_i gives a rank-one span at most
+2M, already accepted. The pair scans cost O_p(n log^2(n+1)).
+
+For each w_i, the three 2-by-2 minors give a nonzero relation among
+(u,v,w_i) with coefficients at most 2M^2=T. The oracle must therefore accept.
+Its answer also holds for the coordinate vectors. Its w_i coefficient is
+nonzero because the anchors are independent, so it supplies the unique
+rational coordinates
+
+\[
+w_i=a_i u+b_i v,\quad
+a_i=\frac{\det(z_i,z_v)}{D},\quad
+b_i=\frac{\det(z_u,z_i)}{D},\quad
+D=\det(z_u,z_v)\ne0,\quad |D|\le T.
+\tag{8.5}
+\]
+
+**Common denominators do not accumulate without bound.** Each reduced
+denominator divides |D|. Their least common multiple E divides |D| and is
+at most T, rather than being a product of n unrelated denominators.
+Also |E a_i|,|E b_i|<=T, since the numerators in (8.5) are at most T and
+E<=|D|. Hence
+Y_i=Y_0+(u/E)(E a_i)+(v/E)(E b_i)
+is a bounded representation. Sign normalization and shifts give coordinate
+spans at most 2T=4M^2. The rank-one path has span at most 48M^4. Both are
+at most n^{4p+6} for n>=2; n=1 is immediate.
+
+The implementation rejects if the common denominator exceeds T or a final
+unshifted integer coordinate exceeds T in absolute value, and checks all
+forward identities. Such rejection cannot occur under the promise and
+oracle contract. On arbitrary data, acceptance certifies relaxed bounds,
+not membership at the original M. Integer gcd/lcm uses O(log M)-bit operands
+and O(log M) Euclidean work per update. This proves (8.4).
+
+### 8.5 Why a PSLQ citation does not discharge the primitive
+
+Ferguson, Bailey and Arno's NAS-96-005, Sections 2–5, proves polynomial
+iteration and relation-size bounds for PSLQ. It explicitly augments real
+arithmetic with nearest-integer conversion; its formulas also use square
+roots. Our model supplies neither arbitrary real-to-integer conversion nor
+a square-root primitive. An adaptation must remove or bound these operations
+and control intermediate integers, including on rejected inputs.
+
+Even a tiny relation does not bound the unmodified algorithm's rounding:
+on (1,epsilon,epsilon), the initial Hermite ratio h_21/h_11 is
+-1/(2epsilon), although (0,1,-1) is a norm-1 relation. This blocks direct
+black-box substitution; it is not a lower bound on relation discovery.
+Input permutation or another reduction may fix it, but needs proof.
+
+Håstad, Just, Lagarias and Schnorr (1989),
+[publisher abstract](https://doi.org/10.1137/0218059), states polynomial
+real-arithmetic algorithms for bounded discovery and rejection. The full
+1989 proof was not accessible in this check, so model compatibility remains
+unresolved. Their [2014 erratum, read in full](https://epubs.siam.org/doi/epdf/10.1137/130947799)
+corrects a nearby-input certificate assertion in Theorem 3.5; it does not
+retract the principal exact-input algorithm. An abstract or numerical PSLQ
+experiment is insufficient to upgrade (8.4) to an unconditional theorem.
+
+The next obligation is precise: prove and implement a bounded three-number
+relation routine in the existing model, or identify the extra operation it
+requires. Once that primitive is available, scale and permutation enumeration
+are unnecessary: a broader certificate suffices.
+
+### 8.6 Scope and research significance
 
 The example A_j=j^2, alpha=sqrt(2) is covered. For n>=3, its axis has no affine
 integer lattice: Y_2/Y_1=2 sqrt(2) is irrational. A three-term progression
@@ -452,10 +643,11 @@ settle unknown-scale discovery or improve the quadratic output cost.
 
 Bounded coordinates alone supply no improvement: choosing d>span(Y) puts
 every coordinate at zero and leaves the original sorting problem in the
-errors. The remaining questions are whether a less restrictive error class
-can both be discovered and sorted cheaply, and whether this exact restricted
-reduction is already implicit in prior work. An extension to supplied
-A_j+alpha B_j alone would not resolve either issue.
+errors. Section 8.1 supplies a broader sortable error class; Sections 8.2–8.4
+reduce discovery to a precise classical primitive without supplying it for
+free. The coordinate extension alone would not resolve discovery. Prior-art
+checking must now include bounded-rank progression recognition and
+fixed-dimensional integer relations. No novelty or application is established.
 
 ## 9. Literature boundary and novelty assessment
 
@@ -467,7 +659,7 @@ It is a bounded literature check, not a priority claim.
 | Harper, Payne, Savage and Straus (1975), *Sorting X+Y*, Sections 5–6, author-uploaded full text | Histogram/convolution approach for bounded integer inputs; emitting all numeric sums takes quadratic time | Both axes have bounded integer range; it does not give this arbitrary-real-X, drifting-Y reduction or labelled-pair bookkeeping |
 | Fischer (2025), *Sumsets, 3SUM, Subset Sum: Now for Real!*, Theorem 1.1 and Sections 2–3 | Las Vegas computation of the distinct real sumset in soft-O(output size); exact real RAM plus integer words | Randomization, hidden logarithms and distinct-set output differ from deterministic strict-quadratic ordering of all labelled pairs; its model does support our bounded integer operations |
 | Eisermann (2009), *Bimonotone Enumeration*, Theorem 1 and Sections 2–4 | Priority-queue enumeration with small memory; O(N log^2 N) bit time for the first N polynomially bounded outputs | This is a streaming/memory tradeoff, not the drift reduction or an O(n^2) total-time bound for our n-by-n output |
-| Ferguson, Bailey and Arno, NAS-96-005 (1996), *Analysis of PSLQ, an Integer Relation Finding Algorithm*, Euclidean special case and historical discussion | Integer-relation discovery and real-number Euclid are classical | Section 6 uses ordinary capped Euclid, not a new integer-relation algorithm or a claim to invent commensurability detection |
+| Ferguson, Bailey and Arno, NAS-96-005 (1996), *Analysis of PSLQ, an Integer Relation Finding Algorithm*, Sections 2–5 and Euclidean special case | Polynomial iteration and relation-size bounds; nearest-integer-augmented real arithmetic | Section 6 uses classical capped Euclid; Section 8 still needs a same-model bounded three-number routine, including intermediate-integer control |
 
 Source links:
 
@@ -570,6 +762,8 @@ as independent discoveries.
 python3 -m xy.sumset_quadratic_axis --verify
 python3 -m xy.sumset_drift_discovery --verify
 python3 -m xy.sumset_unordered_drift --verify
+python3 -m xy.sumset_rank_two --verify
+python3 -m xy.sumset_rank_two_discovery --verify
 ```
 
 [Implementation](../sumset_quadratic_axis.py) and
@@ -605,3 +799,20 @@ through n=128. The grid oracle checks both acceptance and rejection, including
 rational cycles and unequal multiplicities. Full sorts use complete Cartesian
 sorting and the independent rational-enclosure order oracle. Section 7,
 rather than the finite tests, proves the arbitrary-real theorem.
+
+[Rank-two sorter](../sumset_rank_two.py) and
+[results](../results/sumset-rank-two.json): 619 exact full sorts and 497
+capped continued-fraction checks. Cases include n separated outer clusters,
+repeated coordinates, exact ties, both approximation-error signs and tiny
+rational drift. The older rational lattice API is unchanged; its internal
+field-generic core is reused for one global remainder sort.
+
+[Conditional recovery](../sumset_rank_two_discovery.py) and
+[results](../results/sumset-rank-two-discovery.json): 93 end-to-end cases with
+test-only relation oracles, including two rational-generator cases whose
+common lattice is too fine for the rank-one cutoff, plus all 24 permutations
+of a determinant-6 example using nonprimitive relations. Invalid returned
+relations are rejected. The test oracle inspects Q(sqrt(2)) coefficients or
+enumerates integer solutions; its cost is explicitly excluded and it is
+**not an implementation of the required fast arbitrary-real primitive**.
+These tests check the reduction, not an unconditional discovery bound.

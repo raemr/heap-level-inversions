@@ -35,6 +35,7 @@ assumption of arbitrary real-to-word conversion.
 | What if supplied Y_j=A_j+alpha*j? | O_p(n^2) using exact real arithmetic and bounded-index radix sorting; integer 0<=A_j<=n^p, fixed p, alpha in [0,2] | [Statement, proof and scope](notes/sumset-lattice-drift.md) |
 | Can that representation be found from Y? | O_p(n log(n+1)) discovery of unknown shift, positive scale, coordinates and drift in the given order; accepted cases sort in O_p(n^2); bounded relaxation, exact data only | [Discovery theorem and limitations](notes/sumset-lattice-drift.md#6-discover-the-certificate-from-y) |
 | Can the useful order be hidden too? | Positive scale must be supplied; jointly unknown scale and order remain open. At that scale, O_p(n^2) discovery and full sorting, including repeated residues; exact data only | [Unordered discovery](notes/sumset-lattice-drift.md#7-unordered-discovery-with-supplied-scale) |
+| Can both scale and order be omitted? | Conditional reduction: n bounded three-number integer-relation queries suffice. Same-model fast relation discovery is still missing. Supplied general rank-two coordinates now sort in O_p(n^2) | [Joint recovery reduction](notes/sumset-lattice-drift.md#8-joint-recovery-through-bounded-integer-relations) |
 
 ## Reproduce
 
@@ -65,6 +66,8 @@ python3 -m xy.sumset_merge_frontier --verify
 python3 -m xy.sumset_quadratic_axis --verify
 python3 -m xy.sumset_drift_discovery --verify
 python3 -m xy.sumset_unordered_drift --verify
+python3 -m xy.sumset_rank_two --verify
+python3 -m xy.sumset_rank_two_discovery --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -98,6 +101,14 @@ rotation-orbit recognition recovers a valid order in O_p(n^2), including
 repeated residues. Both use exact data and slightly relaxed coordinate
 bounds. Recovering scale and ordering jointly within the quadratic budget
 remains open.
+
+The new route avoids recovering the original scale or order: a bounded
+rank-two representation Y_i=t+g*A_i+h*B_i is enough. Supplied coordinates
+sort quadratically. Discovery reduces to n bounded three-number integer
+relations, with rational degeneracies and common denominators controlled.
+This is a conditional reduction, not a completed quadratic detector: the
+test-only relation oracle inspects exact symbolic coefficients or enumerates
+solutions and does not meet the target computational model and cost.
 
 The [literature assessment](notes/sumset-lattice-drift.md#9-literature-boundary-and-novelty-assessment)
 compares primary sources on bounded-integer X+Y, real sumsets, bimonotone

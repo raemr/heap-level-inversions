@@ -210,9 +210,19 @@ def run(x, y, step=None, max_power=2):
         if not isinstance(step, (int, Fraction)) or step <= 0:
             raise ValueError('supplied step must be an exact positive rational')
         step = Fraction(step)
+    return _run_exact([Fraction(v) for v in x], [Fraction(v) for v in y],
+                      step, max_power)
+
+
+def _run_exact(x, y, step, max_power):
+    """Internal field-generic core; caller supplies validated exact operands.
+
+    The public rational API remains unchanged. The rank-two reduction calls
+    this core on exact Q2 remainders, using only field operations/order.
+    """
     c = _counters()
-    x = _sort([Fraction(v) for v in x], c, 'axis')
-    y = _sort([Fraction(v) for v in y], c, 'axis')
+    x = _sort(list(x), c, 'axis')
+    y = _sort(list(y), c, 'axis')
     n, answer = len(x), []
     supplied = step is not None
 
