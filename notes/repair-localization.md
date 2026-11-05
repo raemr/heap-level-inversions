@@ -1,9 +1,10 @@
 # Localized excess and bounded expected overhead for linear repair
 
-Status: proved below, conditional only on the explicitly linked transport-sign
-and downward-expansion theorems and the previously reviewed cycle formulation.
-This is a new working proof awaiting adversarial review, not a report of an
-independent review. Bounds establish existence, not useful decimal accuracy.
+Status: the localization and algorithm proofs were independently checked in
+adversarial pass 9 at 33b52b4; pass 11 at 6abc322 verified the remaining
+downward-expansion estimate needed for the S_h expansion. The two prose
+clarifications requested in pass 9 are incorporated below. Bounds establish
+existence, not useful decimal accuracy.
 
 For a uniform distinct-label heap on the perfect binary tree of height h,
 n=2^(h+1)-1, let S_h be its minimum arbitrary-transposition distance to any
@@ -67,8 +68,10 @@ If no bad long pair touches 0,...,b, equality holds. First cancel reciprocal
 pairs. This preserves optimal excess: two distinct optimal cycles using
 opposite edges can be replaced by the two-cycle plus their spliced residual
 closed walk, which decomposes into at least one cycle. Hence an optimal
-decomposition may always contain all reciprocal two-cycles. Their coarse
-images are also two-cycles or loops, preserving coarse excess.
+decomposition may always contain all reciprocal two-cycles. Write A_canc for
+the result. Then E(A)=E(A_canc). The removed pairs map to coarse two-cycles
+or loops; the same cancellation argument in the coarse matrix shows
+E((A_canc)^c)=E(A^c). Loops contribute neither swap cost nor downward mass.
 
 After this cancellation, across any cut k<=b there is no downward long flow.
 Balance gives G_k+U_k=L_k, where G_k is upward long flow and U_k,L_k are
@@ -80,7 +83,9 @@ that visits the collapsed color, its entering edge must be b+1->collapsed.
 Lift its outgoing edge to its actual source i<=b and use the adjacent return
 path b+1->b->...->i. The cut identities guarantee all these paths fit exactly.
 This lift adds only downward edges, so cost and D increase equally. It proves
-E(A)=E(A^c) in the no-bad-pair case.
+E(A_canc)<=E((A_canc)^c). Combining with cancellation and the already proved
+coarsening inequality gives E(A)<=E(A^c)<=E(A), establishing equality in the
+no-bad-pair case.
 
 For general A, add only the good interval cycles correcting bad pairs touching
 0,...,b. Their sum T has D(T)=B_b(A). By the preceding equality,
@@ -160,9 +165,16 @@ There is also a gap-sensitive bound independent of (3):
 
 Indeed A_ji<=N2^-g P(R_(h,j)>N-1) in expectation. Put k=N-1 and t=k/(2n).
 For B~Bin(n,1-exp(-t)), E B<=k/2, so P(B<=k)>=1/2. Independence yields
-P(R>k)<=2P(T_(h,j)>t). The infinite path survival is at most
-4exp(-lambda_j t): condition on its first exponential and use
-prod_(l>=1)(1-lambda_j/lambda_(j+l))^-1 <= prod_(l>=1)(1-2^-l)^-1<4.
+P(R>k)<=2P(T_(h,j)>t). For the infinite path write T_j=E_j+V with
+E_j~Exp(lambda_j) independent of the remaining sum V=T_(j+1).
+Conditioning on V gives
+
+    P(T_j>t)=E min(1,exp(-lambda_j(t-V)))
+             <= exp(-lambda_j t) E exp(lambda_j V)
+             <= exp(-lambda_j t) prod_(l>=1)(1-2^-l)^-1
+             < 4exp(-lambda_j t).
+
+Here lambda_j/lambda_(j+l)<=2^-l; the finite path is stochastically smaller.
 Since N>=2^g and lambda_j t>=2^(g-3), (4) follows.
 
 ## 4. Concentration and summation over both indices
@@ -276,7 +288,8 @@ proves bounded expected overhead over D and therefore over S.
     python3 repair_localization.py --verify
 
 The first executes and replays 644 repairs, including all feasible depth words
-through 15 nodes and random heaps through 8191 nodes. The second compares
+through 15 nodes, asserts exact optimality for those exhaustive words, and
+checks random heaps through 8191 nodes. The second compares
 the deterministic inequalities with the independent exact cycle optimizer on
 400 coarsenings of small balanced matrices, exhausts 252105 stopped-profile
 deletion comparisons on the seven-node tree, and independently constructs the

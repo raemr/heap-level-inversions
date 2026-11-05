@@ -1,36 +1,61 @@
 # Repair proof audit: statements, dependencies, and reproduction
 
-This branch starts at research/loh-repair commit e704ee0. It does not merge
-into or modify main, the manuscript, or the independently evolving X+Y track.
-The original repair work was covered by adversarial pass 6 on main. Pass 8,
-pinned to 253f682, independently confirmed s=delta and checked the D_h
-expansion except its unwritten uniform derivative estimate. The estimate is
-now explicit in downward-expansion (2a)-(2c), pending fresh review.
-Localization and the algorithm first appeared in the later commit 33b52b4;
-pass 8 does not review them. Passing checks is not independent review.
+The repair line began at research/loh-repair commit e704ee0. The active
+research/loh-repair-proof-audit branch is rebased onto the updated main tree,
+with the original repair commits replayed in order. Original review commit hashes
+remain the references for their historical checks; no blanket re-pin is
+claimed. The old research/loh-repair ref is pending deletion because the
+connector exposes no delete-ref operation and the browser is not signed in.
+
+The original repair work was covered by pass 6. [Pass 8](adversarial-review/2026-11-04-253f682-loh-repair-proof-audit.md)
+confirmed s=delta; [pass 9](adversarial-review/2026-11-05-33b52b4-loh-repair-proof-audit.md)
+checked localization and the algorithm at 33b52b4; [pass 11](adversarial-review/2026-11-05-6abc322-loh-repair-proof-audit.md)
+verified the missing derivative estimate at 6abc322. These project reviews used separate implementations and arguments, but author
+and reviewer are instances of the same model and can share blind spots.
+They are not external peer review. The two localization prose clarifications supplied in pass 9 are incorporated
+here. Historical reviews retain their original scope; rebased changes and
+new finite checks await the next review.
 
 For n=2^(h+1)-1, uniform distinct-label perfect binary heaps, arbitrary swaps,
 and no intermediate heap constraint:
 
 | Statement | Status and source |
 |---|---|
-| s=delta | Independently confirmed in pass 8; [transport-sign](transport-sign.md) now includes its requested probability justification |
-| E D_h=delta n-eta h+C_D+o(1) | Working proof in [downward-expansion](downward-expansion.md); explicit derivative estimate fills the gap identified in pass 8, pending review |
-| E(S_h-D_h)->tau<infinity | Proved via deterministic coarsening and stopped-profile concentration in [localization](repair-localization.md) |
-| E S_h=delta n-eta h+C_S+o(1) | Consequence, with C_S=C_D+tau |
-| O(n)-time repair with E(R_h-S_h)=O(1) | Algorithm, charging proof and defect bound in [localization](repair-localization.md), implemented in `linear_repair.py` |
+| s=delta | Proved; independently checked in passes 8 and 11; [transport-sign](transport-sign.md) |
+| E D_h=delta n-eta h+C_D+o(1) | Proved; missing estimate verified in pass 11; [downward-expansion](downward-expansion.md) |
+| E(S_h-D_h)->tau<infinity | Proved; independently checked in pass 9; [localization](repair-localization.md) |
+| E S_h=delta n-eta h+C_S+o(1) | Proved consequence, with C_S=C_D+tau; passes 9 and 11 |
+| O(n)-time repair with E(R_h-S_h)=O(1) | Proved; algorithm and charging argument checked in pass 9; implemented in `linear_repair.py` |
 | delta and eta numerical enclosures | Certified by integer/rational arithmetic and proved tails |
 | C_D approximately -0.461344497786 | Uncertified Decimal evaluation of a proved convergent series |
-| tau_2=1/32, tau_3=4633925/33554432 | Exact finite DST truncations; independently reproduced in the earlier reviewer addendum |
-| C_S near 1.90 | Earlier Monte Carlo evidence only; no such decimal is certified by this branch |
-| E(R_h-S_h) converges, or tends to zero | Open |
+| tau_2=1/32, tau_3=4633925/33554432 | Exact finite DST truncations; independently reproduced |
+| E(S_h-D_h), h=1,2,3,4 | Exact: 0, 0, 2/429, 39597959/756197910; pass-9 ideal DP |
+| C_S near 1.90, tau near 2.36 | Earlier Monte Carlo evidence only; no certified digits for either constant |
+| E(R_h-S_h), h=1,2,3,4 | Exactly 0 in each case; pass-9 ideal DP with an exact optimizer |
+| E(R_5-S_5) | Exactly 0 over all 33,838 reachable transport matrices; new exact DP in `repair_optimality.py`, pending independent review |
+| E(R_h-S_h) converges, or tends to zero | Open; finite exact zeros do not establish an asymptotic limit |
+| R_h=S_h at every height, or with probability 1-o(1) | Open; the greedy planner is not optimal on arbitrary balanced matrices |
 | Elementary/single-product evaluations, novelty | Not established |
+
+The finite excesses at h=3 and h=4 are about 0.0047 and 0.0524.
+They are finite-height quantities, whereas tau_k first takes h to infinity
+with retained depth k fixed. In particular tau_3 is not E(S_3-D_3).
+The localization theorem justifies the iterated limit, but its conservative
+bounds give no useful numerical convergence rate at these small heights.
+The exact finite data neither enclose nor certify the Monte Carlo candidates.
+
+Since R_h>=S_h for every heap and the uniform finite model gives each heap
+positive mass, the exact zero expectations imply optimality on every heap
+through height 4. The new transport-matrix DP extends this exact finite
+conclusion to height 5 (63 nodes). The branch's exhaustive word test asserts
+optimality through height 3 (15 nodes); the independent ideal DP in
+`review_checks.py` supplies height 4 (31 nodes).
 
 The proof order is transport sign -> uniform margins -> localization.
 The D_h expansion is independent of localization. Combining both gives C_S.
 The deterministic algorithm uses localization only for its expectation bound.
 
-## Reproduce the new claims
+## Reproduce
 
 Python 3.10+, standard library only, from the repository root:
 
@@ -39,30 +64,85 @@ python3 transport_sign.py --verify
 python3 downward_expansion.py --verify
 python3 linear_repair.py --verify
 python3 repair_localization.py --verify
+python3 review_checks.py --verify
+python3 repair_optimality.py --verify
 ```
 
-Their stdout reproduces, respectively, `results/transport-sign.json`,
-`results/downward-expansion.json`, `results/linear-repair.json`, and
-`results/repair-localization.json`. No script writes files by default.
-The original relevant certificates and identities are checked by
+The first four stdout streams reproduce, respectively,
+`results/transport-sign.json`, `results/downward-expansion.json`,
+`results/linear-repair.json`, and `results/repair-localization.json`.
+The fifth reruns the independent checks, including the exact height-4 data.
+The sixth reproduces `results/repair-optimality.json` through height 5.
+No command above writes files by default.
+
+Earlier arguments and exact formulas:
+[arbitrary-swap repair](arbitrary-swap-repair.md),
+[maximum inversions](maximum-inversions.md),
+[repair limit](repair-limit.md),
+[solver-free certificate](repair-certificate.md),
+[closed-form status](closed-form-status.md), and
+[compact mean](compact-mean.md).
+Their standard-library checks include `maximum_inversions.py --verify`,
 `repair_certificate.py --verify`, `closed_forms.py --verify`, and
 `compact_mean.py --verify`.
 
-## Specific review obligations
+The historical numerical LP exploration `repair_limit.py --verify` requires
+NumPy and SciPy. It is optional and is not in the standard-library reproduction
+block or the manuscript's README reproduction block.
 
-1. Check the newly explicit first-event bound in transport-sign Section 2.
-   The coupling, finite certificates, large-gap argument and cut decomposition
-   were already checked in pass 8.
-2. Check the uniform coefficient and derivative bounds (2a)-(2c) in
-   downward-expansion, including |eta_r-eta|<=3100*2^-r. The multiplier bound,
-   boundary reindexing and remaining expansion argument were checked in pass 8.
-3. Check balanced-addition monotonicity, the exact coarsening/lifting argument,
-   and the one-address sensitivity lemma at a stopped prefix.
-4. Check the finite-rank smoothing bound, the explicit small-N exception, and
-   summability over gaps as well as depths. A Gaussian heuristic is not used.
-5. Check the greedy algorithm's residual-cut charging proof. Matching the
-   logarithmic term does not prove equality of the constant terms.
+## Remaining mathematical questions
 
-The localization bounds are intentionally very conservative. A useful
-certified enclosure for C_S will require sharper quantitative work; no
-empirical absence of rare events is used as a tail certificate.
+1. Certify numerical enclosures for C_D and tau (and hence C_S). The present
+   localization bounds are effective but far too conservative for useful digits.
+2. Resolve the exact optimality pattern beyond height 5, or find a heap
+   counterexample; then investigate the limiting expected algorithm gap.
+3. Establish novelty through a targeted literature and expert assessment.
+
+The pass-9 wording corrections affect the coarsening/cancellation explanation
+and conditioning on the remaining exponential sum. Their inequalities and
+constants are unchanged. No empirical absence of rare events is used as a
+tail certificate.
+
+## Repair fluctuation theorem: open proof obligations
+
+A CLT for D_h is not proved. Its rank-block boundary is a random order
+statistic of occupation times. The candidate Bahadur-type representation
+replaces each count at that boundary by a fixed-time vertex sum plus the
+appropriate density-weighted global empirical-count correction. A joint CLT
+for finitely many corrected sums requires verifying the projection theorem's
+hypotheses; it is not an automatic consequence of the inversions CLT.
+
+The remaining obligations are (a) a remainder estimate uniform across levels,
+or alternatively a fixed-K representation with a uniform bound on the
+centered omitted contribution at scale sqrt(n), and (b) strictly positive
+limiting variance after the threshold correction. Correlation with the raw
+sum must be accounted for; no uncancelled variance is assumed.
+
+If the D_h CLT is proved, bounded E(S_h-D_h) and E(R_h-S_h) transfer it to
+S_h and R_h in probability, with centering delta*n since log(n)=o(sqrt(n)).
+Variance convergence is a separate claim needing second-moment control.
+
+There is no claimed common estimate for gamma, tau and C_D: C_D has bounded
+series tails and needs interval evaluation; useful tau digits require better
+moderate-gap margins c_g; gamma alone currently calls for a new LCA-height
+covariance estimate. A general method remains a target, not a theorem.
+
+## Height-5 computation and reproduction
+
+At each insertion, the available vertices at depth d number
+2*r_(d-1)-r_d, and each has subtree size 2^(h-d+1)-1. Multiplying those numbers
+and dividing by n-j is the exact uniform-heap depth transition probability.
+The DP aggregates by the current-depth/target-depth matrix. It stops after
+2^h-1 labels: all remaining labels belong to the last target level, so the
+last column is determined by the level sizes. Thus it avoids enumerating
+individual ideals or the final rank block. The total rational probability
+is checked at every step.
+
+At h=5 there are 33,838 terminal matrices and at most 35,851 DP states.
+Each matrix is optimized by exact simple-cycle decomposition after cancelling
+reciprocal two-cycles, and compared with the specified greedy planner. The
+gap distribution is exactly P(R_5-S_5=0)=1. The mean optimum is
+1676168392714721931450732557/174392586840093308276990400, agreeing with the
+previously committed full-tree enumeration. Heights 1..4 also agree with the
+reviewer's independently implemented ideal DP. These are author reproduction
+checks, not a new numbered review pass or a proof for unbounded height.

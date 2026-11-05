@@ -2,7 +2,8 @@
 
 Status: working proof from the verified finite rank formula. Adversarial pass 8
 checked the derivation except the uniform derivative estimate in Section 2;
-the explicit estimate below fills that gap and awaits fresh review.
+the explicit estimate below fills that gap and was independently verified in
+pass 11 at 6abc322.
 delta and eta have rational interval certificates.
 C_D is an uncertified numerical evaluation of an explicit convergent series.
 
@@ -196,5 +197,4 @@ measures (total variation 2 and 4), convolve with the Exp(4) density (supremum
 
 The finite formula predates this note and is independently reviewed. Pass 8
 checked the multiplier bound, boundary limit and constants; the added uniform
-derivative estimate (2a)-(2c) is a response to that review, not independently
-reviewed evidence.
+derivative estimate (2a)-(2c) was subsequently checked line by line in pass 11.

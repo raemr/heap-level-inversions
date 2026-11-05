@@ -133,6 +133,13 @@ background. Existing BMC theory covers additive Gaussianity. The candidate
 contribution is the heap-specific reduction, logarithmic mean correction,
 full signed-weight positivity, and explicit certified coefficients. No practical application of these asymptotics is established.
 
+## LOH repair investigation
+
+The [repair status and reproduction commands](notes/repair-proof-status.md)
+cover arbitrary-swap conversion to a level-ordered heap. Exact optimality of
+the specified greedy planner is verified through height 5 (63 nodes); a repair
+CLT remains open with its threshold and tail-control obligations stated there.
+
 ## Separate X+Y exploration
 
 Selection and full-sorting investigations have their own [index and status](xy/README.md).

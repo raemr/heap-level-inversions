@@ -158,22 +158,21 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   it is not independent review. Next target: audit/adapt existing HJLS/PSLQ
   algorithms with bounded rounding, no added square-root primitive, and
   rejection/intermediate-size guarantees. Novelty remains unestablished.
-- LOH swap-repair (branch research/loh-repair-proof-audit, which contains
-  research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
-  E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
-  unconditionally. E D_h = delta n - eta h + C_D + o(1) is PROVED after 6abc322
-  wrote the Section 2 estimate |eta_r - eta| <= 3100 * 2^-r (pass 11; true gap
-  about 0.11 * 2^-r), hence E S_h = delta n - eta h + C_S + o(1) with
-  C_S = C_D + tau is PROVED. eta certified to 30 digits;
-  C_D = -0.461344497786 uncertified; tau has NO certified digits (the proof's
-  bound is of order 10^50) and tau ~ 2.36 is Monte Carlo. The greedy planner
-  in linear_repair.py has E(R_h - S_h) = 0 exactly for h <= 4 (my ideal DP);
-  exact finite values E(S_h - D_h) = 0, 0, 2/429, 39597959/756197910. Open
-  lines: the Chernoff sentence in localization Section 3 should condition on
-  the remaining sum, not the first exponential (bound unaffected); the status
-  table should record E(R_h - S_h) = 0 through h = 4. The first-event line of
-  transport-sign.md was fixed in 6abc322. Both LOH branches
-  still fork before the xy restructuring; fast-forward or delete research/loh-repair.
+- LOH swap-repair: the active research/loh-repair-proof-audit branch is rebased
+  onto the submission-preparation commit 19304e1. The old research/loh-repair
+  ref remains pending deletion (no connector delete-ref operation; browser
+  signed out). The original reviews retain their commit-specific scope.
+  s=delta, the D_h and S_h mean expansions, excess localization and bounded
+  expected algorithm overhead were checked in passes 8, 9 and 11. The wording
+  corrections and 15-node optimality assertion are incorporated. The exact
+  transport DP now verifies E(R_5-S_5)=0 on all 33,838 height-5 matrices;
+  this is new author finite data, not an independent pass. General optimality
+  remains open. No repair CLT is yet proved: threshold linearization, centered
+  tail control, and corrected-variance positivity remain obligations. CLT
+  transfer to S_h and R_h would be in probability only, not variance convergence.
+  C_D needs interval evaluation of its already bounded series; tau digits need
+  sharper moderate-gap margins. No unified tail method for these constants and
+  gamma is claimed. See notes/repair-proof-status.md for the exact scope.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
   four-path race (plan in review Section 11.3); the proof obligation is a
   geometric tail bound in the LCA height, not written anywhere yet.
