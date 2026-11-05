@@ -1,6 +1,6 @@
 # Sorting near an arithmetic progression with monotone gaps
 
-Status: restricted O(n^2 log(W+1)) algorithm; exact-frontier refinement; proved quartic concatenation disorder and linear genuine overlap.
+Status: restricted O(n^2 log(W+1)) algorithm; exact-frontier refinement; proved quartic concatenation disorder and linear genuine overlap; the irrational quadratic test family now has a separate O(n^2) construction.
 
 The smooth nonperiodic obstruction to exact progression covers has a different
 quadratic algorithm. If one sorted axis has monotone adjacent gaps and stays
@@ -364,7 +364,7 @@ flat-prefix/jump case. Its extra comparisons can increase the total count.
 All results use exact rational arithmetic; timings are not recorded, and
 rational bit complexity is separate from the unit-cost theorem.
 
-## 12. A sharper next target
+## 12. The irrational quadratic target is resolved
 
 The lattice result makes integer squares a poor stand-in for the remaining
 arbitrary-real difficulty. A more discriminating family is arbitrary X with
@@ -386,8 +386,60 @@ ceil(n/2) pieces.
 
 These facts exclude a constant W, a single integer lattice, and a constant
 exact progression cover on this Y axis. They do not constitute a complexity
-lower bound, exclude other algorithms, or prevent special choices of X from
-being easy. No quadratic algorithm for this entire arbitrary-X family is
-established here. The next useful advance would need to exploit comparisons
-between different levels more strongly than the existing heap, frontier or
-adjacent-swap representations do.
+lower bound. In fact the full family, with arbitrary real X, admits a
+different O(n^2) algorithm in the exact-real-arithmetic/bounded-integer-index
+model used above. Its proof and exact implementation are in
+[sumset_quadratic_axis.py](../sumset_quadratic_axis.py).
+
+The reduction also covers supplied integer offsets 0<=A_j<=n^p, for any
+fixed p>=1, and any real alpha in [0,2], with Y_j=A_j+alpha*j. It does not
+assume monotone gaps in this more general case. The coordinates are supplied;
+discovering such a representation for an arbitrary Y is not free.
+
+The key steps are:
+
+1. Sort the fractional parts of 0,alpha,...,n*alpha, computing each with a
+   bounded binary search. An adjacent pair gives a/q with q<=n and
+   |alpha-a/q|<=1/(qn). This is an elementary pigeonhole argument costing
+   O(n log n), not an assumed approximation oracle.
+2. With d=1/q and delta=alpha-a/q, write Y as an integer multiple of d
+   plus delta*j. After a common shift, the error progression lies in [0,d).
+3. Cluster X across gaps larger than span(Y), then find each row's integer
+   coordinate and remainder in [0,d) using bounded searches. The existing
+   progression sorter orders all row remainders plus delta*j in O(n^2).
+4. Those sums lie in [0,2d). Split at d and merge the two normalized lists.
+   Give each distinct remainder its exact rank. Stable radix sorting by
+   bounded integer coordinate, remainder rank, row and column finishes
+   the exact decorated order, including carries and ties, in O(n^2).
+
+This explains why the earlier obstruction tests did not settle this family:
+the useful progression appears in the **approximation errors**, even though
+the original Y has no three-term arithmetic subsequence. No error is dropped
+and no minimum gap between output sums is assumed. Sorting near-ties by
+floating-point approximations would not establish the theorem.
+
+The executable uses exact Q(sqrt(2)) arithmetic. An independent ordering
+oracle encloses sqrt(2) between rationals computed with integer square root;
+it does not reuse the production comparison's sign-and-squaring argument.
+Tests cover positive, negative and zero approximation errors, rational and
+irrational slopes, arbitrary nonmonotone offsets, exact ties, tiny gaps,
+large separated X, and Pell near-cancellations beyond floating precision.
+Operation data are in
+[sumset-quadratic-axis.json](../results/sumset-quadratic-axis.json).
+
+**Assessment.** This resolves the chosen restricted test, not unrestricted
+X+Y sorting. Pigeonhole approximation and stable radix sorting are classical;
+the combination here is elementary and its priority is unestablished. The
+targeted literature search found no primary source establishing or excluding
+this precise restricted reduction; that absence is not evidence of novelty.
+The arithmetic and integer-index model, supplied coordinates, and fixed p
+are essential to the stated bound. Python's exact-number bit costs and the
+radix bookkeeping must not be hidden behind a count of real comparisons.
+
+A useful next extension is to replace j by supplied polynomially bounded
+integer coordinates B_j. The residual axis would then be a small scaled
+integer lattice rather than a progression. The existing lattice theorem
+suggests a route, but generating a sufficiently accurate approximation by
+enumerating all B possible multiples can exceed quadratic time. An efficient,
+charged approximation routine and its integration remain to be written;
+this file does not claim that extension as implemented or verified.

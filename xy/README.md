@@ -21,6 +21,7 @@ representation are not lower bounds on all algorithms.
 | Is small perturbation enough? | Margin certificate; cubic pair reversals and exact-cover obstruction | [Stability](notes/sumset-progression-stability.md) |
 | What if gaps are monotone? | O(n^2 log(W+1)); exact frontier; quartic concatenation and linear-overlap obstruction | [Monotone-gap sorting](notes/sumset-monotone-gaps.md) |
 | What if one axis lies on a polynomial-span lattice? | Classical stable-radix bypass in O(n^2), including bounded coordinate searches | [Implementation and proof](sumset_lattice.py) |
+| What about j^2+sqrt(2)j? | O(n^2) for arbitrary X; extends to supplied A_j+alpha*j with polynomially bounded integer A_j and alpha in [0,2] | [Exact construction and proof](sumset_quadratic_axis.py), [context](notes/sumset-monotone-gaps.md#12-the-irrational-quadratic-target-is-resolved) |
 
 ## Reproduce
 
@@ -48,6 +49,7 @@ python3 -m xy.sumset_monotone_gaps --verify
 python3 -m xy.sumset_lattice --verify
 python3 -m xy.sumset_merge_obstructions --verify
 python3 -m xy.sumset_merge_frontier --verify
+python3 -m xy.sumset_quadratic_axis --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -65,8 +67,11 @@ classical Kravets–Park row-sorting machinery. Mathematical correctness,
 sharpness and novelty are separate questions. New claims belong here only
 with their assumptions, proofs and limitations made explicit.
 
-The current wide-overlap target is arbitrary X paired with
-Y_j=j^2+sqrt(2)*j: linear normalized chord error, no affine integer lattice,
-and no three-term arithmetic subsequence. This is a test family, not a
-complexity lower bound. The proofs and current limitations are kept in the
-monotone-gap note above.
+The former target Y_j=j^2+sqrt(2)*j now has an exact quadratic construction
+for arbitrary X. A computed rational approximation separates a bounded
+integer coordinate from a small arithmetic progression of errors. Sorting
+those errors, normalizing them with a two-list merge, and stable radix
+sorting the bounded coordinates finishes the full order. This uses exact
+real arithmetic and bounded integer indexing; its Python implementation
+checks Q(sqrt(2)) without floating-point comparisons. The restricted
+reduction's priority is unestablished. Its hypotheses do not cover arbitrary Y.
