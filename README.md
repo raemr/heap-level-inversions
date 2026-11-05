@@ -162,10 +162,13 @@ python3 repair_limit.py --verify
 
 The [transport-sign proof](notes/transport-sign.md) establishes s=delta using
 analytic bounds and 20 certified inequalities. This new argument is not yet
-independently reviewed. Reproduce with:
+independently reviewed. The [downward-mover expansion](notes/downward-expansion.md)
+adds the logarithmic correction and an explicit convergent constant series.
+Reproduce with:
 
 ```sh
 python3 transport_sign.py --verify
+python3 downward_expansion.py --verify
 ```
 
 ## Status
