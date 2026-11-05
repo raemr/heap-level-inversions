@@ -1201,6 +1201,80 @@ def rank_two_reduction_checks():
             'fast_arbitrary_real_oracle_verified': False}
 
 
+def bounded_relation_checks():
+    """Self-review S3: independent finite feasibility, not external review.
+
+    The rational oracle enumerates two coefficients and solves for the third;
+    the quadratic-field oracle takes a primitive cross product. Neither uses
+    projected rows, bounded Euclid or any production relation helper. Finite
+    agreement does not establish the arbitrary-real complexity theorem.
+    """
+    from xy.bounded_relations import bounded_relation
+    from xy.sumset_quadratic_axis import Q2
+    from xy.sumset_rank_two_discovery import run
+    from itertools import product
+    from math import gcd
+    cases = accepted = rejected = 0
+    reasons = {}
+    for a, b, c in product(range(1, 8), repeat=3):
+        for bound in (1, 2, 3):
+            exists = any((u != 0 or v != 0 or a*u+b*v != 0)
+                         and (a*u+b*v) % c == 0 and abs((a*u+b*v)//c) <= bound
+                         for u in range(-bound, bound+1) for v in range(-bound, bound+1))
+            answer, counts = bounded_relation((a, b, c), bound, coerce=Fraction)
+            assert answer is not None or not exists, (a, b, c, bound)
+            if answer is not None:
+                assert any(answer) and max(map(abs, answer)) <= 4*bound
+                assert a*answer[0]+b*answer[1]+c*answer[2] == 0
+                accepted += 1
+            else:
+                rejected += 1
+            reasons[counts['reason']] = reasons.get(counts['reason'], 0)+1
+            cases += 1
+    rng = random.Random(1855)
+    cross_cases = 0
+    for _ in range(60):
+        a, b = ([rng.randrange(-20, 21) for _ in range(3)] for _ in range(2))
+        m = (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+        divisor = gcd(*m)
+        if divisor == 0:
+            continue
+        shortest = max(abs(v//divisor) for v in m)
+        values = [Q2(aa, bb) for aa, bb in zip(a, b)]
+        for bound in {shortest, max(1, (shortest-1)//4)}:
+            answer, counts = bounded_relation(values, bound)
+            if shortest <= bound:
+                assert answer is not None
+            if shortest > 4*bound:
+                assert answer is None
+            if answer is not None:
+                assert any(answer) and max(map(abs, answer)) <= 4*bound
+                assert sum(aa*k for aa, k in zip(a, answer)) == 0
+                assert sum(bb*k for bb, k in zip(b, answer)) == 0
+            cross_cases += 1
+    for bits in (8, 64, 256, 1024):
+        epsilon = Fraction(1, 2**bits)
+        answer, counts = bounded_relation((1, epsilon, epsilon), 1, coerce=Fraction)
+        assert answer is not None and answer[0]+epsilon*(answer[1]+answer[2]) == 0
+        assert counts.get('contraction_rounds', 0) == 0
+    full = 0
+    fine = Fraction(1, 10**40+7)
+    base = (Fraction(0), Fraction(2), 3*fine, 1+fine)
+    x = [Fraction(-3, 7), Fraction(0), Fraction(0), Fraction(10**50)]
+    for order in permutations(base):
+        result, counts = run(x, order, 1)
+        expected = sorted((a+b, i, j) for i, a in enumerate(sorted(x))
+                          for j, b in enumerate(sorted(order)))
+        assert [(v.a, i, j) for v, i, j in result] == expected
+        assert all(v.b == 0 for v, _, _ in result)
+        assert not counts['fallback_used'] and counts['oracle_cost_included']
+        full += 1
+    return {'rational_feasibility_cases': cases, 'accepted': accepted, 'rejected': rejected,
+            'terminal_reasons': reasons, 'primitive_cross_product_checks': cross_cases,
+            'tiny_scale_checks': 4, 'production_full_sort_permutations': full,
+            'author_self_review': True}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1243,7 +1317,8 @@ def verify():
     assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
     orbit = xy_unordered_orbit()
     rank_two = rank_two_reduction_checks()
-    return {'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
+    bounded = bounded_relation_checks()
+    return {'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
             'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,

@@ -168,7 +168,9 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   no practical speed claim follows from the conservative bound. Next work
   needs a concrete general-input transformation or decomposition with all
   merging charged; do not treat more fixed-rank examples as a bridge to
-  unrestricted quadratic sorting.
+  unrestricted quadratic sorting. Self-review S3 at eb76c8e rederives the
+  new bounds and adds separate finite feasibility checks; it is not an
+  independent pass, carries no tag, and does not establish novelty.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
