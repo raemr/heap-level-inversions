@@ -1,6 +1,6 @@
-# Sorting near an arithmetic progression with monotone gaps
+# Near-affine sumset sorting with monotone gaps
 
-Status: restricted O(n^2 log(W+1)) algorithm; exact-frontier refinement; proved quartic concatenation disorder and linear genuine overlap; the irrational quadratic test family now has a separate O(n^2) construction.
+Status: proved O(n^2 log(W+1)) parametric bound; quadratic when the monotone-gap axis is near-affine (W=O(1)); exact-frontier refinement.
 
 The smooth nonperiodic obstruction to exact progression covers has a different
 quadratic algorithm. If one sorted axis has monotone adjacent gaps and stays
@@ -265,51 +265,7 @@ and its saved results remain unchanged. Additional arithmetic and comparisons
 can outweigh the heap savings on some instances; the refinement is not a
 claim of uniformly fewer operations.
 
-## 9. Quartic disorder and linear genuine overlap
-
-For n>=2 set
-
-    X_i=(n-1)i+i^2/(8n^2),    Y_j=j^2,    0<=i,j<n.
-
-Both axes are strictly convex and increasing. All sums are distinct: their
-integer parts are (n-1)i+j^2, while row remainders i^2/(8n^2) are distinct
-and lie in [0,1/8). Within a row, the square columns are distinct.
-
-Y's endpoint slope is d=n-1, and X has q_i=i. Its reference level is
-therefore ell=i+j. Sort each level internally, then concatenate levels in
-increasing ell. Consider n=32m and the two rectangles of indexed entries
-
-    B:  0<=i<m,       29m<=j<30m,
-    A: 16m<=i<17m,    16m<=j<17m.
-
-Every B entry is generated earlier: its level is at most 31m-2, whereas
-every A level is at least 32m. Yet every B value exceeds every A value:
-
-    min B >= 841m^2,
-    max A < (32m-1)*17m + (17m)^2 + 1/8
-          = 833m^2-17m+1/8 < 841m^2.
-
-Each rectangle contains m^2 entries. Hence the concatenation has at least
-m^4=n^4/32^4 inversions. Its trivial upper bound is O(n^4), proving quartic
-worst-case growth along this family. Any repair that resolves inversions
-one adjacent transposition at a time consequently requires Omega(n^4)
-steps. This says nothing against block moves, radix sorting or other global
-methods.
-
-The same rectangles prove a genuine live-list obstruction. Immediately after
-level 31m-2 has been generated, all B entries have appeared but all A entries
-are still unseen. No B entry can yet be emitted, since some future A entry
-is smaller. B occupies every level from 29m through 31m-2, totaling 2m-1
-distinct level lists. Thus even the exact frontier has
-
-    omega >= 2m-1 = n/16-1 = Omega(n).
-
-Since W=O(n), this family has omega=Theta(n). The logarithm is therefore
-not removable from the *bound* merely by sharpening the emission frontier.
-It is still not a sorting lower bound: the lattice method sorts the same input in
-O(n^2) by exploiting a different representation.
-
-## 10. Literature boundary
+## 9. Literature boundary
 
 [Kravets–Park (1991)](https://doi.org/10.1007/BF02090398), Sections 4–5,
 distinguish reusing row orders from globally sorting a totally monotone
@@ -325,121 +281,24 @@ does not sort the output. Repeated selection would require a separate charge
 for every stage and for retaining the structure after exclusions. Neither
 this paper nor the row-sorting theorem licenses a free global merge.
 
-## 11. Reproducible evidence
-
-Run the following from the repository root:
+## 10. Reproduction and limits
 
 ```sh
-python3 -m xy.sumset_lattice --verify
-python3 -m xy.sumset_merge_obstructions --verify
+python3 -m xy.sumset_monotone_gaps --verify
 python3 -m xy.sumset_merge_frontier --verify
 ```
 
-They generate the corresponding JSON files in `xy/results/` when their stdout
-is redirected there. The checks include:
+The exact-frontier suite runs 11,461 full-sort cases, including ties and
+3,145 independent repair-count replays. At n=128 it reduces peak live lists
+from 32 to 1 on a column-separated case, but leaves 32 on the dense convex
+obstruction and 127 on a flat-prefix/jump case. Its extra comparisons can
+increase the total count. The results are exact rational operation data,
+not wall-time or bit-complexity benchmarks.
 
-- 6,640 exact lattice-output comparisons with direct Cartesian sorting;
-  880 independently checked digit additions; 11 stability checks; 64 very
-  small/large-scale tests; and 35 rejected candidate certificates.
-- Independent quadratic inversion counting through n=12, rectangle witnesses,
-  and exact global inversion counts through n=256. The same outputs are also
-  checked against the lattice sorter.
-- The full 11,461-case monotone-gap output suite with the exact frontier,
-  including ties and 3,145 independent repair-count replays. The original
-  monotone-gap results also regenerate byte-for-byte unchanged.
-
-At n=128, the obstruction family has 16,384 outputs but 6,413,500 inversions
-in its sorted-level concatenation. At n=256 those counts are 65,536 and
-105,013,550. The rectangle lower bound is deliberately conservative; these
-exact counts are diagnostics, not the proof of its exponent.
-
-For the n=128 broad-convex lattice diagnostic, 6,891 real-key comparisons
-are accompanied by 65,536 digit additions, 65,536 scatter writes and the
-separately recorded digit-search/counting work. These counters must not be
-reported as though the key comparisons were the whole runtime.
-
-The frontier diagnostic reduces peak lists from 32 to 1 on a column-separated
-case at n=128; it leaves 32 live lists on the quartic family and 127 on the
-flat-prefix/jump case. Its extra comparisons can increase the total count.
-All results use exact rational arithmetic; timings are not recorded, and
-rational bit complexity is separate from the unit-cost theorem.
-
-## 12. The irrational quadratic target is resolved
-
-The lattice result makes integer squares a poor stand-in for the remaining
-arbitrary-real difficulty. A more discriminating family is arbitrary X with
-
-    Y_j=j^2+sqrt(2)*j.
-
-Its gaps are strictly increasing. Its endpoint slope is n-1+sqrt(2), while
-its chord error is exactly j^2-(n-1)j. Hence E=floor((n-1)^2/4) and W=Theta(n).
-
-It is not contained in any one-dimensional affine integer lattice: since
-Y_0=0, such a lattice would make Y_2/Y_1 rational. But
-(4+2*sqrt(2))/(1+sqrt(2)) is irrational, as is seen by equating rational and
-sqrt(2) coefficients.
-
-Nor does it contain a three-term arithmetic subsequence. For i<j<k,
-2Y_j=Y_i+Y_k would force both 2j=i+k and 2j^2=i^2+k^2, whose combination gives
-2(j-i)^2=0, a contradiction. Every exact progression cover therefore needs
-ceil(n/2) pieces.
-
-These facts exclude a constant W, a single integer lattice, and a constant
-exact progression cover on this Y axis. They do not constitute a complexity
-lower bound. In fact the full family, with arbitrary real X, admits a
-different O(n^2) algorithm in the exact-real-arithmetic/bounded-integer-index
-model used above. Its proof and exact implementation are in
-[sumset_quadratic_axis.py](../sumset_quadratic_axis.py).
-
-The reduction also covers supplied integer offsets 0<=A_j<=n^p, for any
-fixed p>=1, and any real alpha in [0,2], with Y_j=A_j+alpha*j. It does not
-assume monotone gaps in this more general case. The coordinates are supplied;
-discovering such a representation for an arbitrary Y is not free.
-
-The key steps are:
-
-1. Sort the fractional parts of 0,alpha,...,n*alpha, computing each with a
-   bounded binary search. An adjacent pair gives a/q with q<=n and
-   |alpha-a/q|<=1/(qn). This is an elementary pigeonhole argument costing
-   O(n log n), not an assumed approximation oracle.
-2. With d=1/q and delta=alpha-a/q, write Y as an integer multiple of d
-   plus delta*j. After a common shift, the error progression lies in [0,d).
-3. Cluster X across gaps larger than span(Y), then find each row's integer
-   coordinate and remainder in [0,d) using bounded searches. The existing
-   progression sorter orders all row remainders plus delta*j in O(n^2).
-4. Those sums lie in [0,2d). Split at d and merge the two normalized lists.
-   Give each distinct remainder its exact rank. Stable radix sorting by
-   bounded integer coordinate, remainder rank, row and column finishes
-   the exact decorated order, including carries and ties, in O(n^2).
-
-This explains why the earlier obstruction tests did not settle this family:
-the useful progression appears in the **approximation errors**, even though
-the original Y has no three-term arithmetic subsequence. No error is dropped
-and no minimum gap between output sums is assumed. Sorting near-ties by
-floating-point approximations would not establish the theorem.
-
-The executable uses exact Q(sqrt(2)) arithmetic. An independent ordering
-oracle encloses sqrt(2) between rationals computed with integer square root;
-it does not reuse the production comparison's sign-and-squaring argument.
-Tests cover positive, negative and zero approximation errors, rational and
-irrational slopes, arbitrary nonmonotone offsets, exact ties, tiny gaps,
-large separated X, and Pell near-cancellations beyond floating precision.
-Operation data are in
-[sumset-quadratic-axis.json](../results/sumset-quadratic-axis.json).
-
-**Assessment.** This resolves the chosen restricted test, not unrestricted
-X+Y sorting. Pigeonhole approximation and stable radix sorting are classical;
-the combination here is elementary and its priority is unestablished. The
-targeted literature search found no primary source establishing or excluding
-this precise restricted reduction; that absence is not evidence of novelty.
-The arithmetic and integer-index model, supplied coordinates, and fixed p
-are essential to the stated bound. Python's exact-number bit costs and the
-radix bookkeeping must not be hidden behind a count of real comparisons.
-
-A useful next extension is to replace j by supplied polynomially bounded
-integer coordinates B_j. The residual axis would then be a small scaled
-integer lattice rather than a progression. The existing lattice theorem
-suggests a route, but generating a sufficiently accurate approximation by
-enumerating all B possible multiples can exceed quadratic time. An efficient,
-charged approximation routine and its integration remain to be written;
-this file does not claim that extension as implemented or verified.
+A [separate obstruction note](sumset-level-obstructions.md) proves quartic
+inversions in concatenated levels and Theta(n) overlap even with the exact
+frontier. The [lattice-with-drift theorem](sumset-lattice-drift.md) proves a
+different quadratic algorithm for supplied bounded integer coordinates plus
+alpha*j, including j^2+sqrt(2)*j. Neither statement changes the limitation of
+this theorem: the quadratic corollary needs W=O(1), hence a near-affine axis.
+Monotone gaps alone do not remove the logarithm when W=Theta(n).

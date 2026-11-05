@@ -8,6 +8,13 @@ input assumptions, arithmetic model and preprocessing cost. An unordered top-k
 result does not sort the full Cartesian product. Counterexamples to a repair
 representation are not lower bounds on all algorithms.
 
+**Models.** Deterministic bounds below use exact real arithmetic/comparisons
+and bounded integer indexing. The lattice and drift bounds additionally use
+stable radix/counting passes on certified polynomial-size integer keys. They
+are not algorithms restricted to comparisons of original sum keys, and do
+not assume constant-time floor on arbitrary real values. The random-bucket
+row explicitly uses a different, stronger floor model. Bit costs are separate.
+
 | Question | Status | Argument |
 |---|---|---|
 | Does heap symmetry improve selection? | Closed negative for the tested abstract best-first work; classical O(n+k) selection baseline | [Selection](notes/xy-investigation.md) |
@@ -19,9 +26,10 @@ representation are not lower bounds on all algorithms.
 | What if one axis is arithmetic? | Elementary O(n^2) full sort with all searches and maintenance charged | [One progression](notes/sumset-one-progression.md) |
 | What if an axis has r progression pieces? | O(n^2 log(r+1)) including merging; two charged discovery rules | [Covers](notes/sumset-progression-cover.md) |
 | Is small perturbation enough? | Margin certificate; cubic pair reversals and exact-cover obstruction | [Stability](notes/sumset-progression-stability.md) |
-| What if gaps are monotone? | O(n^2 log(W+1)); exact frontier; quartic concatenation and linear-overlap obstruction | [Monotone-gap sorting](notes/sumset-monotone-gaps.md) |
-| What if one axis lies on a polynomial-span lattice? | Classical stable-radix bypass in O(n^2), including bounded coordinate searches | [Implementation and proof](sumset_lattice.py) |
-| What about j^2+sqrt(2)j? | O(n^2) for arbitrary X; extends to supplied A_j+alpha*j with polynomially bounded integer A_j and alpha in [0,2] | [Exact construction and proof](sumset_quadratic_axis.py), [context](notes/sumset-monotone-gaps.md#12-the-irrational-quadratic-target-is-resolved) |
+| Can a near-affine axis help? | Monotone gaps give O(n^2 log(W+1)) in the stated RAM model; quadratic when W=O(1) | [Near-affine sorting and exact frontier](notes/sumset-monotone-gaps.md) |
+| Can level concatenation or a sharper frontier remove the merge cost? | Quartic repair inversions and linear live-list overlap for this representation only | [Level obstructions](notes/sumset-level-obstructions.md) |
+| What if one axis lies on a polynomial-span lattice? | O(n^2) using exact real arithmetic and bounded-index radix sorting, including coordinate searches | [Implementation and proof](sumset_lattice.py) |
+| What if supplied Y_j=A_j+alpha*j? | O_p(n^2) using exact real arithmetic and bounded-index radix sorting; integer 0<=A_j<=n^p, fixed p, alpha in [0,2] | [Statement, proof and scope](notes/sumset-lattice-drift.md) |
 
 ## Reproduce
 
@@ -60,6 +68,11 @@ selection note; timings are not proofs. The optional benchmark is
 
 ## Assessment
 
+The research question is which efficiently discoverable structure in one
+axis permits a charged full sort, and where those sufficient conditions end.
+Solving a family chosen because earlier implementations did not handle it
+does not establish progress on unrestricted X+Y worst-case complexity.
+
 The constructions reuse classical counting, projection, sorting and data
 structures. The exact-progression theorem is an elementary restricted case;
 priority has not been established. The monotone-gap repair principle is
@@ -67,11 +80,19 @@ classical Kravets–Park row-sorting machinery. Mathematical correctness,
 sharpness and novelty are separate questions. New claims belong here only
 with their assumptions, proofs and limitations made explicit.
 
-The former target Y_j=j^2+sqrt(2)*j now has an exact quadratic construction
-for arbitrary X. A computed rational approximation separates a bounded
-integer coordinate from a small arithmetic progression of errors. Sorting
-those errors, normalizing them with a two-list merge, and stable radix
-sorting the bounded coordinates finishes the full order. This uses exact
-real arithmetic and bounded integer indexing; its Python implementation
-checks Q(sqrt(2)) without floating-point comparisons. The restricted
-reduction's priority is unestablished. Its hypotheses do not cover arbitrary Y.
+The lattice-with-drift theorem is the structural statement to assess;
+j^2+sqrt(2)*j is one example. A computed rational approximation gives bounded
+integer coordinates and a small exact progression of errors. Sorting the
+errors and the integer keys finishes the full order. The next priority is
+prior art for this reduction and the cost of finding such decompositions,
+rather than selecting another apparently difficult example. The precise
+limits and outstanding questions are in the theorem note.
+
+## Foundational references
+
+- [Fredman (1976), How good is the information theory bound in sorting?](https://doi.org/10.1016/0304-3975(76)90078-5): quadratic comparison bounds do not supply quadratic total time.
+- [Lambert (1992), Sorting the sums (x_i+y_j) in O(n^2) comparisons](https://doi.org/10.1016/0304-3975(92)90089-X): an explicit comparison-efficient algorithm; bookkeeping remains part of the cost.
+- [Open Problems Project, Problem 41](https://topp.openproblem.net/p41): the general problem and classical bibliography, not a novelty certificate for our restricted results.
+
+Adding these references does not complete the prior-art search for the
+lattice-with-drift reduction. Priority remains unestablished.

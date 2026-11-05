@@ -1,85 +1,13 @@
-"""Quadratic-time sorting of arbitrary X plus supplied A_j + alpha*j.
+"""Exact full sorting for supplied Y_j=A_j+alpha*j and arbitrary X.
 
-Status: proved restricted construction, exact implementation; priority unknown.
+Theorem and cost model: notes/sumset-lattice-drift.md.
+For fixed p, integer 0<=A_j<=n^p and alpha in [0,2], time/space are O_p(n^2)
+in the exact-real-arithmetic RAM with bounded integer indexing. Coordinates
+are supplied, and all digit/carry/counting work is charged. No real floor is
+assumed; no general X+Y bound or novelty claim follows.
 
-THEOREM. Fix an integer p>=1. Given n arbitrary exact real X_i, supplied
-integers 0<=A_j<=n^p, and a real 0<=alpha<=2, the n^2 decorated sums with
-Y_j=A_j+alpha*j can be sorted deterministically in O_p(n^2) time and space.
-The model has unit-cost exact real arithmetic/comparisons and array access
-by bounded integer indices. No real-floor operation is assumed. The bounds
-on A and alpha are input promises checked here, not a discovery oracle.
-The implementation accepts rational numbers and Q(sqrt(2)); the proof does
-not restrict the arbitrary real X or alpha to that field. Bit complexity
-of exact rational/algebraic operations is separate.
-
-1. An approximation computed with charged searches.
-For m=0,...,n find z_m=floor(m*alpha) by binary search on integers 0,...,2n.
-Sort f_m=m*alpha-z_m. Some adjacent pair has gap at most 1/n: there are n
-gaps and their total is less than 1. Let their original indices be u<v,
-q=v-u, a=z_v-z_u. Then 1<=q<=n, 0<=a<=2n and
-
-    delta=alpha-a/q,     |delta| <= 1/(q*n).
-
-This takes O(n log(n+1)) comparisons/arithmetic, even at exact rational
-collisions. We do not assume a continued-fraction or approximation oracle.
-
-2. Bounded integer part plus one small arithmetic progression.
-Put d=1/q, B_j=q*A_j+a*j, B_min=min B, L=max B-B_min, and
-e_min=min(0,delta*(n-1)). Then
-
-    Y_j = B_min*d+e_min + (B_j-B_min)*d + e_j,
-    e_j = delta*j-e_min,                 0<=e_j<d.
-
-The strict inequality holds because (n-1)|delta|<d. The e_j form an exact
-arithmetic progression, possibly decreasing or constant. No approximation
-error is discarded. Also L<=n^(p+1)+2n^2.
-
-3. Unbounded X causes no large integer keys.
-Sort X and split at gaps >=(L+1)d. Output ranges of consecutive clusters
-are strictly separated because span(Y)<(L+1)d. In a cluster of s rows and
-origin o, bounded binary search finds
-
-    X_i-o = Q_i*d+r_i,   0<=r_i<d,   0<=Q_i<s(L+1).
-
-This costs O_p(n log(n+1)) across all rows, regardless of the absolute
-magnitudes or mutual separations in X. Precompute base-n digits of the
-O(n) Q_i and B_j-B_min by bounded integer searches.
-
-4. Sorting the errors, including normalization and ties.
-The existing progression_stream sorts all t_ij=r_i+e_j for one cluster in
-O(sn+s log(sn+1)) time. Its internal tie convention need not match ours.
-Each t is in [0,2d); partition the sorted stream into t<d and t>=d, and
-subtract d in the latter list. The two lists remain numerically sorted.
-Merge them in O(sn), giving every distinct normalized remainder a rank R
-in {0,...,sn-1}. Keep c_ij=0 or 1 recording which list the record used.
-
-    X_i+Y_j = o+B_min*d+e_min + K_ij*d + f_ij,
-    K_ij = Q_i+B_j-B_min+c_ij,          0<=f_ij<d.
-
-So full decorated order is (K_ij,R_ij,i,rank_Y(j)), with ranks taken in
-sorted X and sorted Y. R has two base-n digits; i and rank_Y(j) have one
-each. K<=s(L+1)<n^(p+4) for n>=2, so p+4 digits suffice. Make K's digits
-by constant-length digit addition and one carry, never by a search per
-output. Assign R's digits by a two-digit counter during the merge.
-Stable LSD radix sort these p+8 digits. This also fixes all numeric ties,
-including collisions involving different rows or different error bins.
-
-Each cluster has sn records. A radix pass costs O(sn+n); summed over at
-most n clusters this is O(n^2). The progression costs sum to O(n^2+n log n).
-All other work is O_p(n log n) or O_p(n^2), proving the total bound.
-One must charge the radix/digit work as well as key comparisons. There is
-no claim of a faster Python implementation than a built-in general sort.
-
-Taking A_j=j^2 and alpha=sqrt(2) resolves the proposed test family despite
-its linear chord overlap, lack of a one-dimensional affine integer lattice,
-and lack of a three-term arithmetic subsequence. Arbitrary Y need not have
-this representation with a fixed polynomial bound. This is no general
-X+Y algorithm, and novelty of the restricted reduction is unestablished.
-
-Ingredients are elementary pigeonhole approximation, the repository's
-arithmetic-progression sorter, and classical stable counting/radix sorting:
-https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/cda4cc0c0e626bfbd30bc15fb78c3994_MIT6_006S20_r05.pdf
-
+This implementation accepts integers, Fractions and Q(sqrt(2)). Comparisons
+are exact; Python bit costs are separate from the stated unit-cost model.
 Run: python3 -m xy.sumset_quadratic_axis --verify
 """
 import argparse
