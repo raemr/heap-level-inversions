@@ -189,6 +189,17 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   nonnumeric certificate, not universal fixed-rank compression.
   Self-review S4 at 5963130 checks the proof, fixed-label tie extension and
   finite enumerations. It is not independent review and carries no tag.
+- X+Y local-decomposition follow-up (2026-11-05): grid edges plus full
+  local tile chains have height <=n(a+b) for arbitrary input-dependent
+  contiguous axis partitions of maximum lengths a,b. For uniform b-by-b
+  tiles the abstract extension entropy is Theta(n^2 log(n/b)) as n/b grows,
+  for every input. On X_i=n*i,Y_j=(n+1)*j, even granting all ordering between
+  antidiagonal buckets leaves this entropy scale, with an exact factorial
+  formula. This closes only those low-entropy DAG certificates, not general
+  sorting or decomposition. Fast compact small-box orders are already in
+  Gronlund-Pettie Section 5.1; the remaining step must add paid relations
+  between pieces. Novelty is unestablished; keep this in the existing
+  transformations note rather than opening another special-case thread.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),

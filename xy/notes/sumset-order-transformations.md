@@ -7,7 +7,9 @@ particular, fixed or polylogarithmic generator counts do not suffice.
 Exponential-range integer realizations always exist and sometimes require
 linearly many bits.
 No quadratic general-input transformer is obtained. A sparse-comparison-DAG
-route is specified, with a proved failure of its immediate-local version.
+route is specified. Immediate-local edges, fully sorted small Cartesian
+tiles, and even those tiles augmented by coarse global buckets fail its
+linear-entropy target in the precise senses below.
 
 ## 1. What the transformation must do
 
@@ -93,7 +95,7 @@ It also covers the relaxed polynomial bounds returned by our detector.
 
 For r=2, (5) forces M>=(2^((n-1)/2)-1)/(2(n-1)). At n=65 the integral
 bound is M>=2^25; at n=129 it is M>=2^56. These are lower bounds, not sharp
-finite thresholds. When M=n^p, (6) instead reads
+finite thresholds. When M=n^p, (5) instead reads
 
 \[
 r\ge\frac{n-1}{\log_2(2(n-1)n^p+1)}
@@ -226,6 +228,127 @@ a chain containing a constant fraction of the output, rather than merely
 adding many local comparisons. This is a necessary condition for the
 entropy certificate, not for all possible quadratic sumset algorithms.
 
+### Fully sorted local blocks still fail the entropy target
+
+Give each axis a partition into consecutive intervals, of maximum lengths
+a and b respectively. Consider exactly this certificate G: the ordinary
+row/column grid edges, together with a chain through the complete sorted
+order of each Cartesian tile. All local sorting is granted for free in
+the following argument. Transitive closure adds no extra information.
+An arbitrary input-dependent choice of these axis partitions is allowed.
+
+**Proposition 3.** The height of G is at most n(a+b). Thus if both a and b
+are o(n), its extension count satisfies log e(G)=omega(n^2).
+
+A path can change tile only through a grid edge. Tile row and column
+indices therefore never decrease. The number of visited vertices is at
+most the sum of tile areas along a monotone tile path. Charge a tile entered
+vertically to b times its row-block length, and one entered horizontally to
+a times its column-block length. Charge the starting tile to its row.
+Every row or column is charged at most once, giving n(a+b). Apply the
+height inequality above with N=n^2. This proof concerns product partitions;
+it does not cover arbitrary overlapping or nonrectangular pieces.
+
+For a uniform b-by-b tiling with n=mb, the path bound is sharper:
+H<=(2m-1)b^2. There is also an explicit extension-count lower bound,
+independent of all numerical values and of the internal tile permutations.
+Group tiles by the sum of their two tile indices. If k_d is the number of
+tiles in coarse diagonal d, arbitrarily interleave their k_d chains, each
+of length b^2, and concatenate the coarse diagonals. Every grid edge between
+tiles goes to the next coarse diagonal, so all these extensions are valid:
+
+\[
+e(G)\ge\prod_{d=0}^{2m-2}
+\frac{(k_d b^2)!}{(b^2!)^{k_d}},\qquad
+k_d=\min(d+1,2m-1-d).
+\tag{8}
+\]
+
+With natural logarithms, log(t!)>=t log t-t and log(t!)<=t log t imply
+log e(G)>=N log(m/2)-N: use sum k_d=m^2 and convexity to bound
+sum k_d log k_d>=m^2 log(m/2). Conversely any extension interleaves the
+m^2 fixed tile chains, so log e(G)<=2N log m. Consequently
+
+\[
+\log e(G)=\Theta(N\log(n/b))\quad\text{when }n/b\longrightarrow\infty.
+\tag{9}
+\]
+
+This holds for every input under the specified certificate, not just a
+bad numerical family. Polylogarithmic block lengths leave Theta(N log n)
+entropy. A completion theorem whose bound depends on log e(G) therefore
+does not become quadratic merely because all local orders became cheap.
+This is not a lower bound on completing the actual numerical input using
+additional additive information or specially chosen comparisons.
+
+### Even coarse global separation need not finish the merge
+
+The next test gives the certificate substantial extra information. Take
+X_i=n i, Y_j=(n+1)j. The distinct sums are n(i+j)+j and hence sort first
+by d=i+j, then by j. Grant the correct ordering of all 2n-1 antidiagonal
+buckets, each of size at most n, in addition to full orders of all tiles.
+These buckets themselves can be sorted by their displayed formula; that
+formula's within-bucket order is deliberately not part of the certificate.
+
+Let L_d be a bucket's size and l_{d,p,q} its intersection size with tile
+(p,q). Within a bucket no two distinct grid positions are coordinate-wise
+comparable. Different tiles have no within-bucket comparison edge, and a
+path through another bucket cannot return. The induced order is therefore
+exactly a disjoint union of chains, giving the **exact** extension count
+
+\[
+e(G^+)=\prod_{d=0}^{2n-2}
+\frac{L_d!}{\prod_{p,q}l_{d,p,q}!}.
+\tag{10}
+\]
+
+For equal block length b, each l<=b. The same factorial inequalities and
+sum L_d=N give log e(G^+)>=N log(n/(2b))-N. A diagonal meets at most
+2m-1 tiles, so assigning a tile label to every position gives the upper
+bound log e(G^+)<=N log(2m). Thus (9) holds for this stronger certificate
+as well when m=n/b tends to infinity. Coarse buckets plus local orders
+still do not provide the desired linear-entropy representation.
+
+The complete separation relations need not require a dense graph: add a
+start and end boundary vertex per bucket, with edges start->each entry->end
+and end->next start. This uses O(N) edges and O(n) auxiliary vertices and
+preserves exactly the same extension count. The verifier compares that
+compact graph against the explicit dense graph and formula (10).
+
+At n=4 the exact counts on this witness are:
+
+| Block length b | Local orders plus grid | Also grant all bucket separation |
+|---|---:|---:|
+| 1 | 24,024 | 3,456 |
+| 2 | 1,760 | 216 |
+| 4 | 1 | 1 |
+
+The many extensions of G and G^+ are abstract orders; most need not be
+realizable by X+Y. The witness has the simple quadratic order (d,j), so
+these counts are not a numerical sorting lower bound, a runtime lower
+bound for a particular completion algorithm, or evidence against a
+different decomposition with extra comparisons between pieces.
+
+### Cheap local sorting is already known; the missing work is global
+
+Grønlund and Pettie, *Threesomes, Degenerates, and Love Triangles*, Section
+5.1, use candidate permutations and bichromatic dominance reporting to
+determine orders of all small Cartesian boxes. For a suitable
+b=Theta(sqrt(log n/log log n)), the compact orders are obtained in
+subquadratic time; explicitly emitting every box costs O(N). The primary
+argument was inspected, not reimplemented here.
+[Primary paper, Section 5.1](https://arxiv.org/pdf/1404.0799).
+Gold and Sharir, *Improved Bounds for 3SUM, K-SUM, and Linear Degeneracy*,
+Section 3.2, give a separate account and generalize the surrounding search
+algorithm. [Primary paper](https://www.cs.tau.ac.il/~michas/3SUM-Full-Version.pdf).
+
+Those methods address local orders and decision/search tasks, not full
+global X+Y sorting. Equations (8)-(10) explain why discarding their other
+additive information and retaining only local chains is insufficient for
+the low-entropy DAG route. Repeating the local-sorting achievement would
+not resolve our remaining problem. A candidate merge must specify which
+additional relations between pieces it uses and charge their discovery.
+
 ## 5. Sources, significance and next obligation
 
 The order-cone formulation is classical. Harper, Payne, Savage and Straus,
@@ -260,8 +383,11 @@ The concrete decision is to stop searching for a universal joint transform
 into fixed bounded rank: (5) rules it out. A useful next proposal must allow
 multiple local representations with paid recombination, growing rank with
 a new cost analysis, or a nonnumeric order certificate. The sparse-DAG target
-is precise, but its local first attempt fails and its cheap long-chain
-construction remains open here. No unrestricted speedup has been found.
+is precise, but local sorting and coarse separation alone leave the entropy
+in (9). The block-count arguments are elementary partial-order bounds, not
+claimed new results in sorting theory. A cheap construction using relations
+between different pieces remains open here. No unrestricted speedup has
+been found.
 
 ## 6. Verification
 
@@ -271,4 +397,11 @@ sorter through n=128, 71 exact small integer realizations and their digit
 expansions (including ties and extreme scales), generator-count bounds,
 and local-DAG certificates.
 The result file is [sumset-order-transforms.json](../results/sumset-order-transforms.json).
-Finite checks verify implementations; (4)–(7) establish the general statements.
+`python3 -m xy.sumset_block_certificates --verify` checks 16,153 local
+graphs over all small contiguous product partitions, plus nonuniform and
+extreme-scale cases. It compares (10) to exact subset-DP extension counts
+of both the dense and compact graphs, and checks the tile-path bound and
+(8). [Exact results](../results/sumset-block-certificates.json).
+Its local sorting and dense graph are verification machinery, not a claimed
+fast preprocessor. Finite checks verify implementations; (4)–(10) establish
+the general statements.

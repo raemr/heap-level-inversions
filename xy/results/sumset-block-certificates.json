@@ -1,0 +1,272 @@
+{
+  "verification": {
+    "exhaustive_local_graph_checks": 16153,
+    "exact_extension_checks": [
+      {
+        "n": 1,
+        "b": 1,
+        "local_extensions": 1,
+        "with_free_diagonal_separation": 1
+      },
+      {
+        "n": 2,
+        "b": 1,
+        "local_extensions": 2,
+        "with_free_diagonal_separation": 2
+      },
+      {
+        "n": 2,
+        "b": 2,
+        "local_extensions": 1,
+        "with_free_diagonal_separation": 1
+      },
+      {
+        "n": 3,
+        "b": 1,
+        "local_extensions": 42,
+        "with_free_diagonal_separation": 24
+      },
+      {
+        "n": 3,
+        "b": 2,
+        "local_extensions": 21,
+        "with_free_diagonal_separation": 12
+      },
+      {
+        "n": 3,
+        "b": 3,
+        "local_extensions": 1,
+        "with_free_diagonal_separation": 1
+      },
+      {
+        "n": 4,
+        "b": 1,
+        "local_extensions": 24024,
+        "with_free_diagonal_separation": 3456
+      },
+      {
+        "n": 4,
+        "b": 2,
+        "local_extensions": 1760,
+        "with_free_diagonal_separation": 216
+      },
+      {
+        "n": 4,
+        "b": 3,
+        "local_extensions": 566,
+        "with_free_diagonal_separation": 144
+      },
+      {
+        "n": 4,
+        "b": 4,
+        "local_extensions": 1,
+        "with_free_diagonal_separation": 1
+      }
+    ],
+    "additional_nonuniform_cases": 3,
+    "diagnostics": [
+      {
+        "n": 16,
+        "b": 1,
+        "tile_count": 256,
+        "dag_height": 31,
+        "height_upper": 31,
+        "log2_extensions_lower_floor": 555,
+        "log2_tile_layer_lower_floor": 555,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 16,
+        "b": 2,
+        "tile_count": 64,
+        "dag_height": 39,
+        "height_upper": 60,
+        "log2_extensions_lower_floor": 491,
+        "log2_tile_layer_lower_floor": 486,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 16,
+        "b": 4,
+        "tile_count": 16,
+        "dag_height": 79,
+        "height_upper": 112,
+        "log2_extensions_lower_floor": 367,
+        "log2_tile_layer_lower_floor": 317,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 16,
+        "b": 8,
+        "tile_count": 4,
+        "dag_height": 153,
+        "height_upper": 192,
+        "log2_extensions_lower_floor": 199,
+        "log2_tile_layer_lower_floor": 124,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 16,
+        "b": 16,
+        "tile_count": 1,
+        "dag_height": 256,
+        "height_upper": 256,
+        "log2_extensions_lower_floor": 0,
+        "log2_tile_layer_lower_floor": 0,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 32,
+        "b": 1,
+        "tile_count": 1024,
+        "dag_height": 63,
+        "height_upper": 63,
+        "log2_extensions_lower_floor": 3105,
+        "log2_tile_layer_lower_floor": 3105,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 32,
+        "b": 2,
+        "tile_count": 256,
+        "dag_height": 79,
+        "height_upper": 124,
+        "log2_extensions_lower_floor": 2849,
+        "log2_tile_layer_lower_floor": 2874,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 32,
+        "b": 4,
+        "tile_count": 64,
+        "dag_height": 163,
+        "height_upper": 240,
+        "log2_extensions_lower_floor": 2352,
+        "log2_tile_layer_lower_floor": 2203,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 32,
+        "b": 8,
+        "tile_count": 16,
+        "dag_height": 331,
+        "height_upper": 448,
+        "log2_extensions_lower_floor": 1680,
+        "log2_tile_layer_lower_floor": 1341,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 32,
+        "b": 32,
+        "tile_count": 1,
+        "dag_height": 1024,
+        "height_upper": 1024,
+        "log2_extensions_lower_floor": 0,
+        "log2_tile_layer_lower_floor": 0,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 64,
+        "b": 1,
+        "tile_count": 4096,
+        "dag_height": 127,
+        "height_upper": 127,
+        "log2_extensions_lower_floor": 16176,
+        "log2_tile_layer_lower_floor": 16176,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 64,
+        "b": 2,
+        "tile_count": 1024,
+        "dag_height": 159,
+        "height_upper": 252,
+        "log2_extensions_lower_floor": 15152,
+        "log2_tile_layer_lower_floor": 15381,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 64,
+        "b": 4,
+        "tile_count": 256,
+        "dag_height": 331,
+        "height_upper": 496,
+        "log2_extensions_lower_floor": 13167,
+        "log2_tile_layer_lower_floor": 12743,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 64,
+        "b": 8,
+        "tile_count": 64,
+        "dag_height": 687,
+        "height_upper": 960,
+        "log2_extensions_lower_floor": 10478,
+        "log2_tile_layer_lower_floor": 9213,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 64,
+        "b": 64,
+        "tile_count": 1,
+        "dag_height": 4096,
+        "height_upper": 4096,
+        "log2_extensions_lower_floor": 0,
+        "log2_tile_layer_lower_floor": 0,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 128,
+        "b": 1,
+        "tile_count": 16384,
+        "dag_height": 255,
+        "height_upper": 255,
+        "log2_extensions_lower_floor": 80286,
+        "log2_tile_layer_lower_floor": 80286,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 128,
+        "b": 2,
+        "tile_count": 4096,
+        "dag_height": 319,
+        "height_upper": 508,
+        "log2_extensions_lower_floor": 76190,
+        "log2_tile_layer_lower_floor": 77431,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 128,
+        "b": 4,
+        "tile_count": 1024,
+        "dag_height": 667,
+        "height_upper": 1008,
+        "log2_extensions_lower_floor": 68249,
+        "log2_tile_layer_lower_floor": 67037,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 128,
+        "b": 8,
+        "tile_count": 256,
+        "dag_height": 1399,
+        "height_upper": 1984,
+        "log2_extensions_lower_floor": 57493,
+        "log2_tile_layer_lower_floor": 52874,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      },
+      {
+        "n": 128,
+        "b": 128,
+        "tile_count": 1,
+        "dag_height": 16384,
+        "height_upper": 16384,
+        "log2_extensions_lower_floor": 0,
+        "log2_tile_layer_lower_floor": 0,
+        "interpretation": "exact extension count of strengthened abstract DAG"
+      }
+    ],
+    "construction_is_verification_only": true,
+    "arbitrary_sorting_lower_bound": false
+  }
+}
