@@ -92,6 +92,7 @@ branching investigations, classical connections, and later corrections.
 | Random-input sumsets: uniform rank-error bounds and quadratic prediction | [Two-sample projection](notes/sumset-projection.md) |
 | Expected quadratic full sorting with bounded densities and floor | [Ordered bucket repair](notes/sumset-bucket-repair.md) |
 | Arbitrary-real sorting: charged threshold construction and classification | [Comparison-only buckets](notes/sumset-comparison-buckets.md) |
+| End-to-end sampled buckets and limits of exact comparison reuse | [Structured repair](notes/sumset-structured-repair.md) |
 
 ## Reproduce
 
@@ -123,6 +124,7 @@ python3 sumset_ranks.py --verify
 python3 sumset_projection.py --verify
 python3 sumset_buckets.py
 python3 sumset_partition.py
+python3 sumset_repair.py
 python3 validate_artifacts.py
 ```
 

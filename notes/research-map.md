@@ -78,3 +78,13 @@ the entry note and this guide in the same commit. Keep historical accounts
 labeled rather than silently allowing their earlier wording to govern current
 claims. Semantic contradictions should be corrected in prose; they cannot be
 reliably caught by a script searching for asymptotic notation.
+
+## Structured-repair continuation
+
+[The complete sampled-threshold pipeline](sumset-structured-repair.md) supplies
+its own thresholds and charges classification and repair. Exact indexed-gap
+queries identify unique pairs of sum entries, so they cannot be reused across
+disjoint buckets. An arithmetic-progression catalog demonstrates numerical
+comparison savings while leaving merge decisions in place. This track now
+targets batching decisions/moves or cheap certificates relating distinct
+queries; it establishes no faster full-sorting theorem.
