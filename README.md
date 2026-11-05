@@ -142,14 +142,18 @@ interval arithmetic and explicit cycle witnesses.
 The [closed-form status note](notes/closed-form-status.md) distinguishes the
 full generating-function recurrence from explicit formulas for its moments.
 It also derives nonrecursive node-rank distributions and level-misplacement means.
+The [compact mean reduction](notes/compact-mean.md) collapses c to one positive
+q-series and the exact finite mean to a double sum, using q-Chu–Vandermonde.
+Its outer tail is asymptotic to (kappa/8)*4^(-K).
 
-Additional checks (the first four use only the standard library):
+Additional checks (the first five use only the standard library):
 
 ```sh
 python3 arbitrary_swaps.py --max-height 5 --output results/arbitrary-swaps.json
 python3 maximum_inversions.py --verify
 python3 repair_certificate.py --verify
 python3 closed_forms.py --verify
+python3 compact_mean.py --verify
 # Optional numerical exploration: requires NumPy and SciPy.
 python3 repair_limit.py --verify
 ```

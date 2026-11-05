@@ -8,7 +8,7 @@ are currently established.
 
 | Parameter | Exact representation | Approximate value |
 |---|---|---:|
-| c | Absolutely convergent q-series / independent path-race sum | 0.0275450710 |
+| c | Positive single q-series after q-Chu–Vandermonde reduction | 0.0275450710 |
 | beta | 2 sum_{K>=0} 2^K(c-c_KK) | 0.19472883 |
 | kappa | (q;q^2)_infinity / (3(q^2;q^2)_infinity), q=1/2 | 0.2030499037 |
 | v | Monotone block-variance series with explicit geometric tail | 0.0033489307 |
@@ -42,8 +42,11 @@ formula, so its exact definition does not require recursion. See the
 [closed-form status and rank formulas](closed-form-status.md) for the precise
 distinction, the equivalent q-gamma expression
 kappa=sqrt(3)/(6*Gamma_(1/4)(1/2)), and new finite rank-distribution formulas.
-No compact closed forms for c, beta, v or the separate swap constant s have
-been established by this investigation.
+The [compact mean reduction](compact-mean.md) now eliminates two indices
+from c, giving one positive q-series and a corresponding positive finite
+formula. It does not evaluate c as a single product or elementary constant.
+No comparable compact reductions for beta, v or the separate swap constant s
+have been established by this investigation.
 
 ## Which earlier statement is sharpened?
 
