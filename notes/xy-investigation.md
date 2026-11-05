@@ -110,6 +110,10 @@ convolution brackets, a restricted lower bound for block-maxima summaries,
 and a cubic counterexample to the 2025 insertion-sort preprint. These do not
 give an improved general full-sorting algorithm.
 
+[Two-sample rank projection](sumset-projection.md) gives a distributional
+continuation: expected maximum rank error O(n), and O(n^2) batch prediction
+for uniform inputs. The generic sorting-repair bound remains O(n^2 log n).
+
 Keep X+Y as a tested limitation and separate engineering experiment. The
 probabilistic heap statistic does not currently justify an X+Y research claim.
 Any further algorithmic project should start from a different advantage—such

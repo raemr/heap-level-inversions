@@ -1,0 +1,130 @@
+{
+  "verification": {
+    "exact_sweep_vs_direct_checks": 4016,
+    "enumerated_discrete_sample_outcomes": 3276,
+    "continuous_moments_vs_direct_integrals": 63,
+    "continuous_uniform_exact_moments": [
+      {
+        "n": 1,
+        "raw_cdf_variance_at_1": "1/4",
+        "corrected_cdf_error_variance_at_1": "1/12",
+        "rank_mse_improvement_factor": 3
+      },
+      {
+        "n": 2,
+        "raw_cdf_variance_at_1": "5/48",
+        "corrected_cdf_error_variance_at_1": "1/48",
+        "rank_mse_improvement_factor": 5
+      },
+      {
+        "n": 4,
+        "raw_cdf_variance_at_1": "3/64",
+        "corrected_cdf_error_variance_at_1": "1/192",
+        "rank_mse_improvement_factor": 9
+      },
+      {
+        "n": 16,
+        "raw_cdf_variance_at_1": "11/1024",
+        "corrected_cdf_error_variance_at_1": "1/3072",
+        "rank_mse_improvement_factor": 33
+      },
+      {
+        "n": 64,
+        "raw_cdf_variance_at_1": "43/16384",
+        "corrected_cdf_error_variance_at_1": "1/49152",
+        "rank_mse_improvement_factor": 129
+      },
+      {
+        "n": 256,
+        "raw_cdf_variance_at_1": "171/262144",
+        "corrected_cdf_error_variance_at_1": "1/786432",
+        "rank_mse_improvement_factor": 513
+      }
+    ],
+    "adversarial_model_mismatch": [
+      {
+        "n": 2,
+        "corrected_cdf_error_at_half": "13/80"
+      },
+      {
+        "n": 4,
+        "corrected_cdf_error_at_half": "11/64"
+      },
+      {
+        "n": 8,
+        "corrected_cdf_error_at_half": "223/1280"
+      },
+      {
+        "n": 16,
+        "corrected_cdf_error_at_half": "179/1024"
+      },
+      {
+        "n": 32,
+        "corrected_cdf_error_at_half": "3583/20480"
+      }
+    ]
+  },
+  "diagnostics": {
+    "seed": 20261104,
+    "input_generation": "Python Random.random dyadic pseudorandom approximation to continuous uniforms",
+    "error_domain": "realized sums only; not a numerical supremum over all thresholds",
+    "arithmetic": "floating diagnostics; exact Fraction checks run separately",
+    "results": [
+      {
+        "n": 16,
+        "trials": 32,
+        "median_max_rank_error_population": 27.442830026783,
+        "median_max_rank_error_corrected": 9.920647515242251,
+        "largest_corrected_rank_error": 21.1047178860141,
+        "median_corrected_error_div_n": 0.6200404697026407,
+        "max_pointer_advances": 790,
+        "proved_pointer_advance_bound": 1024,
+        "proved_rank_error_bound_delta_0_01": 138.97162465598598
+      },
+      {
+        "n": 32,
+        "trials": 32,
+        "median_max_rank_error_population": 64.6405673887624,
+        "median_max_rank_error_corrected": 18.99192015462809,
+        "largest_corrected_rank_error": 38.95674955994008,
+        "median_corrected_error_div_n": 0.5934975048321278,
+        "max_pointer_advances": 3114,
+        "proved_pointer_advance_bound": 4096,
+        "proved_rank_error_bound_delta_0_01": 291.03495207916404
+      },
+      {
+        "n": 64,
+        "trials": 32,
+        "median_max_rank_error_population": 157.03694135806006,
+        "median_max_rank_error_corrected": 37.31812911398583,
+        "largest_corrected_rank_error": 63.43581445937593,
+        "median_corrected_error_div_n": 0.5830957674060286,
+        "max_pointer_advances": 12497,
+        "proved_pointer_advance_bound": 16384,
+        "proved_rank_error_bound_delta_0_01": 608.7758509714624
+      },
+      {
+        "n": 128,
+        "trials": 32,
+        "median_max_rank_error_population": 493.1714694264647,
+        "median_max_rank_error_corrected": 80.09780595936354,
+        "largest_corrected_rank_error": 137.1804236864191,
+        "median_corrected_error_div_n": 0.6257641090575277,
+        "max_pointer_advances": 49789,
+        "proved_pointer_advance_bound": 65536,
+        "proved_rank_error_bound_delta_0_01": 1270.3781618712085
+      },
+      {
+        "n": 256,
+        "trials": 32,
+        "median_max_rank_error_population": 938.6284230677793,
+        "median_max_rank_error_corrected": 143.02391492081733,
+        "largest_corrected_rank_error": 278.12576503318996,
+        "median_corrected_error_div_n": 0.5586871676594427,
+        "max_pointer_advances": 199527,
+        "proved_pointer_advance_bound": 262144,
+        "proved_rank_error_bound_delta_0_01": 2643.8670136779106
+      }
+    ]
+  }
+}
