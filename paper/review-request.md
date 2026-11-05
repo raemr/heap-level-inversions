@@ -70,3 +70,49 @@ The repository README has the complete reproduction list. In particular:
 These checks establish numerical and implementation consistency, not the
 asymptotic proof. The request is for an initial assessment and, if appropriate,
 a referral to a specialist; it does not presume a full referee report.
+
+## Review provenance and next gate
+
+The authoring and adversarial-review sessions are instances of the same AI
+model: their checks can be independent of the original code and arguments,
+but not of shared blind spots, so a human mathematical reader remains necessary
+before submission.
+
+The numbered ledger records the checks at their original commits; it is not
+external human review. Author self-checks belong in reproduction notes and do
+not receive an independent-pass number. The next independent pass number must
+be taken from the current ledger, and its reviewed commit must be tagged.
+
+This revision is prepared for a front-to-back submission review of the rebuilt
+PDF. That review should match every theorem to its proof, every numerical
+constant to its certificate or uncertified label, and every prior-work claim
+to its source; it should also check proof readability, the abstract, open
+questions and bibliography, and rerun the README commands and PDF build at
+the reviewed commit. It has not yet occurred. After that pass, a human reader
+should assess both correctness and readability before a submission decision.
+
+### Author reproduction checks for this revision
+
+The manuscript edit expands Lemma 4 into its four error sources and explicitly
+counts unordered pairs. Its constants and conclusions are unchanged. The
+motivation now distinguishes pair disorder from construction runtime, and the
+block-height-4 ratio is explicitly an uncertified numerical illustration.
+The open-question discussion and second-order appendix have been shortened;
+no second-order limit is claimed. Historical Monte Carlo tables are omitted
+from the research presentation. Floyd's original algorithm reference has been
+added alongside Doberkat's analysis.
+
+The PDF was rendered for visual inspection, and its second build was checked
+for byte equality and LaTeX warnings. The full README command set is the
+reproduction gate. These checks belong to the authoring session and are not
+an independent pass; the numbered submission review and human read remain
+outstanding.
+
+Bibliography checks used the Doberkat publisher record
+(https://www.sciencedirect.com/science/article/pii/S0019995884800534),
+ACM's Floyd bibliography (https://amturing.acm.org/p3-knuth.pdf),
+the BMC authors' publication list
+(https://cermics.gitlab.enpc.fr/delmas/publications.html) and the cited arXiv
+version (https://arxiv.org/abs/2012.04741), and DLMF's Euler identity
+(https://dlmf.nist.gov/17.5.E1). This is a focused citation check, not a new
+novelty assessment or a substitute for the requested submission review.

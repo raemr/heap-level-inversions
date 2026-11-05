@@ -47,24 +47,10 @@ Exact counting extends through n=255. The exact variance divided by n^3 is
 | 127 | 0.0031810092 |
 | 255 | 0.0032635890 |
 
-The larger runs use 2,000 samples per size. Estimated standard errors use the
-sample fourth central moment; they are approximate, not certified intervals.
-
-| n | Sample variance / n^3 | Approximate standard error |
-|---:|---:|---:|
-| 255 | 0.00324244 | 0.00010363 |
-| 1,023 | 0.00344541 | 0.00010747 |
-| 4,095 | 0.00321974 | 0.00010077 |
-| 16,383 | 0.00332433 | 0.00010001 |
-
-All four sample means are within 1.8 estimated standard errors of the means
-computed by finite-tree pair probabilities. This is a diagnostic, not a proof
-of sampler correctness. The exact distribution checks carry that role.
-
-These results are consistent with Var(I)~v n^3, perhaps with v near 0.0033.
-The samples alone do not identify v, establish convergence of the ratio, or
-establish Gaussian fluctuations. Separately, the sharp variance proof gives
-Theta(n^3), including the upper bound 16n^3.
+The former 2,000-sample table has been removed from the research presentation:
+it does not add evidence for a limit theorem or certified coefficient. Historical
+raw sampling artifacts remain reproducible, but the exact finite checks and
+proved estimates are the basis for the mathematical statements.
 
 ## Reproduce
 

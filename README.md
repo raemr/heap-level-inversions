@@ -81,7 +81,7 @@ branching investigations, classical connections, and later corrections.
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
-| Finite variance data and sampling | [Experiments](notes/variance-experiments.md) |
+| Exact finite variance data | [Finite-size data](notes/finite-size-variance.md) |
 | Open problems and literature | [Research questions](notes/literature-and-next-steps.md) |
 | Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
 | Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
@@ -115,16 +115,14 @@ python3 validate_artifacts.py
 ```
 
 The sampler command above runs its exact verification and a short smoke run.
-The full recorded sampling experiment is reproduced with
-`python3 sample_inversions.py --verify` using its default sizes and trial count.
 The adjacent-swap note is deliberately linked only from the definitions note.
 
 The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
 search through eight nodes. Exact means through 32,767 nodes and variances through 511 nodes are stored
 in `results/`. The 511-node variance
-agrees exactly between the frontier and marked-path-orbit calculations. Historical Monte Carlo runs through 16,383 nodes are retained
-as diagnostics; they add no evidence needed for the analytic proofs.
+agrees exactly between the frontier and marked-path-orbit calculations. Historical sampling artifacts are outside the manuscript reproduction evidence;
+the exact checks and analytic certificates support the reported conclusions.
 
 ## Status
 

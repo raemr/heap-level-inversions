@@ -22,7 +22,7 @@
 \newcommand{\ind}{\mathbf 1}
 \title{Height-weighted inversions in uniformly labelled binary heaps}
 \author{Raem Rahman}
-\date{Working draft --- November 4, 2026}
+\date{Working draft for submission review --- November 5, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -48,7 +48,7 @@ $n=2^{h+1}-1$ vertices. A heap is a bijection $A:T_h\to\{1,\ldots,n\}$ such that
 $A(u)<A(v)$ whenever $u$ is a proper ancestor of $v$. We choose $A$ uniformly
 among these bijections. This is a uniform linear extension of the ancestor
 partial order. Standard bottom-up Floyd heap construction on a uniform random
-permutation has exactly this output law \cite{doberkat}; the uniformity is not
+permutation has exactly this output law \cite{floyd,doberkat}; the uniformity is not
 a claim about arbitrary heap update procedures.
 Write $r(u)=h-\operatorname{depth}(u)$ for height above the leaves.
 For a fixed array $w=(w_{rs}:r>s\ge0)$ with $B=\sup_{r>s}|w_{rs}|<\infty$, put
@@ -56,10 +56,21 @@ For a fixed array $w=(w_{rs}:r>s\ge0)$ with $B=\sup_{r>s}|w_{rs}|<\infty$, put
  I_h(w)=\sum_{r(u)>r(v)}w_{r(u),r(v)}\ind\{A(u)>A(v)\}.
 \end{equation}
 The array is independent of $h$. Ancestor pairs contribute zero. We write
-$I_h$ for unit weights. This statistic asks how much order by depth disagrees
-with a uniformly selected ancestor-respecting order. Bounded weights can
-isolate adjacent levels or discount large height gaps. No algorithmic
-application of the asymptotics is established.
+$I_h$ for unit weights. A heap only constrains ancestors and descendants;
+ordering whole levels is a strictly stronger requirement. The statistic $I_h$
+is zero exactly when every shallower level contains smaller labels than every
+deeper level, and otherwise counts the pairs violating that requirement.
+It therefore measures the depth disorder left by a uniform heap. The theorem
+quantifies both its typical size, of order $n^2$, and its fluctuations, of
+order $n^{3/2}$: normalized disorder becomes increasingly predictable even
+though the number of violating pairs grows quadratically.
+
+Weights distinguish where that disorder occurs: an array can isolate adjacent
+heights, discount large height gaps, or compare two collections of height
+pairs with opposite signs. The joint limit and strict positivity criterion
+show which such measurements have independent limiting directions. These
+are distributional statements, not estimates of heap-construction runtime;
+no algorithmic application of the inversion asymptotics is established.
 
 Breadth-first readings of heaps as permutations already occur in
 Levin--Pudwell--Riehl--Sandberg \cite{levin} and Defant \cite{defant}.
@@ -157,6 +168,11 @@ seven decimal places are
 The exact rational interval endpoints, with their individual error budgets,
 are recorded in the repository; precision is not presented as a measure of
 the mathematical significance of a coefficient.
+The block coefficients also describe localization of the fluctuations:
+for unit weights, numerical evaluation gives $v_4/v\approx0.9707$.
+This ratio is an uncertified numerical illustration, not a truncation bound.
+The rigorous bounds in \eqref{eq:tail} control the omitted contribution
+and explain why a finite block calculation can certify the full coefficient.
 In particular $I_h/n^2\to c$ in $L^2$ and probability. We do not assert an
 almost-sure statement without specifying a coupling across heights.
 
@@ -426,25 +442,54 @@ There is a deterministic $C_{h,K}$ such that, uniformly in bottom clocks,
 \]
 \end{lemma}
 \begin{proof}
-Upper-upper comparisons have constant conditional expectation. Within-block
-comparisons total at most $BM(d-1)^2$. For endpoints in different blocks,
-with LCA height $\ell$, the private upper paths run from $K+1$ to $\ell-1$.
-Replacing them by independent infinite paths adds tails with combined mean at
-most $2^{2-\ell}$. If $\ell\ge K+2$, the finite difference includes an
-independent signed $\Exp(\lambda_{K+1})$ term, hence has density at most
-$\lambda_{K+1}$, uniformly in the fixed bottom clocks. The comparison changes
-by at most $4\lambda_{K+1}2^{-\ell}$. For sibling blocks $\ell=K+1$, use the
-bound one, which is also below this expression. The same estimate holds for
-a lower endpoint and an incomparable upper endpoint: its lower branch still
-contains that exponential term. At LCA height $\ell$ the number of endpoint
-pairs is at most $2^{h+\ell}$, so the sum of these errors is at most
+Every comparison below is indexed by an \emph{unordered} pair of distinct
+vertices; when their heights differ, the higher endpoint determines the
+orientation in \eqref{eq:stat}. Equal-height pairs are omitted. This convention
+also applies to the cross-block kernel, so no pair is counted twice.
+We separate four sources of error.
+
+First, pairs wholly above the blocks have constant conditional expectation;
+their sum defines $C_{h,K}$. Pairs within one block contribute at most
+$BM(d-1)^2$ in absolute value and are omitted from $Q_{h,K}$.
+
+Second, consider an incomparable pair in different blocks, with LCA height
+$\ell$. Cancel its common path through the LCA. The private upper paths run
+from height $K+1$ to $\ell-1$ and are independent of the fixed bottom clocks.
+Replacing these finite paths by independent copies of $S_{K+1}$ adds independent
+tails whose combined mean is at most $2^{2-\ell}$. For $\ell\ge K+2$, the
+finite difference contains a signed $\Exp(\lambda_{K+1})$ summand independent
+of all remaining terms. Its density is therefore at most $\lambda_{K+1}$,
+uniformly over the bottom clocks. Conditional on the added tails, the event
+that a comparison changes has probability at most their absolute difference
+times this density bound. Averaging gives $4\lambda_{K+1}2^{-\ell}$.
+For sibling blocks, $\ell=K+1$, there is no private upper clock; use probability
+at most one, which is also bounded by $4\lambda_{K+1}2^{-\ell}$.
+
+The same estimate applies to an incomparable lower--upper pair. Its LCA has
+height at least $K+2$, so the lower private branch contains the required
+height-$K+1$ exponential. At height $\ell$ there are $2^{h-\ell}$ possible
+LCAs, each with two child subtrees of size $2^\ell-1$. Hence the total number
+of relevant unordered incomparable pairs, across both categories, is at most
+\[
+ 2^{h-\ell}(2^\ell-1)^2\le 2^{h+\ell}.
+\]
+Summing the comparison errors over LCA heights costs at most
 $4B\lambda_{K+1}h2^h$.
 
-Height $s>K$ has $M2^{K-s}$ vertices, explaining the unary multiplicity.
-Treating ancestors as independent outside endpoints overcounts at most $nh$
-pairs. Extending outside heights beyond $h$ costs at most
-$BM^2(d-1)\sum_{s>h}2^{K-s}=BM(d-1)$. Combining this with the within-block
-bound and enlarging $2^h$ to $n$ proves the claim.
+Third, height $s>K$ contains $M2^{K-s}$ vertices, giving the factor $M$ in
+front of the unary sum. This replacement includes ancestors as independent
+outside endpoints, although an ancestor can never form an inversion with its
+descendant. There are at most $nh$ such pairs, so their total error is at most
+$Bnh$.
+
+Fourth, extending the outside heights from $s\le h$ to all $s>K$ costs at most
+\[
+ BM^2(d-1)\sum_{s>h}2^{K-s}=BM(d-1).
+\]
+The first and fourth nonconstant errors together are bounded by
+$BMd(d-1)\le Bnd$, since $M(d-1)\le n$; also $2^h\le n$.
+Combining the four bounds proves the displayed estimate, uniformly in every
+bottom-clock realization.
 \end{proof}
 
 For iid blocks $Z,Z'$, define the centered first projection
@@ -709,24 +754,18 @@ calculations. Weighted checks include positive, signed, and zero arrays.
 The repository records exact rational endpoints and commands, rather than
 using Monte Carlo to justify asymptotics.
 
-\section{Reproducibility and questions for review}
+\section{Reproducibility and open questions}
 The source, exact data, and standard-library Python scripts are in
 \url{https://github.com/raemr/heap-level-inversions}. Run the README verification
-commands with \texttt{python3}. The manuscript is built with
-\texttt{pdflatex}; the repository supplies a build script.
-The most useful external checks are:
-\begin{enumerate}
-\item whether prior work also covers the heap-specific reduction or refinements,
-now that additive Gaussianity has been placed inside an existing BMC theorem;
-\item the uniform conditioning in Lemma~\ref{lem:approx} and the cancellation
-in the derivative estimate \eqref{eq:D};
-\item the logarithmic mean term and the signed-weight positivity argument;
-\item whether \eqref{eq:secondidentity} admits a convergent second-order
-projection analysis, rather than only a numerical extrapolation.
-\end{enumerate}
-The present result concerns perfect binary shapes. Incomplete levels, unbounded
-weights, sharp Gaussian approximation rates, and the limiting constant after
-the logarithmic mean term remain open here.
+commands with \texttt{python3}; \texttt{paper/build.sh} builds this manuscript
+with \texttt{pdflatex}. Exact finite comparisons and interval certificates are
+checks of the formulas and implementations, not substitutes for their proofs.
+
+Three natural extensions remain open here: extending the results to incomplete
+binary shapes; sharpening the nonoptimal Gaussian approximation rate; and
+identifying the bounded mean remainder or the second-order variance term.
+Appendix~\ref{sec:second} states the last problem through an exact residual
+identity, without asserting the existence of its limiting coefficient.
 
 \appendix
 \section{Finite enumeration and elementary background}
@@ -852,51 +891,19 @@ convergence of $2a_h+b_h$; if $a_h\to a$ and $b_h\to b$, then
 $\gamma=-3v-2a-b$. Neither limit is proved here. The unresolved part is now
 explicitly the quadratic residual and its covariance with the first projection.
 
-The mixed covariance can be computed without another four-path enumeration.
-For a vertex path $P_z$ and $a>0$, exponential tilting gives
-\[
- \Cov(e^{-aP_z},I_h)=\left(\prod_{j=r(z)}^h
- \frac{\lambda_j}{\lambda_j+a}\right)
- (\E_{z,a}I_h-\E I_h),
-\]
-where $\E_{z,a}$ adds $a$ to the clock rate of every vertex on $z$'s root path.
-Every pair probability under that tilted law is a positive two-path race.
-Summing against the profile coefficients gives $\Cov(W_{h,L},I_h)$.
-Combining it with exact $\Var I_h$ and the certified $v_h$ separates $a_h,b_h$.
-The script checks this tilting computation against a full frontier race at
-seven nodes. Finite data remain evidence, not a proof of the expansion.
-The following rounded displays come from outward intervals; none is a limiting
-value.
-\begin{center}
-\begin{tabular}{rrrr}
-\toprule
-$n$ & $a_h$ & $b_h$ & $2a_h+b_h$\\
-\midrule
-127 & $-0.0357023041156$ & $0.0414830400659$ & $-0.0299215681653$\\
-255 & $-0.0371246917189$ & $0.0432074753962$ & $-0.0310419080416$\\
-511 & $-0.0378930092673$ & $0.0441363725511$ & $-0.0316496459835$\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-
-The mixed term can also be computed without constructing the tree. For each
-private-path starting height $\ell$ and last shared marked height $j$, a
-positive two-path race computes all endpoint-ordering probabilities in
-$O(\ell^2)$ operations by accumulating completion flux. Symbolic endpoint
-multiplicities and exponential tilting then give the mixed covariance in
-$O(Lh^4+hL^2+L^2)$ arithmetic operations at cutoff $L$. The accompanying note
-proves the aggregation formula; exact checks agree with the vertex-pair method.
-The certified value at $h=32$, representing $n=8{,}589{,}934{,}591$, satisfies
-\[
- -0.0387177244040605<a_{32}<-0.0387177244040604.
-\]
-This extends finite mixed-term calculations only. It neither certifies a
-limit for $a_h$ nor resolves convergence of $b_h$ or $\gamma$.
+Finite-height calculations of $a_h$ and $b_h$ and their separate certificates
+are given in the accompanying second-order-decomposition and mixed-covariance
+notes. They do not establish convergence of either sequence. The question is
+whether the quadratic residual admits a sufficiently uniform covariance
+estimate to pass to the second-order limit; the geometric block-tail estimate
+alone does not supply one.
 
 \begin{thebibliography}{99}
 \bibitem{euler} NIST Digital Library of Mathematical Functions, Eq. 17.5.1,
 Euler's second sum. \url{https://dlmf.nist.gov/17.5.E1}.
+\bibitem{floyd} R. W. Floyd. Algorithm 245: Treesort 3.
+\emph{Communications of the ACM} 7 (1964), 701.
+\href{https://doi.org/10.1145/355588.365103}{doi:10.1145/355588.365103}.
 \bibitem{doberkat} E. E. Doberkat. An average case analysis of Floyd's
 algorithm to construct heaps. \emph{Information and Control} 61 (1984), 114--131.
 \bibitem{guyon} J. Guyon. Limit theorems for bifurcating Markov chains.

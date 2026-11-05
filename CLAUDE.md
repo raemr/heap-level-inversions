@@ -124,10 +124,12 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   converging to 0.20305 per level, matching the certified kappa computed from
   the density integral; the BFS total inversion count is not the q-hook
   statistic (degree 9 against 11 at n=7).
-- Still open: Lemma 4 should say "unordered" pairs and be expanded; the fact
-  that v is 97 percent determined by block height 4 is unused as motivation;
-  the 2,000-sample Monte Carlo is noise; incomplete shapes; the second-order
-  variance coefficient remains a conjecture.
+- The submission-preparation edit expands Lemma 4 and explicitly counts
+  unordered pairs, adds motivation and the uncertified block-height-4 ratio,
+  removes the Monte Carlo table from the research presentation, and trims the
+  open questions. A front-to-back review of the rebuilt PDF and a human read
+  remain outstanding. Incomplete shapes and the second-order variance
+  coefficient remain open.
 - The sumset track now lives under xy/ with the architecture rules applied
   (checked in pass 7). Its evaluable statements: O(n^2) for one arithmetic
   axis; O(n^2 log(W+1)) for one monotone-gap axis with chord overlap W;
