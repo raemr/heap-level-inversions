@@ -1,6 +1,6 @@
 # Sorting near an arithmetic progression with monotone gaps
 
-Status: Proved O(n^2 log(W+1)) for monotone gaps; bounded W gives quadratic sorting.
+Status: restricted O(n^2 log(W+1)) algorithm; exact-frontier refinement; proved quartic concatenation disorder and linear genuine overlap.
 
 The smooth nonperiodic obstruction to exact progression covers has a different
 quadratic algorithm. If one sorted axis has monotone adjacent gaps and stays
@@ -188,6 +188,10 @@ For contrast, Y_j=j^2 has d=n-1 and
     E=floor((n-1)^2/4),
 
 so W=Theta(n). This proof then gives O(n^2 log n), not quadratic time.
+A separate classical [lattice implementation](../sumset_lattice.py) sorts this
+integer family with arbitrary X in O(n^2); its docstring gives the complete
+polynomial-span certificate and cost proof. It uses stable counting passes
+on precomputed bounded integer digits and assumes no real-valued floor.
 The alternating perturbation with cubic pair reversals has nonmonotone gaps
 and is outside this theorem; it remains quadratic by the two-piece method.
 
@@ -223,8 +227,167 @@ Section 5 distinguishes row sorting from globally sorting a totally monotone
 array. Its lower bound for the latter does not transfer to this additive
 subclass, whose entries have additional constraints.
 
-The next structural question is whether many overlapping levels can be
-merged using their additive relationships, with less work than a generic
-heap. Separately, nonmonotone perturbations need a representation that avoids
-charging each pair reversal; the alternating example already forces cubic
-work for that repair representation. Neither issue is resolved by this note.
+## 8. An exact future minimum without an oracle
+
+Return to the monotone-gap construction with q_i and reference level ell.
+After generating a level, each previously activated nonexpired row i has
+generated columns 0,...,j, where j=ell-q_i. Its smallest unseen decorated
+entry is
+
+    (X_i+Y_(j+1), i, j+1)               if j+1<n.
+
+Among rows not yet activated, only the next row in sorted-X order need be
+examined: its (X_i+Y_0,i,0) is their smallest entry. Take the minimum of these
+candidates, denoted F_ell. If there is no candidate, all entries have been
+generated and the heap can be flushed.
+
+The active rows are already scanned to generate the level. Testing their
+next entries adds at most n^2-n sum evaluations in total; testing the next
+unactivated row adds at most one evaluation per scanned level, hence at most
+n^2 more. Finding each minimum during that scan has the same O(n^2) total
+cost. No sorted-output information is used.
+
+Emit all generated heap entries whose decorated key is less than F_ell.
+Every unseen entry is at least F_ell, so these emissions are safe, even with
+equal numeric sums. This is the strongest safe boundary based solely on the
+exact next unseen entry. It does not compute the remaining output order.
+
+Let omega be the peak number of live level lists under this rule. Because
+the actual future minimum is at least the old uniform lower bound, the new
+rule retains a subset of the old rule's entries after every level. Thus
+omega<=W, and the fully charged time is
+
+    O(n^2 log(omega+1)),
+
+with O(n*omega) auxiliary space. This input-sensitive improvement is optional:
+`xy.sumset_monotone_gaps.run(x,y,exact_frontier=True)`. The original default
+and its saved results remain unchanged. Additional arithmetic and comparisons
+can outweigh the heap savings on some instances; the refinement is not a
+claim of uniformly fewer operations.
+
+## 9. Quartic disorder and linear genuine overlap
+
+For n>=2 set
+
+    X_i=(n-1)i+i^2/(8n^2),    Y_j=j^2,    0<=i,j<n.
+
+Both axes are strictly convex and increasing. All sums are distinct: their
+integer parts are (n-1)i+j^2, while row remainders i^2/(8n^2) are distinct
+and lie in [0,1/8). Within a row, the square columns are distinct.
+
+Y's endpoint slope is d=n-1, and X has q_i=i. Its reference level is
+therefore ell=i+j. Sort each level internally, then concatenate levels in
+increasing ell. Consider n=32m and the two rectangles of indexed entries
+
+    B:  0<=i<m,       29m<=j<30m,
+    A: 16m<=i<17m,    16m<=j<17m.
+
+Every B entry is generated earlier: its level is at most 31m-2, whereas
+every A level is at least 32m. Yet every B value exceeds every A value:
+
+    min B >= 841m^2,
+    max A < (32m-1)*17m + (17m)^2 + 1/8
+          = 833m^2-17m+1/8 < 841m^2.
+
+Each rectangle contains m^2 entries. Hence the concatenation has at least
+m^4=n^4/32^4 inversions. Its trivial upper bound is O(n^4), proving quartic
+worst-case growth along this family. Any repair that resolves inversions
+one adjacent transposition at a time consequently requires Omega(n^4)
+steps. This says nothing against block moves, radix sorting or other global
+methods.
+
+The same rectangles prove a genuine live-list obstruction. Immediately after
+level 31m-2 has been generated, all B entries have appeared but all A entries
+are still unseen. No B entry can yet be emitted, since some future A entry
+is smaller. B occupies every level from 29m through 31m-2, totaling 2m-1
+distinct level lists. Thus even the exact frontier has
+
+    omega >= 2m-1 = n/16-1 = Omega(n).
+
+Since W=O(n), this family has omega=Theta(n). The logarithm is therefore
+not removable from the *bound* merely by sharpening the emission frontier.
+It is still not a sorting lower bound: the lattice method sorts the same input in
+O(n^2) by exploiting a different representation.
+
+## 10. Literature boundary
+
+[Kravets–Park (1991)](https://doi.org/10.1007/BF02090398), Sections 4–5,
+distinguish reusing row orders from globally sorting a totally monotone
+array. Their general-array sorting lower bound does not apply to the much
+more restricted additive subclass. Conversely, the fact that the original
+X+Y matrix satisfies the Monge identity with equality cannot by itself supply
+an improvement: that identity holds for every arbitrary X and Y.
+
+[Chan (SODA 2021)](https://doi.org/10.1137/1.9781611976465.88) gives expected
+O(n+K) time for reporting K smallest entries of an n-by-n Monge matrix in
+arbitrary order. This is useful selection machinery, but setting K=n^2
+does not sort the output. Repeated selection would require a separate charge
+for every stage and for retaining the structure after exclusions. Neither
+this paper nor the row-sorting theorem licenses a free global merge.
+
+## 11. Reproducible evidence
+
+Run the following from the repository root:
+
+```sh
+python3 -m xy.sumset_lattice --verify
+python3 -m xy.sumset_merge_obstructions --verify
+python3 -m xy.sumset_merge_frontier --verify
+```
+
+They generate the corresponding JSON files in `xy/results/` when their stdout
+is redirected there. The checks include:
+
+- 6,640 exact lattice-output comparisons with direct Cartesian sorting;
+  880 independently checked digit additions; 11 stability checks; 64 very
+  small/large-scale tests; and 35 rejected candidate certificates.
+- Independent quadratic inversion counting through n=12, rectangle witnesses,
+  and exact global inversion counts through n=256. The same outputs are also
+  checked against the lattice sorter.
+- The full 11,461-case monotone-gap output suite with the exact frontier,
+  including ties and 3,145 independent repair-count replays. The original
+  monotone-gap results also regenerate byte-for-byte unchanged.
+
+At n=128, the obstruction family has 16,384 outputs but 6,413,500 inversions
+in its sorted-level concatenation. At n=256 those counts are 65,536 and
+105,013,550. The rectangle lower bound is deliberately conservative; these
+exact counts are diagnostics, not the proof of its exponent.
+
+For the n=128 broad-convex lattice diagnostic, 6,891 real-key comparisons
+are accompanied by 65,536 digit additions, 65,536 scatter writes and the
+separately recorded digit-search/counting work. These counters must not be
+reported as though the key comparisons were the whole runtime.
+
+The frontier diagnostic reduces peak lists from 32 to 1 on a column-separated
+case at n=128; it leaves 32 live lists on the quartic family and 127 on the
+flat-prefix/jump case. Its extra comparisons can increase the total count.
+All results use exact rational arithmetic; timings are not recorded, and
+rational bit complexity is separate from the unit-cost theorem.
+
+## 12. A sharper next target
+
+The lattice result makes integer squares a poor stand-in for the remaining
+arbitrary-real difficulty. A more discriminating family is arbitrary X with
+
+    Y_j=j^2+sqrt(2)*j.
+
+Its gaps are strictly increasing. Its endpoint slope is n-1+sqrt(2), while
+its chord error is exactly j^2-(n-1)j. Hence E=floor((n-1)^2/4) and W=Theta(n).
+
+It is not contained in any one-dimensional affine integer lattice: since
+Y_0=0, such a lattice would make Y_2/Y_1 rational. But
+(4+2*sqrt(2))/(1+sqrt(2)) is irrational, as is seen by equating rational and
+sqrt(2) coefficients.
+
+Nor does it contain a three-term arithmetic subsequence. For i<j<k,
+2Y_j=Y_i+Y_k would force both 2j=i+k and 2j^2=i^2+k^2, whose combination gives
+2(j-i)^2=0, a contradiction. Every exact progression cover therefore needs
+ceil(n/2) pieces.
+
+These facts exclude a constant W, a single integer lattice, and a constant
+exact progression cover on this Y axis. They do not constitute a complexity
+lower bound, exclude other algorithms, or prevent special choices of X from
+being easy. No quadratic algorithm for this entire arbitrary-X family is
+established here. The next useful advance would need to exploit comparisons
+between different levels more strongly than the existing heap, frontier or
+adjacent-swap representations do.

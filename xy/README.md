@@ -19,7 +19,8 @@ representation are not lower bounds on all algorithms.
 | What if one axis is arithmetic? | Elementary O(n^2) full sort with all searches and maintenance charged | [One progression](notes/sumset-one-progression.md) |
 | What if an axis has r progression pieces? | O(n^2 log(r+1)) including merging; two charged discovery rules | [Covers](notes/sumset-progression-cover.md) |
 | Is small perturbation enough? | Margin certificate; cubic pair reversals and exact-cover obstruction | [Stability](notes/sumset-progression-stability.md) |
-| What if gaps are monotone? | O(n^2 log(W+1)); quadratic for bounded normalized chord error | [Monotone-gap sorting](notes/sumset-monotone-gaps.md) |
+| What if gaps are monotone? | O(n^2 log(W+1)); exact frontier; quartic concatenation and linear-overlap obstruction | [Monotone-gap sorting](notes/sumset-monotone-gaps.md) |
+| What if one axis lies on a polynomial-span lattice? | Classical stable-radix bypass in O(n^2), including bounded coordinate searches | [Implementation and proof](sumset_lattice.py) |
 
 ## Reproduce
 
@@ -44,6 +45,9 @@ python3 -m xy.sumset_one_progression --verify
 python3 -m xy.sumset_progression_cover --verify
 python3 -m xy.sumset_progression_stability --verify
 python3 -m xy.sumset_monotone_gaps --verify
+python3 -m xy.sumset_lattice --verify
+python3 -m xy.sumset_merge_obstructions --verify
+python3 -m xy.sumset_merge_frontier --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -60,3 +64,9 @@ priority has not been established. The monotone-gap repair principle is
 classical Kravets–Park row-sorting machinery. Mathematical correctness,
 sharpness and novelty are separate questions. New claims belong here only
 with their assumptions, proofs and limitations made explicit.
+
+The current wide-overlap target is arbitrary X paired with
+Y_j=j^2+sqrt(2)*j: linear normalized chord error, no affine integer lattice,
+and no three-term arithmetic subsequence. This is a test family, not a
+complexity lower bound. The proofs and current limitations are kept in the
+monotone-gap note above.

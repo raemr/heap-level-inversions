@@ -1,0 +1,85 @@
+{
+  "verification": {
+    "independent_small_inversion_checks": 11,
+    "rectangle_witness_checks": 5
+  },
+  "diagnostics": {
+    "timings_recorded": false,
+    "rows": [
+      {
+        "n": 16,
+        "output_entries": 256,
+        "concatenation_inversions": 1088,
+        "inversions_over_n4": "17/1024",
+        "sorted_output_level_runs": 194,
+        "lattice_value_comparisons": 475,
+        "lattice_digit_additions": 1024,
+        "lattice_scatter_writes": 1024
+      },
+      {
+        "n": 32,
+        "output_entries": 1024,
+        "concatenation_inversions": 21560,
+        "inversions_over_n4": "2695/131072",
+        "sorted_output_level_runs": 731,
+        "lattice_value_comparisons": 1163,
+        "lattice_digit_additions": 4096,
+        "lattice_scatter_writes": 4096,
+        "early_rectangle_entries": 1,
+        "late_rectangle_entries": 1,
+        "forced_inverted_pairs": 1,
+        "forced_live_levels": 1,
+        "level_separation": 3,
+        "value_separation": "2847/32"
+      },
+      {
+        "n": 64,
+        "output_entries": 4096,
+        "concatenation_inversions": 383407,
+        "inversions_over_n4": "383407/16777216",
+        "sorted_output_level_runs": 3358,
+        "lattice_value_comparisons": 2747,
+        "lattice_digit_additions": 16384,
+        "lattice_scatter_writes": 16384,
+        "early_rectangle_entries": 4,
+        "late_rectangle_entries": 4,
+        "forced_inverted_pairs": 16,
+        "forced_live_levels": 3,
+        "level_separation": 4,
+        "value_separation": "6421439/32768"
+      },
+      {
+        "n": 128,
+        "output_entries": 16384,
+        "concatenation_inversions": 6413500,
+        "inversions_over_n4": "1603375/67108864",
+        "sorted_output_level_runs": 12157,
+        "lattice_value_comparisons": 6331,
+        "lattice_digit_additions": 65536,
+        "lattice_scatter_writes": 65536,
+        "early_rectangle_entries": 16,
+        "late_rectangle_entries": 16,
+        "forced_inverted_pairs": 256,
+        "forced_live_levels": 7,
+        "level_separation": 6,
+        "value_separation": "60026487/131072"
+      },
+      {
+        "n": 256,
+        "output_entries": 65536,
+        "concatenation_inversions": 105013550,
+        "inversions_over_n4": "52506775/2147483648",
+        "sorted_output_level_runs": 55706,
+        "lattice_value_comparisons": 14331,
+        "lattice_digit_additions": 262144,
+        "lattice_scatter_writes": 262144,
+        "early_rectangle_entries": 64,
+        "late_rectangle_entries": 64,
+        "forced_inverted_pairs": 4096,
+        "forced_live_levels": 15,
+        "level_separation": 10,
+        "value_separation": "615495887/524288"
+      }
+    ]
+  }
+}

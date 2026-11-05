@@ -84,8 +84,12 @@ def _repair(items, c):
         c['level_key_writes'] += 1
 
 
-def run(x, y):
-    """Sort equal-length exact rational axes; Y must have monotone sorted gaps."""
+def run(x, y, exact_frontier=False):
+    """Sort exact rational axes; optionally use a charged exact unseen minimum.
+
+    Y must have monotone sorted gaps. The default retains the original uniform
+    emission boundary; exact_frontier adds O(n^2) work to reduce buffering.
+    """
     if not x or len(x) != len(y):
         raise ValueError('equal nonempty axes required')
     if not all(isinstance(v, (int, Fraction)) for v in list(x) + list(y)):
@@ -133,13 +137,14 @@ def run(x, y):
             heap = _Heap([], c)
             base = origin + y[0] + low_error
 
-            def drain(threshold=None):
+            def drain(threshold=None, decorated=False):
                 while heap.a:
                     if threshold is not None:
                         c['emission_boundary_comparisons'] += 1
-                        # Equality is retained because an unseen equal value
-                        # could have an earlier original index tie key.
-                        if heap.a[0][0][0] >= threshold:
+                        # A numeric lower bound retains equality. The exact
+                        # frontier instead compares the full decorated key.
+                        head = heap.a[0][0] if decorated else heap.a[0][0][0]
+                        if head >= threshold:
                             break
                     key, entries, pos = heap.pop()
                     answer.append(key)
@@ -163,27 +168,44 @@ def run(x, y):
                     next_row += 1
                     c['active_insertions'] += 1
                     c['active_index_writes'] += 1
-                items = []
+                items, frontier = [], None
                 for local in active:
                     i, j = start + local, level - quotients[local]
                     items.append((x[i] + y[j], i, j))
                     c['sum_evaluations'] += 1
                     c['level_key_writes'] += 1
+                    if exact_frontier and j + 1 < n:
+                        candidate = (x[i] + y[j + 1], i, j + 1)
+                        c['frontier_sum_evaluations'] += 1
+                        c['frontier_key_comparisons'] += frontier is not None
+                        if frontier is None or candidate < frontier:
+                            frontier = candidate
+                if exact_frontier and next_row < size:
+                    i = start + next_row
+                    candidate = (x[i] + y[0], i, 0)
+                    c['frontier_sum_evaluations'] += 1
+                    c['frontier_key_comparisons'] += frontier is not None
+                    if frontier is None or candidate < frontier:
+                        frontier = candidate
                 _repair(items, c)
                 active = [key[1] - start for key in items]
                 c['active_index_writes'] += len(active)
                 if items:
                     heap.push((items[0], items, 0))
                     c['peak_live_levels'] = max(c['peak_live_levels'], len(heap.a))
-                threshold = base + (level + 1) * step
-                c['threshold_evaluations'] += 1
-                drain(threshold)
+                if exact_frontier:
+                    drain(frontier, decorated=True)
+                else:
+                    threshold = base + (level + 1) * step
+                    c['threshold_evaluations'] += 1
+                    drain(threshold)
             drain()
             start = end
     c['total_value_comparisons'] = sum(c[name] for name in (
         'axis_comparisons', 'curvature_comparisons', 'error_range_comparisons',
         'overlap_search_comparisons', 'separation_comparisons', 'quotient_probes',
-        'repair_comparisons', 'heap_key_comparisons', 'emission_boundary_comparisons'))
+        'repair_comparisons', 'heap_key_comparisons', 'emission_boundary_comparisons',
+        'frontier_key_comparisons'))
     return answer, dict(curvature=curvature, reference_step=None if step is None else str(step),
                         error_width=str(width), overlap_cap=cap, **c)
 
@@ -213,7 +235,7 @@ def _direct_repair_count(x, y):
     return total
 
 
-def verify():
+def verify(exact_frontier=False):
     full = replay = slope_checks = 0
     for n in range(1, 6):
         profiles = set()
@@ -233,7 +255,7 @@ def verify():
                     slope_checks += 1
             for values in combinations_with_replacement((-7, 0, Fraction(1, 5), 1, 20), n):
                 x = list(map(Fraction, values))
-                answer, c = run(x[::-1], y[::-1])
+                answer, c = run(x[::-1], y[::-1], exact_frontier=exact_frontier)
                 assert answer == sorted((a + b, i, j) for i, a in enumerate(x) for j, b in enumerate(y))
                 assert c['sum_evaluations'] == c['output_writes'] == n * n
                 assert c['levels_visited'] <= n * n
@@ -250,7 +272,7 @@ def verify():
         for sign in (-1, 1):
             epsilon = Fraction(1, 8)
             y = [j + sign * epsilon * j * j / (n * n) for j in range(n)]
-            answer, c = run(x, y)
+            answer, c = run(x, y, exact_frontier=exact_frontier)
             sx = sorted(x)
             assert answer == sorted((a + b, i, j) for i, a in enumerate(sx) for j, b in enumerate(y))
             assert c['overlap_cap'] == 2
@@ -262,7 +284,7 @@ def verify():
     for n in range(4, 17):
         y = [j + Fraction((-1)**j, 8) for j in range(n)]
         try:
-            run(list(range(n)), y)
+            run(list(range(n)), y, exact_frontier=exact_frontier)
         except ValueError:
             rejected += 1
         else:
@@ -300,6 +322,6 @@ def experiment():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--verify', action='store_true', help='run the exact checks (also run by default)')
+    parser.add_argument('--verify', action='store_true', help='run exact checks (also run by default)')
     parser.parse_args()
     print(json.dumps(dict(verification=verify(), diagnostics=experiment()), indent=2))
