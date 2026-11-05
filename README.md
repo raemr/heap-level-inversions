@@ -95,6 +95,7 @@ branching investigations, classical connections, and later corrections.
 | End-to-end sampled buckets and limits of exact comparison reuse | [Structured repair](notes/sumset-structured-repair.md) |
 | Whole-run merging, quadratic certified classes and a fixed-direction obstruction | [Run certificates](notes/sumset-run-certificates.md) |
 | Charged inference of an oblique direction, with exact success and failure families | [Adaptive directions](notes/sumset-adaptive-directions.md) |
+| Arbitrary X plus one arithmetic progression in quadratic total time | [Reusable remainder order](notes/sumset-one-progression.md) |
 
 ## Reproduce
 
@@ -129,6 +130,7 @@ python3 sumset_partition.py
 python3 sumset_repair.py
 python3 sumset_runs.py
 python3 sumset_adaptive_runs.py
+python3 sumset_one_progression.py
 python3 validate_artifacts.py
 ```
 

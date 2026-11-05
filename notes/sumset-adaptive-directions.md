@@ -1,5 +1,10 @@
 # Inferring and verifying an oblique batching direction
 
+Continuation: [one progression](sumset-one-progression.md) sorts arbitrary X
+plus arithmetic Y in quadratic total time. It handles all two-progression
+examples below, including the rejected family, by reusable remainder order.
+The candidate-rule rejection remains a valid limitation of this algorithm.
+
 The [fixed-palette obstruction](sumset-run-certificates.md#4-no-fixed-finite-palette-of-straight-line-batches-suffices)
 depends on the allowed line directions being fixed independently of input.
 This continuation implements a direction inferred from the axes, then checks

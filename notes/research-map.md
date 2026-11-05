@@ -30,6 +30,7 @@ its checks pass. That does not establish independent review or novelty.
 | Random-input full X+Y sorting | Independent bounded-density inputs, bounded support, unit-cost floor and indexing | Expected O(n^2) full sorting by classical ordered buckets; dependence explicitly handled | [Bucket repair](sumset-bucket-repair.md) |
 | Arbitrary-real full X+Y sorting | Sorted arbitrary real axes; comparison/arithmetic model without free floor | Quadratic sorting remains unestablished; explicit supplied-threshold classification tradeoff | [Comparison buckets](sumset-comparison-buckets.md) |
 | Certified structured X+Y sorting | Exact arbitrary axes passing charged range/gap tests; comparison/arithmetic model | Quadratic full sorting on certified classes, including an inferred oblique direction; charged fallback; fixed finite palettes cannot ensure long batches | [Run certificates](sumset-run-certificates.md), [adaptive directions](sumset-adaptive-directions.md) |
+| One arithmetic X+Y axis | Arbitrary exact X; sorted Y is an arithmetic progression; no real floor | Deterministic O(n^2) full sorting, with charged quotient searches and reusable remainder order | [One progression](sumset-one-progression.md) |
 
 ## Dependency and separation
 
@@ -101,6 +102,12 @@ straight-line directions, even with adaptive mixing.
 that fixed-palette obstruction on its explicit input family. The direction
 search and certificate cost at most O(n^2); accepted inputs sort in O(n^2),
 and failed certificates use the charged row fallback. A distinct-sum family
-with a noninteger gap ratio still fails this candidate rule. The next target
-is two-coefficient direction inference or shared deductions beyond one
-candidate; no faster arbitrary-input full-sorting theorem is established.
+with a noninteger gap ratio still fails this candidate rule.
+
+[Reusable remainder order](sumset-one-progression.md) now gives O(n^2) full
+sorting when one axis is an arithmetic progression and the other is arbitrary.
+This resolves all two-progression examples here, including the oblique-rule
+failure, by a different algorithm. Discovery, active-set maintenance and
+emission are all charged. The current target is stability and the global
+cost of combining progression pieces; no faster arbitrary-input full-sorting
+theorem is established.
