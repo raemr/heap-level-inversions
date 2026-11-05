@@ -298,7 +298,9 @@ not wall-time or bit-complexity benchmarks.
 A [separate obstruction note](sumset-level-obstructions.md) proves quartic
 inversions in concatenated levels and Theta(n) overlap even with the exact
 frontier. The [lattice-with-drift theorem](sumset-lattice-drift.md) proves a
-different quadratic algorithm for supplied bounded integer coordinates plus
-alpha*j, including j^2+sqrt(2)*j. Neither statement changes the limitation of
-this theorem: the quadratic corollary needs W=O(1), hence a near-affine axis.
+different quadratic algorithm for bounded integer coordinates plus alpha*j,
+including j^2+sqrt(2)*j, and discovers its representation from Y in the given
+order, with unknown translation and positive scale. Neither statement changes
+the limitation of this theorem: the quadratic corollary needs W=O(1), hence a
+near-affine axis.
 Monotone gaps alone do not remove the logarithm when W=Theta(n).

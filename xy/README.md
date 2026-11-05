@@ -14,6 +14,9 @@ stable radix/counting passes on certified polynomial-size integer keys. They
 are not algorithms restricted to comparisons of original sum keys, and do
 not assume constant-time floor on arbitrary real values. The random-bucket
 row explicitly uses a different, stronger floor model. Bit costs are separate.
+The integer/real split is compatible with the standard real RAM in
+[Fischer, Section 2](https://arxiv.org/html/2410.21953v1); it is not an
+assumption of arbitrary real-to-word conversion.
 
 | Question | Status | Argument |
 |---|---|---|
@@ -30,6 +33,7 @@ row explicitly uses a different, stronger floor model. Bit costs are separate.
 | Can level concatenation or a sharper frontier remove the merge cost? | Quartic repair inversions and linear live-list overlap for this representation only | [Level obstructions](notes/sumset-level-obstructions.md) |
 | What if one axis lies on a polynomial-span lattice? | O(n^2) using exact real arithmetic and bounded-index radix sorting, including coordinate searches | [Implementation and proof](sumset_lattice.py) |
 | What if supplied Y_j=A_j+alpha*j? | O_p(n^2) using exact real arithmetic and bounded-index radix sorting; integer 0<=A_j<=n^p, fixed p, alpha in [0,2] | [Statement, proof and scope](notes/sumset-lattice-drift.md) |
+| Can that representation be found from Y? | O_p(n log(n+1)) discovery of unknown shift, positive scale, coordinates and drift in the given order; accepted cases sort in O_p(n^2); bounded relaxation, exact data only | [Discovery theorem and limitations](notes/sumset-lattice-drift.md#6-discover-the-certificate-from-y) |
 
 ## Reproduce
 
@@ -58,6 +62,7 @@ python3 -m xy.sumset_lattice --verify
 python3 -m xy.sumset_merge_obstructions --verify
 python3 -m xy.sumset_merge_frontier --verify
 python3 -m xy.sumset_quadratic_axis --verify
+python3 -m xy.sumset_drift_discovery --verify
 ```
 
 Generated data are in `xy/results/`; `python3 validate_artifacts.py` checks
@@ -83,10 +88,18 @@ with their assumptions, proofs and limitations made explicit.
 The lattice-with-drift theorem is the structural statement to assess;
 j^2+sqrt(2)*j is one example. A computed rational approximation gives bounded
 integer coordinates and a small exact progression of errors. Sorting the
-errors and the integer keys finishes the full order. The next priority is
-prior art for this reduction and the cost of finding such decompositions,
-rather than selecting another apparently difficult example. The precise
-limits and outstanding questions are in the theorem note.
+errors and the integer keys finishes the full order. Second differences and
+capped Euclid now discover a certificate from the axis itself, including
+unknown translation and scale, in O_p(n log(n+1)) time. The guarantee depends
+on the supplied sequence order; it neither searches arbitrary permutations
+nor tolerates noise. Its accepted coordinate range is slightly relaxed.
+
+The [literature assessment](notes/sumset-lattice-drift.md#8-literature-boundary-and-novelty-assessment)
+compares primary sources on bounded-integer X+Y, real sumsets, bimonotone
+enumeration and integer-relation discovery. No exact prior match was
+identified in those sources. Novelty remains unestablished, the discovery
+lemma uses elementary classical arithmetic, and the restricted combination
+still needs a convincing application or broader structural consequence.
 
 ## Foundational references
 
