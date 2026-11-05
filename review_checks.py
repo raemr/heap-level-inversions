@@ -559,6 +559,11 @@ def loh_sign_proof_checks():
 
 
 def unordered_drift_checks():
+    """Test production functions against independently written finite oracles.
+
+    This is not an independent reimplementation of the detector; that is
+    supplied separately by xy_unordered_orbit from independent review pass 12.
+    """
     from itertools import combinations_with_replacement
     from xy.sumset_unordered_drift import discover, _try_rotation, run
     from xy.sumset_quadratic_axis import Q2, SQRT2

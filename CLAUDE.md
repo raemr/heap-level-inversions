@@ -138,13 +138,13 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   proposing a hardness family and then discovering it is integer-structured.
 - X+Y follow-up: pass-7 presentation/citation fixes landed, followed by
   ordered unknown-scale discovery in O_p(n log n), and unordered known-scale
-  discovery plus full sorting in O_p(n^2). Pass 9 checks the latter by hand
+  discovery plus full sorting in O_p(n^2). Self-review S1 checks the latter by hand
   and with 10,263 independent rotation cases and 251 exhaustive permutation
   multisets. Both detectors relax the original coordinate bound. Jointly
   unknown scale and ordering remain open, as does novelty. The exact real
   RAM includes bounded integer indexing; no arbitrary real floor is assumed.
-  Pass 9 is self-review, not external review. Its exact commit/tree are pinned;
-  the remote review tag is outstanding because the connector lacks tag writes.
+  S1 is self-review, not external review, and carries no tag. Independent
+  pass 12 supplies a from-scratch reimplementation and confirms the theorem.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
