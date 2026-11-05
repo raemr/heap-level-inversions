@@ -83,6 +83,7 @@ branching investigations, classical connections, and later corrections.
 | Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
 | Prior art and candidate contribution | [Novelty assessment](notes/novelty-assessment.md) |
 | X+Y baselines and the symmetry obstruction | [X+Y investigation](notes/xy-investigation.md) |
+| Full sumset sorting: rank repair and a restricted sketch obstruction | [Rank certificates](notes/sumset-rank-certificates.md) |
 
 ## Reproduce
 
@@ -110,6 +111,7 @@ python3 weighted_inversions.py --verify
 python3 variance_residual.py --verify --heights 2 3
 python3 mixed_covariance.py --verify
 python3 xy_selection.py --verify
+python3 sumset_ranks.py --verify
 python3 validate_artifacts.py
 ```
 

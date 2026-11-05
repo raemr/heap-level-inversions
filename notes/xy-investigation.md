@@ -104,6 +104,12 @@ python3 benchmark_xy.py
 
 ## Decision
 
+The separate [rank-certificate investigation](sumset-rank-certificates.md)
+addresses full sorting. It provides a conditional sorting reduction, exact
+convolution brackets, a restricted lower bound for block-maxima summaries,
+and a cubic counterexample to the 2025 insertion-sort preprint. These do not
+give an improved general full-sorting algorithm.
+
 Keep X+Y as a tested limitation and separate engineering experiment. The
 probabilistic heap statistic does not currently justify an X+Y research claim.
 Any further algorithmic project should start from a different advantage—such
