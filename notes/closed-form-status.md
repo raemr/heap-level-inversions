@@ -56,8 +56,8 @@ $$\mathbb E I_h=G_h'(1),\quad
 | Quantity | Exact representation established | Classification |
 |---|---|---|
 | Full P_h(z) or G_h(z) | Frontier recurrence | No compact closed form established |
-| Finite E[I_h] | Finite sums of explicit products | Nonrecursive finite formula |
-| c | Absolutely convergent q-series | Exact analytic series; no compact reduction established |
+| Finite E[I_h] | Positive double finite sum of explicit products | Nonrecursive finite formula |
+| c | Positive single q-series, reduced from three indices | Compact summation reduction; no single-product evaluation established |
 | beta | Absolutely convergent series of explicit finite race terms | Exact analytic series; no compact reduction established |
 | kappa | Single product ratio / one q-gamma value | Compact special-function form, not elementary |
 | v | Convergent block-covariance series | Exact analytic representation; efficient evaluation uses a recurrence |
@@ -102,6 +102,10 @@ only finite products and sums. The exact expectation is
 $$\boxed{\mathbb E I_h=
 \sum_{K=0}^{h-1}\sum_{r=1}^{K}\sum_{s=0}^{r-1}
 2^{h+K-r-s}p_{rs}^{(K)}.}$$
+
+The later [compact mean reduction](compact-mean.md) evaluates two of the
+three indices in c_(K,K), leaving a positive single finite sum for that
+coefficient and a double finite sum for E[I_h].
 
 No values at smaller h need to be supplied. This is a legitimate explicit
 finite formula, although its number of terms grows with h. The positive
@@ -216,6 +220,11 @@ Found: the q-gamma restatement for kappa; explicit node-rank tails and a product
 for expected node rank; direct finite formulas for E[M_h] and E[D_h]; and a
 clear nonrecursive series for mu. The exact finite mean of I was already
 available as a sum of products.
+
+Subsequent progress: the [compact mean reduction](compact-mean.md) collapses
+c to one positive q-series and the finite mean to two summation indices,
+using the classical q-Chu–Vandermonde identity. Its series-tail coefficient
+is kappa/8.
 
 Not established: elementary evaluations of c, beta, kappa, v, mu or s;
 single-product reductions for c, beta or v; a compact formula for the full
