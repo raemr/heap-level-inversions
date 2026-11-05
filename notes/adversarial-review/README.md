@@ -24,14 +24,18 @@ reruns everything the passes relied on. The review standard is in `CLAUDE.md`.
 | 6 | research/loh-repair | `e704ee0` | 2026-11-04 19:18 | 4ae4d71..e704ee0 plus an uncommitted summary | [2026-11-04-e704ee0-loh-repair.md](2026-11-04-e704ee0-loh-repair.md) | Committed swap-repair mathematics correct; s = delta unproved with the right sufficient inequality; eta and C_D confirmed numerically to five digits but underived; excess convergence plausible, localization scale about 2,000 nodes per level, hard data stop at 63 nodes. |
 | 7 | main | `9bd7199` | 2026-11-04 21:39 | 3debec5, b2b063a, 0f07eca, facf6d2, 9bd7199 | [2026-11-04-9bd7199.md](2026-11-04-9bd7199.md) | Two-track architecture implemented as specified; monotone-gap O(n^2 log(W+1)) and lattice-plus-drift O(n^2) theorems correct; the track keeps resolving its own hardness proxies; proofs in docstrings, model qualifier and citations owed. |
 | 8 | research/loh-repair-proof-audit | `253f682` | 2026-11-04 22:11 | 74249cd, 253f682 | [2026-11-04-253f682-loh-repair-proof-audit.md](2026-11-04-253f682-loh-repair-proof-audit.md) | s = delta proved and independently confirmed; downward-mover expansion correct except an unwritten uniform-derivative estimate in its Section 2; C_D uncertified but matches independent extrapolation; excess convergence and algorithm still uncommitted. |
-| 9 | main | `36a035a` | 2026-11-05 01:23 | a8ce14b..36a035a | [2026-11-05-36a035a.md](2026-11-05-36a035a.md) | Adversarial self-review: known-scale unordered discovery and full sorting correct; original coordinate bound is relaxed; jointly unknown scale/order and novelty remain open. Remote review tag unavailable through the connector. |
+| 9 | research/loh-repair-proof-audit | `33b52b4` | 2026-11-04 22:19 | 33b52b4 | [2026-11-05-33b52b4-loh-repair-proof-audit.md](2026-11-05-33b52b4-loh-repair-proof-audit.md) | E(S_h - D_h) -> tau proved and verified step by step (two sentences repaired, no bound affected); status table overstates the D_h row, which is still conditional on the unwritten Section 2 estimate; greedy planner correct and exactly optimal through height 4 (E(R_h - S_h) = 0); tau has no certified digits. |
+| 10 | main | `a8ce14b` | 2026-11-04 22:27 | bb52a28, a8ce14b | [2026-11-05-a8ce14b.md](2026-11-05-a8ce14b.md) | xy only: certificate discovery by capped Euclid correct and independently reimplemented; classical arithmetic, honest literature table; track standing unchanged. |
+| S1 (self-review, not an independent pass) | main | `36a035a` | 2026-11-05 01:23 | a8ce14b..36a035a | [2026-11-05-36a035a.md](2026-11-05-36a035a.md) | Adversarial self-review: known-scale unordered discovery and full sorting correct; original coordinate bound is relaxed; jointly unknown scale/order and novelty remain open. Remote review tag unavailable through the connector. |
 
 Open items carried across passes are summarized in `CLAUDE.md` under
 "Standing findings". Passes 4 and 5 concern the X+Y sumset track only; pass 6 concerns the
 layer-ordered-heap swap-repair branch; pass 7 covers the xy restructuring and
 the monotone-gap, lattice and quadratic-axis results; pass 8 reviews the proof
-of s = delta and the downward-mover expansion on the proof-audit branch; the heap paper was unchanged after pass 3.
-Pass 9 reviews the unordered X+Y discovery theorem. Its checker is
-independently written, but its reviewer is the same assistant that authored
-the theorem; it is not external review. See its header for the explicit
-exception to the remote-tag convention.
+of s = delta and the downward-mover expansion on the proof-audit branch; pass 9
+reviews the excess-localization proof and the linear repair algorithm on the same
+branch; pass 10 covers the xy certificate-discovery commit on main; the heap paper
+was unchanged after pass 3.
+Row S1 is a self-review of 36a035a by the session that authored it; its checker is
+independently written but it is not external review and carries no tag. Independent
+pass numbers continue from 11.

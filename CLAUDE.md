@@ -106,8 +106,12 @@ a layer-ordered heap: S = M - C_max, LLN, certified s, closed forms; plus an
 uncommitted summary claiming eta, C_D, C_S); pass 7 at 9bd7199 (xy restructuring
 done; monotone-gap, lattice and quadratic-axis theorems correct); pass 8 at
 253f682 on research/loh-repair-proof-audit (s = delta proved; D_h expansion
-proved up to one unwritten estimate); pass 9 at 36a035a on main (adversarial
-self-review of known-scale unordered drift discovery and full sorting).
+proved up to one unwritten estimate); pass 9 at 33b52b4 on the same branch
+(E(S_h - D_h) -> tau proved; linear repair algorithm exactly optimal through
+height 4); pass 10 at a8ce14b (xy certificate discovery, classical, correct).
+A self-review of 36a035a by the authoring session (file 2026-11-05-36a035a.md,
+listed as S1) is not an independent pass; the independent review of 36a035a is
+pass 12.
 
 - Proof chain of the main theorem checks out line by line, including the
   additions at 93a4571: the kappa log n mean term, positivity iff the array is
@@ -139,14 +143,20 @@ self-review of known-scale unordered drift discovery and full sorting).
   Pass 9 is self-review, not external review. Its exact commit/tree are pinned;
   the remote review tag is outstanding because the connector lacks tag writes.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
-  research/loh-repair): s = delta is PROVED (transport-sign.md, checked in
-  pass 8), so E S_h = delta n + o(n) with delta certified to 18 digits.
-  E[D_h] = delta n - eta h + C_D + o(1) is proved except that Section 2 of
-  downward-expansion.md asserts rather than proves |eta_r - eta| = O(2^-r);
-  eta is certified to 30 digits, C_D = -0.461344497786 is uncertified.
-  E[S_h - D_h] convergence (the C_S claim) and any algorithm R_h have never
-  been committed. Both LOH branches fork before the xy restructuring and
-  need rebasing; fast-forward or delete research/loh-repair.
+  research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
+  E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
+  unconditionally; so E S_h = delta n + O(1) exactly, and E S_h = delta n -
+  eta h + C_S + o(1) with C_S = C_D + tau is proved only up to the unwritten
+  Section 2 estimate |eta_r - eta| = O(2^-r) in downward-expansion.md, which
+  repair-proof-status.md wrongly lists as done. eta certified to 30 digits;
+  C_D = -0.461344497786 uncertified; tau has NO certified digits (the proof's
+  bound is of order 10^50) and tau ~ 2.36 is Monte Carlo. The greedy planner
+  in linear_repair.py has E(R_h - S_h) = 0 exactly for h <= 4 (my ideal DP);
+  exact finite values E(S_h - D_h) = 0, 0, 2/429, 39597959/756197910. Open
+  lines: transport-sign.md "first event >= u/16" still uses the z/2 route (needs
+  1 - e^-z >= z e^-z); the Chernoff sentence in localization Section 3 should
+  condition on the remaining sum, not the first exponential. Both LOH branches
+  still fork before the xy restructuring; fast-forward or delete research/loh-repair.
 - Second-order coefficient: computing b_h past h=8 needs a height-indexed
   four-path race (plan in review Section 11.3); the proof obligation is a
   geometric tail bound in the LCA height, not written anywhere yet.

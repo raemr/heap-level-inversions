@@ -625,6 +625,384 @@ def unordered_drift_checks():
         assert output == expected and counts['path'] == 'unordered_drift'
     return {'fixed_rotation_checks': fixed, 'exhaustive_permutation_multisets': arbitrary,
             'forward_certificate_checks': lifted, 'independent_full_sorts': 2}
+def _simple_cycles(q):
+    from itertools import combinations, permutations
+    out = []
+    for l in range(2, q + 1):
+        for verts in combinations(range(q), l):
+            for perm in permutations(verts[1:]):
+                cyc = (verts[0],) + perm
+                out.append(tuple(zip(cyc, cyc[1:] + cyc[:1])))
+    return out
+
+
+_CYCLES = {}
+
+
+def loh_exact_swaps(A):
+    """Minimum arbitrary swaps for a balanced color matrix: mass minus the maximum
+    number of simple cycles in a decomposition, found by DFS over the explicit
+    list of simple cycles of K_q (a different search from the project's)."""
+    from functools import lru_cache
+    q = len(A)
+    cycles = _CYCLES.setdefault(q, _simple_cycles(q))
+    flat = tuple(A[i][j] if i != j else 0 for i in range(q) for j in range(q))
+
+    @lru_cache(None)
+    def best(rem):
+        if not any(rem):
+            return 0
+        e = next(i for i, x in enumerate(rem) if x)
+        a, b = divmod(e, q)
+        res = -10 ** 9
+        for cyc in cycles:
+            if (a, b) in cyc and all(rem[i * q + j] for i, j in cyc):
+                r = list(rem)
+                for i, j in cyc:
+                    r[i * q + j] -= 1
+                res = max(res, 1 + best(tuple(r)))
+        return res
+    c = best(flat)
+    assert c >= 0, 'unbalanced'
+    return sum(flat) - c
+
+
+def _loh_D(A):
+    return sum(A[i][j] for i in range(len(A)) for j in range(i))
+
+
+def _loh_B(A, b=None):
+    q = len(A)
+    stop = q if b is None else b + 1
+    return sum((j - i) * max(0, A[j][i] - A[i][j]) for i in range(stop) for j in range(i + 2, q))
+
+
+def loh_greedy_swaps(A):
+    """The repair planner of repair-localization.md Section 6, reimplemented from
+    the prose: reciprocal two-cycles, then interval cycles i->j->j-1->...->i in
+    increasing (i, j), then fallback cycles found by following the least positive
+    successor from the least nonempty row. Returns the swap count R(A)."""
+    q = len(A)
+    R = [[A[i][j] if i != j else 0 for j in range(q)] for i in range(q)]
+    cost = [0]
+
+    def take(cyc):
+        edges = list(zip(cyc, cyc[1:] + cyc[:1]))
+        m = min(R[i][j] for i, j in edges)
+        for i, j in edges:
+            R[i][j] -= m
+        cost[0] += m * (len(cyc) - 1)
+    for i in range(q):
+        for j in range(i + 1, q):
+            take([i, j])
+    for i in range(q):
+        for j in range(i + 2, q):
+            take([i] + list(range(j, i, -1)))
+    while any(any(r) for r in R):
+        v = next(i for i in range(q) if any(R[i]))
+        path, pos = [], {}
+        while v not in pos:
+            pos[v] = len(path)
+            path.append(v)
+            v = next(j for j in range(q) if R[v][j])
+        take(path[pos[v]:])
+    return cost[0]
+
+
+def loh_localization_lemmas(trials=25, seed=9):
+    """Inequalities (1), (2), (8) and balanced-addition monotonicity of
+    repair-localization.md on random balanced matrices, with the equality case
+    of (2) (no bad long pair touching the collapsed colors) tested exactly."""
+    import random
+    rng = random.Random(seed)
+
+    def collapse(A, b):
+        q = len(A)
+        C = [[0] * (q - b) for _ in range(q - b)]
+        for i in range(q):
+            for j in range(q):
+                C[max(0, i - b)][max(0, j - b)] += A[i][j]
+        return C
+
+    def rand(q, cycles):
+        A = [[0] * q for _ in range(q)]
+        for _ in range(cycles):
+            cyc = rng.sample(range(q), rng.randrange(2, q + 1))
+            w = rng.randrange(1, 3)
+            for i, j in zip(cyc, cyc[1:] + cyc[:1]):
+                A[i][j] += w
+        return A
+    eq = ineq = greedy_gap = 0
+    for q in range(3, 6):
+        for _ in range(trials):
+            A = rand(q, 4)
+            S = loh_exact_swaps(A)
+            E = S - _loh_D(A)
+            Rg = loh_greedy_swaps(A)
+            assert 0 <= E <= _loh_B(A)
+            assert S <= Rg <= _loh_D(A) + _loh_B(A)
+            greedy_gap = max(greedy_gap, Rg - S)
+            for b in range(0, q - 2):
+                C = collapse(A, b)
+                Ec = loh_exact_swaps(C) - _loh_D(C)
+                assert 0 <= E - Ec <= _loh_B(A, b)
+                if any(A[j][i] > A[i][j] for i in range(b + 1) for j in range(i + 2, q)):
+                    ineq += 1
+                else:
+                    assert E == Ec
+                    eq += 1
+            T = rand(q, 1)
+            AT = [[A[i][j] + T[i][j] for j in range(q)] for i in range(q)]
+            assert S <= loh_exact_swaps(AT) <= S + loh_exact_swaps(T)
+    return {'equality_cases': eq, 'inequality_cases': ineq, 'max_greedy_minus_optimum': greedy_gap}
+
+
+def loh_exact_finite(h):
+    """Exact E[S_h], E[D_h], E[R_h] (greedy) and E[B(A_h)] for the uniform heap of
+    height h, by a DP over rooted ideals recording level profiles at the block
+    boundaries (the transport matrix is a function of those profiles)."""
+    n = 2 ** (h + 1) - 1
+    depth = [(v + 1).bit_length() - 1 for v in range(n)]
+    size = [1] * n
+    for v in range(n - 1, 0, -1):
+        size[(v - 1) // 2] += size[v]
+    bounds = {2 ** (t + 1) - 1 for t in range(h)}
+
+    def profile(mask):
+        p = [0] * (h + 1)
+        v = 0
+        while mask:
+            if mask & 1:
+                p[depth[v]] += 1
+            mask >>= 1
+            v += 1
+        return tuple(p)
+    last = 2 ** h - 1
+    states = {(1, (profile(1),)): 1}
+    for j in range(1, last):
+        nxt = {}
+        for (mask, prof), w in states.items():
+            m, v = mask, 0
+            while m:
+                if m & 1:
+                    for c in (2 * v + 1, 2 * v + 2):
+                        if c < n and not (mask >> c) & 1:
+                            nm = mask | (1 << c)
+                            key = (nm, prof + ((profile(nm),) if (j + 1) in bounds else ()))
+                            nxt[key] = nxt.get(key, 0) + w * size[c]
+                m >>= 1
+                v += 1
+        states = nxt
+    denom = 1
+    for j in range(1, last):
+        denom *= (n - j)
+    dist = {}
+    for (mask, prof), w in states.items():
+        dist[prof] = dist.get(prof, 0) + w
+    assert sum(dist.values()) == denom
+    q = h + 1
+    tot = {'S': 0, 'D': 0, 'R': 0, 'B': 0}
+    for prof, w in dist.items():
+        prof = prof + (tuple(2 ** d for d in range(q)),)
+        A = [[0] * q for _ in range(q)]
+        prev = (0,) * q
+        for t, p in enumerate(prof):
+            for d in range(q):
+                A[h - d][h - t] += p[d] - prev[d]
+            prev = p
+        S, D, R, B = loh_exact_swaps(A), _loh_D(A), loh_greedy_swaps(A), _loh_B(A)
+        assert D <= S <= R <= D + B
+        for k, v in zip('SDRB', (S, D, R, B)):
+            tot[k] += w * v
+    return {k: Fraction(v, denom) for k, v in tot.items()}
+
+
+def loh_stopped_profile_sensitivity():
+    """Section 2 of repair-localization.md on the seven-node tree: deleting one
+    address changes the stopped ideal by at most one deletion and one addition
+    (level counts by at most one); replacing one changes level counts by at most
+    two. Also: the hook process gives every one of the 80 heap orders mass 1/80."""
+    from itertools import product
+    n = 7
+    depth = [(v + 1).bit_length() - 1 for v in range(n)]
+
+    def park(stream, k):
+        occ = set()
+        for a in stream:
+            path, v = [], a
+            while True:
+                path.append(v)
+                if v == 0:
+                    break
+                v = (v - 1) // 2
+            for v in reversed(path):
+                if v not in occ:
+                    occ.add(v)
+                    break
+            if len(occ) == k:
+                break
+        return occ
+
+    def prof(s):
+        p = [0, 0, 0]
+        for v in s:
+            p[depth[v]] += 1
+        return p
+    dels = reps = 0
+    for stream in product(range(n), repeat=4):
+        for k in (1, 2, 3, 4):
+            base = park(stream, k)
+            for pos in range(4):
+                d = park(stream[:pos] + stream[pos + 1:], k)
+                assert len(base - d) <= 1 and len(d - base) <= 1
+                assert max(abs(x - y) for x, y in zip(prof(base), prof(d))) <= 1
+                dels += 1
+                for a2 in range(n):
+                    r = park(stream[:pos] + (a2,) + stream[pos + 1:], k)
+                    assert max(abs(x - y) for x, y in zip(prof(base), prof(r))) <= 2
+                    reps += 1
+    size = [7, 3, 3, 1, 1, 1, 1]
+    count = [0]
+
+    def rec(ideal, p):
+        if len(ideal) == n:
+            assert p == Fraction(1, 80)
+            count[0] += 1
+            return
+        for v in range(n):
+            if v not in ideal and (v == 0 or (v - 1) // 2 in ideal):
+                rec(ideal | {v}, p * Fraction(size[v], n - len(ideal)))
+    rec(frozenset(), Fraction(1))
+    assert count[0] == 80
+    return {'deletions': dels, 'replacements': reps}
+
+
+def loh_uniform_error_bounds(max_h=10, L=70):
+    """Section 3 of repair-localization.md: for every height r and block boundary
+    k <= n/2, |N_r P(R <= k) - N_r P(T_r <= q_t)| <= 4 sqrt(k) + 3 + N_r exp(-n/8)
+    (exact rank CDF against the limit path CDF), and the reverse-flow bound (4)
+    E A_ji <= N r_g. Returns the worst observed ratios to the bounds."""
+    from decimal import Decimal, getcontext
+    from math import sqrt, exp
+    getcontext().prec = 50
+
+    def lam(l):
+        return 2 ** (l + 1) - 1
+
+    def surv(r, t):
+        rates = [lam(l) for l in range(r, r + L)]
+        s = Decimal(0)
+        for j, lj in enumerate(rates):
+            c = Decimal(1)
+            for k, lk in enumerate(rates):
+                if k != j:
+                    c *= Decimal(lk) / Decimal(lk - lj)
+            s += c * (-Decimal(lj) * t).exp()
+        return s
+    worst = rev = 0.0
+    checks = 0
+    for h in range(2, max_h + 1):
+        n = 2 ** (h + 1) - 1
+        for r in range(h + 1):
+            Nr = 2 ** (h - r)
+            sizes = [lam(l) for l in range(r, h + 1)]
+            for t in range(1, h + 1):
+                k = 2 ** (h - t + 1) - 1
+                if k > n // 2:
+                    continue
+                fin = 1 - loh_rank_tail(n, sizes, k)
+                qt = -(Decimal(1) - Decimal(2) ** (-t)).ln()
+                lim = 1 - surv(r, qt)
+                err = float(abs(Decimal(fin.numerator) / Decimal(fin.denominator) - lim)) * Nr
+                bound = 4 * sqrt(k) + 3 + Nr * exp(-n / 8)
+                assert err <= bound
+                worst = max(worst, err / bound)
+                checks += 1
+        for i in range(h - 1):
+            N = 2 ** (h - i)
+            for j in range(i + 2, h + 1):
+                g = j - i
+                sizes = [lam(l) for l in range(j, h + 1)]
+                EA = 2 ** (h - j) * (loh_rank_tail(n, sizes, N - 1) - loh_rank_tail(n, sizes, 2 * N - 1))
+                rg = min(1.0, 8 * 2 ** (-g) * exp(-2 ** (g - 3)))
+                assert float(EA) <= N * rg
+                rev = max(rev, float(EA) / (N * rg))
+    return {'boundary_checks': checks, 'worst_error_over_bound': worst, 'worst_reverse_flow_ratio': rev}
+
+
+def xy_drift_discovery(trials=150, seed=3):
+    """Section 6 of xy/notes/sumset-lattice-drift.md reimplemented with exact
+    rationals: capped Euclid on second differences never rejects a promised
+    input, returns an exact certificate with alpha in [0,1) and span at most
+    B + 2(n-1), uses at most 2(n-2) + 2 log2(2B) + 4 divisions, terminates on
+    arbitrary rational input, and reproduces the note's two examples."""
+    import random
+    from math import floor, log2
+
+    def discover(y, p):
+        n, divisions = len(y), 0
+        B = n ** p
+        if n <= 2:
+            return 'affine', divisions
+        C = [y[j + 2] - 2 * y[j + 1] + y[j] for j in range(n - 2)]
+        H = max(abs(c) for c in C)
+        if H == 0:
+            return 'affine', divisions
+        eps, g = H / (2 * B), H
+        for c in C:
+            a, b = (g, abs(c)) if g >= abs(c) else (abs(c), g)
+            while b != 0:
+                if b < eps:
+                    return None, divisions
+                qq = floor(a / b)
+                assert 0 <= qq <= 2 * B
+                a, b = b, a - qq * b
+                divisions += 1
+            g = a
+        k = [c / g for c in C]
+        assert all(x.denominator == 1 and abs(x) <= 2 * B for x in k)
+        beta = (y[1] - y[0]) / g
+        if abs(beta) > B + 2:
+            return None, divisions
+        l = floor(beta)
+        alpha = beta - l
+        Z = [0, 0]
+        for kj in k:
+            Z.append(int(kj) + 2 * Z[-1] - Z[-2])
+        Rr = [Z[j] + l * j for j in range(n)]
+        m = min(Rr)
+        if max(Rr) - m > B + 2 * (n - 1):
+            return None, divisions
+        A = [r - m for r in Rr]
+        tau = y[0] + g * m
+        assert all(y[j] == tau + g * (A[j] + alpha * j) for j in range(n))
+        return (tau, g, alpha, A), divisions
+    rng = random.Random(seed)
+    accepted = 0
+    for _ in range(trials):
+        n, p = rng.randrange(3, 40), rng.choice([1, 2])
+        B = n ** p
+        d = Fraction(rng.randrange(1, 10 ** 6), rng.randrange(1, 10 ** 6))
+        tau = Fraction(rng.randrange(-10 ** 9, 10 ** 9), rng.randrange(1, 10 ** 4))
+        alpha = Fraction(rng.randrange(0, 2001), 1000)
+        kk = rng.choice([1, 1, 2, 3, 7])
+        A = [kk * rng.randrange(0, B // kk + 1) for _ in range(n)]
+        res, divs = discover([tau + d * (A[j] + alpha * j) for j in range(n)], p)
+        assert res is not None and divs <= 2 * (n - 2) + 2 * log2(2 * B) + 4
+        if res != 'affine':
+            _, g, al, A2 = res
+            assert g > 0 and 0 <= al < 1 and min(A2) == 0 and max(A2) <= B + 2 * (n - 1)
+            accepted += 1
+    res, _ = discover([Fraction(6), Fraction(5), Fraction(0), Fraction(0)], 1)
+    assert res[3] == [6, 5, 0, 0] and res[1] == 1 and res[2] == 0
+    res, _ = discover([Fraction(0), Fraction(0), Fraction(1), Fraction(3) + Fraction(1, 10 ** 100)], 1)
+    assert res is None
+    for _ in range(trials):
+        n = rng.randrange(3, 30)
+        y = [Fraction(rng.randrange(-10 ** 6, 10 ** 6), rng.randrange(1, 10 ** 3)) for _ in range(n)]
+        _, divs = discover(y, 1)
+        assert divs <= 2 * (n - 2) + 2 * log2(2 * n) + 4
+    return {'promised_nonaffine_accepted': accepted, 'examples_ok': True}
 
 
 def verify():
@@ -652,7 +1030,21 @@ def verify():
     assert mono['pair_crossing_checks'] > 1000
     unordered = unordered_drift_checks()
     assert loh_dst_tau(2) == Fraction(1, 32) and loh_dst_tau(3) == Fraction(4633925, 33554432)
-    return {'unordered_drift': unordered, 'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
+    # pass 9: localization lemmas, sampler sensitivity, exact small heights, uniform error bounds
+    lemmas = loh_localization_lemmas()
+    assert lemmas['equality_cases'] > 20
+    finite = {h: loh_exact_finite(h) for h in range(1, 5)}
+    assert finite[3]['S'] - finite[3]['D'] == Fraction(2, 429) and finite[3]['B'] == Fraction(4, 429)
+    assert finite[4]['S'] - finite[4]['D'] == Fraction(39597959, 756197910)
+    assert all(finite[h]['R'] == finite[h]['S'] for h in finite)  # greedy optimal in expectation through h=4
+    sens = loh_stopped_profile_sensitivity()
+    bounds = loh_uniform_error_bounds()
+    assert bounds['worst_error_over_bound'] < 0.1 and bounds['worst_reverse_flow_ratio'] < 0.02
+    # pass 10: xy drift discovery lemma
+    drift = xy_drift_discovery()
+    return {'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift,
+            'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
             'repair_clipping_cases': clipped}
