@@ -40,6 +40,9 @@ and no intermediate heap constraint:
 | P1 exact excess characterization | Section 2 checked below against the two existing deterministic lemmas; author self-check, not a new independent pass |
 | O(n+2^beta poly(h)) exact-repair runtime | Withdrawn: shared good-edge capacities require additional state; no such runtime is proved |
 | sup_h E[2^beta_h]<infinity | False by the [computer-assisted exponential-moment proof](repair-exponential-moment.md); author proof and arithmetic certificates awaiting review |
+| CLT for D_h,S_h,R_h with common strictly positive variance | New author proof in [repair CLT](repair-clt.md), awaiting adversarial review |
+| Var(D_h)/n, Var(S_h)/n, Var(R_h)/n converge to sigma_D^2 | New L2 proof and uniform second-moment defect bound in [repair CLT](repair-clt.md); not inferred from the CLT alone |
+| Numerical value of sigma_D^2 | Not certified or numerically claimed; constructive block formula and error bounds in repair-clt Section 5 |
 | Elementary/single-product evaluations, novelty | Not established |
 
 The finite excesses at h=3 and h=4 are about 0.0047 and 0.0524.
@@ -73,6 +76,7 @@ python3 review_checks.py --verify
 python3 repair_optimality.py --verify
 python3 repair_exponential_moment.py --verify
 python3 repair_exponential_moment.py --verify --fine
+python3 repair_clt.py --verify
 ```
 
 The first four stdout streams reproduce, respectively,
@@ -80,7 +84,8 @@ The first four stdout streams reproduce, respectively,
 `results/linear-repair.json`, and `results/repair-localization.json`.
 The fifth reruns the independent checks, including the exact height-4 data.
 The sixth reproduces `results/repair-optimality.json` through height 5.
-The last two reproduce the standard and fine exponential-moment certificates.
+The next two reproduce the standard and fine exponential-moment certificates.
+The final command reproduces `results/repair-clt.json` (exact finite diagnostics).
 No command above writes files by default.
 
 Earlier arguments and exact formulas:
@@ -100,6 +105,9 @@ block or the manuscript's README reproduction block.
 
 ## Remaining mathematical questions
 
+Priority: adversarial review of the new exponential-moment and repair-CLT
+proofs; no new numbered self-review is being added.
+
 1. Certify numerical enclosures for C_D and tau (and hence C_S). The present
    localization bounds are effective but far too conservative for useful digits.
 2. Investigate the limiting expected greedy gap and exact optimization with
@@ -111,29 +119,39 @@ and conditioning on the remaining exponential sum. Their inequalities and
 constants are unchanged. No empirical absence of rare events is used as a
 tail certificate.
 
-## Repair fluctuation theorem: open proof obligations
+## Repair fluctuation theorem: new author proof, awaiting review
 
-A CLT for D_h is not proved. Its rank-block boundary is a random order
-statistic of occupation times. The candidate Bahadur-type representation
-replaces each count at that boundary by a fixed-time vertex sum plus the
-appropriate density-weighted global empirical-count correction. A joint CLT
-for finitely many corrected sums requires verifying the projection theorem's
-hypotheses; it is not an automatic consequence of the inversions CLT.
+[repair-clt.md](repair-clt.md) now supplies the previously missing steps.
+The stopped-address sampler gives
+Var(D_h-D_h^K)<=24*2^(h-K), where D_h^K retains heights 1,...,K above the
+leaves. It controls the centered tail uniformly, so no simultaneous
+Bahadur expansion over an increasing number of levels is required.
 
-The remaining obligations are (a) a remainder estimate uniform across levels,
-or alternatively a fixed-K representation with a uniform bound on the
-centered omitted contribution at scale sqrt(n), and (b) strictly positive
-limiting variance after the threshold correction. Correlation with the raw
-sum must be accounted for; no uncancelled variance is assumed.
+For fixed K the note proves the random-threshold correction in L2:
+each raw level count is corrected by a_r times the global empirical count,
+a_r=p_r f_r(q_r)/exp(-q_r). A local-increment covariance bound and binomial
+order-statistic tails control the remainder. An independent-clock block
+projection supplies the fixed-time CLT and variance limit.
 
-If the D_h CLT is proved, bounded E(S_h-D_h) and E(R_h-S_h) transfer it to
-S_h and R_h in probability, with centering delta*n since log(n)=o(sqrt(n)).
-Variance convergence is a separate claim needing second-moment control.
+Strict positivity is proved after correction: conditional on all nonleaf
+clocks, the leaf score is a positive sum of nested threshold indicators.
+Its conditional variance has a uniform positive lower bound. The tail
+estimate then transfers both the CLT and variance limit to D_h.
 
-There is no claimed common estimate for gamma, tau and C_D: C_D has bounded
-series tails and needs interval evaluation; useful tau digits require better
-moderate-gap margins c_g; gamma alone currently calls for a new LCA-height
-covariance estimate. A general method remains a target, not a theorem.
+The existing defect estimates also imply sup_h E B_h^2<infinity (new
+Minkowski/dyadic summation in repair-clt Section 6). Consequently S_h-D_h
+and R_h-D_h are uniformly L2-bounded. This supplies both CLT and variance
+transfer, rather than inferring variance convergence from a first-moment
+bound. All three variables have the same positive limiting variance and
+may be centered at delta*n. No certified digits of that variance are claimed.
+
+These are author proofs with finite diagnostics, not a new independent pass.
+The previous open obligations are addressed by the note, pending adversarial
+review of the arguments; historical reviews are not retroactively extended.
+
+There is still no claimed common estimate for gamma, tau and C_D: C_D has
+bounded series tails and needs interval evaluation; useful tau digits need
+better moderate-gap margins; gamma calls for its separate LCA-height estimate.
 
 ## Height-5 computation and reproduction
 
