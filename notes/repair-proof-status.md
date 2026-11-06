@@ -1,8 +1,9 @@
 # Repair proof audit: statements, dependencies, and reproduction
 
 The repair line began at research/loh-repair commit e704ee0. The active
-research/loh-repair-proof-audit branch is rebased onto the updated main tree,
-with the original repair commits replayed in order. Original review commit hashes
+research/loh-repair-proof-audit branch was rebased onto main at 19304e1,
+with the original repair commits replayed in order. It is not yet based on
+current main; this update touches only repair work. Original review commit hashes
 remain the references for their historical checks; no blanket re-pin is
 claimed. The old research/loh-repair ref is pending deletion because the
 connector exposes no delete-ref operation and the browser is not signed in.
@@ -32,9 +33,13 @@ and no intermediate heap constraint:
 | E(S_h-D_h), h=1,2,3,4 | Exact: 0, 0, 2/429, 39597959/756197910; pass-9 ideal DP |
 | C_S near 1.90, tau near 2.36 | Earlier Monte Carlo evidence only; no certified digits for either constant |
 | E(R_h-S_h), h=1,2,3,4 | Exactly 0 in each case; pass-9 ideal DP with an exact optimizer |
-| E(R_5-S_5) | Exactly 0 over all 33,838 reachable transport matrices; new exact DP in `repair_optimality.py`, pending independent review |
+| E(R_5-S_5) | Exactly 0 over all 33,838 reachable transport matrices; `repair_optimality.py`; independently corroborated in pass 14 on main |
 | E(R_h-S_h) converges, or tends to zero | Open; finite exact zeros do not establish an asymptotic limit |
-| R_h=S_h at every height, or with probability 1-o(1) | Open; the greedy planner is not optimal on arbitrary balanced matrices |
+| R_h=S_h at every height | False: reproducible heap counterexample reported in `review_checks.loh_planner_gap_example` on main; P1 addenda |
+| P(R_h=S_h)->1 | Not established; the earlier suggested conjecture was retracted. Sample failure rates 0.7%, 1.3%, 1.8% at h=12,14,16 are Monte Carlo, not limiting probabilities |
+| P1 exact excess characterization | Section 2 checked below against the two existing deterministic lemmas; author self-check, not a new independent pass |
+| O(n+2^beta poly(h)) exact-repair runtime | Withdrawn: shared good-edge capacities require additional state; no such runtime is proved |
+| sup_h E[2^beta_h]<infinity | False by the [computer-assisted exponential-moment proof](repair-exponential-moment.md); author proof and arithmetic certificates awaiting review |
 | Elementary/single-product evaluations, novelty | Not established |
 
 The finite excesses at h=3 and h=4 are about 0.0047 and 0.0524.
@@ -66,6 +71,8 @@ python3 linear_repair.py --verify
 python3 repair_localization.py --verify
 python3 review_checks.py --verify
 python3 repair_optimality.py --verify
+python3 repair_exponential_moment.py --verify
+python3 repair_exponential_moment.py --verify --fine
 ```
 
 The first four stdout streams reproduce, respectively,
@@ -73,6 +80,7 @@ The first four stdout streams reproduce, respectively,
 `results/linear-repair.json`, and `results/repair-localization.json`.
 The fifth reruns the independent checks, including the exact height-4 data.
 The sixth reproduces `results/repair-optimality.json` through height 5.
+The last two reproduce the standard and fine exponential-moment certificates.
 No command above writes files by default.
 
 Earlier arguments and exact formulas:
@@ -94,8 +102,8 @@ block or the manuscript's README reproduction block.
 
 1. Certify numerical enclosures for C_D and tau (and hence C_S). The present
    localization bounds are effective but far too conservative for useful digits.
-2. Resolve the exact optimality pattern beyond height 5, or find a heap
-   counterexample; then investigate the limiting expected algorithm gap.
+2. Investigate the limiting expected greedy gap and exact optimization with
+   shared capacities; counterexamples to universal greedy optimality are known.
 3. Establish novelty through a targeted literature and expert assessment.
 
 The pass-9 wording corrections affect the coarsening/cancellation explanation
@@ -146,3 +154,30 @@ gap distribution is exactly P(R_5-S_5=0)=1. The mean optimum is
 previously committed full-tree enumeration. Heights 1..4 also agree with the
 reviewer's independently implemented ideal DP. These are author reproduction
 checks, not a new numbered review pass or a proof for unbounded height.
+
+
+## P1 Section 2: author check recorded 2026-11-05
+
+Source: [reviewer proposal P1 and its addenda on main](https://github.com/raemr/heap-level-inversions/blob/76067b6272a69de2467e19aadeb674f433889721/notes/adversarial-review/2026-11-05-P1-exact-excess-characterization.md).
+This is a check of the stated deterministic proof, not a numbered review pass
+or a claim of external independence. Author and reviewer are instances of the
+same model and may share blind spots.
+
+Let A' be the reciprocally cancelled matrix. Cancellation preserves S-D by
+repair-localization Section 1. Every simple directed cycle has excess
+up(c)-1>=0. In an optimal decomposition, retaining just the cycles meeting a
+bad unit gives an admissible W, so the minimum W-cost is at most S-D.
+Conversely, for any admissible W, the remainder A'-W is nonnegative and
+balanced because whole cycles were removed. It has no reciprocal pair and
+no long downward edge. The cut-balance interval-cycle decomposition from
+transport-sign Section 3 applies and gives zero excess for this remainder.
+Combining the two decompositions bounds S-D above by W's cost. The two
+inequalities prove P1 Section 2, including the case beta=0 and empty W.
+
+The capacity condition is essential in the second direction. This proof does
+not justify discarding capacity usage from a dynamic-programming state, and
+no FPT or expected-time claim is inferred from exactness. The claimed
+2^beta poly(h) runtime has been withdrawn in P1 addendum 2. The new
+exponential-moment note gives a reproducible proof of exponential growth,
+stronger than that addendum's Monte Carlo/Gaussian heuristic; it is awaiting
+review and is recorded under its own author reproduction commands above.
