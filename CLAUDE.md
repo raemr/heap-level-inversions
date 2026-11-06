@@ -254,7 +254,16 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   Section 2. The expected-linear-time consequence is WITHDRAWN (P1 addendum):
   mean beta is still rising at h = 18 (1.96 -> 3.85 from h = 10) and
   P(beta >= 12) grows to 4 percent, so the proved O(1) regime for B and beta
-  starts beyond computable heights; the paper must say so. Pass 14 at 4c845c1
+  starts beyond computable heights; the paper must say so. P1 addendum 2:
+  the author's check supports P1 Section 2 (by message, not yet in the
+  repo); the O(2^beta poly h) running time is withdrawn (shared good-edge
+  capacities), only exactness with cost depending on beta and h survives;
+  and E 2^beta_h is NOT bounded: sampled E 2^beta grows about tenfold per
+  two levels (3.6, 25, 241 at h = 8, 10, 12) and the gap-2 pair (3,1) has
+  var/|mean| near 3.6 > 2/ln 2, so the Gaussian exponential moment grows
+  with the level size (review_checks.loh_exp_moment_growth). Monte Carlo
+  plus heuristic, not proof; agrees with the author's unreviewed argument.
+  Pass 14 at 4c845c1
   reviewed the rebased branch (passes 8, 9, 11 re-pinned to 1862fc3, b8fcf45,
   3f0067d); its height-5 DP agrees with mine exactly; its status rows on R vs
   S are superseded by the planner failures; it edits CLAUDE.md on the branch,

@@ -69,3 +69,26 @@ Sampled distribution of the number of bad units β after cancellation:
 | 18 | 400 | 3.85 | 0.120 | 0.043 | 0.015 | 23 |
 
 The mean is still rising at height 18 and the tail is heavy; the sample estimate of E[2^β] is in the thousands and not stable. This is consistent with the proved bound sup_h E B(A_h) < ∞, whose constant is of order 10^50 because the margins c_g are astronomically small for gaps up to about twelve: at every computable height the long pairs at the deep levels fluctuate like centered Gaussians with standard deviation of order sqrt(N 2^-g), and β inherits that. Consequence 3 above is therefore withdrawn as stated: an optimizer exponential in β is exact and fast on typical heaps, but "expected linear time" is neither proved nor supported by data at realistic heights. The theorem of Section 1 is unaffected. The right algorithmic question is whether the minimum in Section 1 can be computed in time polynomial in β, for instance as a minimum-cost cycle cover of the bad units with climb costs, where the only obstacles are the simplicity constraint and the scarce good edges (an edge of multiplicity at least β never binds).
+
+## Addendum 2, 2026-11-05: the author's response, and E 2^β is not bounded
+
+The author (by message, not yet in the repository) reports an independent check supporting Section 2, questions the running-time claim of consequence 2, and reports a computer-assisted argument that E 2^(β_h) is unbounded. Taking these in turn.
+
+**Section 2.** Supported by the author's check; the branch should record that check in `notes/repair-proof-status.md` before the theorem is used.
+
+**Consequence 2, the O(n + 2^β poly(h)) running time, is withdrawn as stated.** The cycles of W share the capacities of the good edges. A subset DP over bad units whose state is (covered bad units, current color, start color) is exact only if no good edge ever binds. An edge of multiplicity at least β never binds, but a scarce good edge (multiplicity below β) can be exhausted by earlier cycles, so the state must also carry the residual capacity of every scarce edge, and the bound becomes β^(O(h²)) in the worst case rather than 2^β poly(h). What survives is: the plain enumeration of Section 3.2 is exact and its cost depends on β and h only, through the number of climb sequences, which is at most β! · (number of simple climbs)^β. Whether a 2^β poly(h) or a poly(β, h) algorithm exists is the open algorithmic question, as before.
+
+**Consequence 3 was already withdrawn; the stronger statement is that E 2^(β_h) → ∞, and the evidence for it is now direct.** Independent Monte Carlo with my clock sampler (`loh_exp_moment_growth` in `review_checks.py` for heights 8 and 10; scratch run `expmoment.py` for the rest; bad orientation Z_(j,i) = A_ji − A_ij, j ≥ i + 2, matrix indexed by heights):
+
+| h | samples | mean β | sample E 2^β | max β | mean Z_(3,1) | var Z_(3,1) | var/|mean| | Gaussian log₂ E 2^Z | sample log₂ E 2^(Z⁺) |
+|---|---|---|---|---|---|---|---|---|---|
+| 8 | 3000 | 1.15 | 3.62 | 7 | -0.67 | 2.4 | 3.56 | 0.16 | 0.57 |
+| 10 | 3000 | 1.96 | 25.1 | 14 | -2.64 | 9.6 | 3.64 | 0.69 | 1.30 |
+| 12 | 3000 | 2.70 | 241 | 17 | -10.84 | 39.5 | 3.64 | 2.84 | 2.56 |
+| 14 | 3000 | 3.18 | 925 | 20 | -43.55 | 156.8 | 3.60 | 10.80 | 0.00 |
+| 16 | 1500 | 3.49 | 4.97e+03 | 22 | -174.62 | 645.3 | 3.70 | 49.02 | 0.00 |
+| 18 | 500 | 3.20 | 907 | 18 | -698.08 | 2520.9 | 3.61 | 175.58 | 0.00 |
+
+The sample E 2^β grows by a factor near ten per two levels. For the gap-2 pair (3,1) the mean and variance of Z both scale linearly with the level size 2^(h−3) and their ratio is stable near 3.6, above 2/ln 2 = 2.885, which is the threshold at which a Gaussian with that mean and variance has E 2^Z growing exponentially in the level size. Every gap-2 pair (j, j−2) with j ≥ 3 shows the same sign, with the ratio rising to about 6 for the deeper pairs; the pair (2,0) sits at 2.4 to 2.55, below the threshold, and gap-3 pairs are near 1.1 to 1.3. Since 2^β ≥ 2^(Z⁺_(3,1)), one pair suffices.
+
+**Status.** Monte Carlo evidence plus a Gaussian heuristic, not a proof: the exponential moment at tilt ln 2 is governed by deviations of Z of order 0.03 N, where the Gaussian approximation is not justified. A proof would be a large-deviation lower bound for one gap-2 pair at that tilt, which is plausible because Z is a sum of nearly independent subtree contributions. This is consistent with the author's unreviewed computer-assisted argument, which should be written as a reproducible note and reviewed; it does not contradict sup_h E B(A_h) < ∞, which is a first-moment statement. For the paper: the exact optimizer of Section 3.2 is exact on every heap and fast on typical heaps, and no expected-time guarantee stronger than "finite for each h" should be claimed. The author's remaining point stands as well: none of this is a lower bound for every exact algorithm, so fast exact repair is open.

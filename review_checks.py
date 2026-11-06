@@ -1896,6 +1896,34 @@ def xy_gap_word_checks(seed=20261105):
             'n2_permutation_tables': len(perm_tables), 'n2_realizable_tables': len(realizable)}
 
 
+def loh_exp_moment_growth(samples=1500, seed=11):
+    """P1 addendum 2 (2026-11-05): is E 2^beta_h bounded in h? Monte Carlo of
+    E 2^beta at h = 8 and 10 with my clock sampler, and the per-pair Gaussian
+    exponent m + v ln2 / 2 for Z = A[3][1] - A[1][3] (a gap-2 pair), whose sign
+    decides whether the Gaussian approximation of E 2^Z grows with the level
+    size. Both say "grows": the ratio v/|m| is near 3.6 against the threshold
+    2/ln 2 = 2.885. Evidence, not proof; the sign of a Gaussian heuristic at
+    tilt ln 2 is not a large-deviation lower bound."""
+    import math
+    rng = random.Random(seed)
+    out = {}
+    for h in (8, 10):
+        s1 = s2 = e2b = 0.0
+        for _ in range(samples):
+            A = loh_sample_matrix(h, rng)
+            beta = sum(max(A[j][i] - A[i][j], 0) for j in range(h + 1) for i in range(j - 1))
+            e2b += 2.0 ** beta
+            Z = A[3][1] - A[1][3]
+            s1 += Z; s2 += Z * Z
+        m = s1 / samples; v = s2 / samples - m * m
+        out[h] = {'E_2^beta': round(e2b / samples, 2), 'mean_Z31': round(m, 3), 'var_Z31': round(v, 3),
+                  'ratio': round(v / -m, 3), 'gauss_log2_E2Z': round(m + v * math.log(2) / 2, 3)}
+    assert out[10]['E_2^beta'] > 3 * out[8]['E_2^beta']
+    assert out[8]['ratio'] > 2 / math.log(2) and out[10]['ratio'] > 2 / math.log(2)
+    assert out[10]['gauss_log2_E2Z'] > out[8]['gauss_log2_E2Z'] > 0
+    return out
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1943,6 +1971,7 @@ def verify():
     assert all(cls4[k] == finite[4][k] for k in 'SDRB') and cls4['histories'] == 155
     gap = loh_planner_gap_example()
     charac = loh_excess_characterization_check()
+    expm = loh_exp_moment_growth()
     assert charac['agree'] >= 250
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
@@ -1950,7 +1979,7 @@ def verify():
     transforms['block_certificates'] = block_certificate_checks()
     transforms['gap_aggregation'] = gap_aggregation_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'xy_gap_word': gapword, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'xy_gap_word': gapword, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac, 'loh_exp_moment_growth': expm,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
