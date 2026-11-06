@@ -1764,6 +1764,138 @@ def gap_aggregation_checks():
                 exhaustive_binary_bitset_products=products_checked, author_self_review=True)
 
 
+def xy_gap_word_checks(seed=20261105):
+    """Pass 15: independent check of xy Sections 6-9 (gap-order rank aggregation).
+
+    Own word construction (sorted() on lexicographic keys), brute-force decorated
+    ranks with ties, an O(N log N) decoder that makes no real-number comparison
+    after the word is known (position lookup plus mergesort, after sorting each
+    axis), the two-word binary-product identity with an independent pair count,
+    the closed forms behind the note's n = 128 sparse-addition table, and the
+    n = 2 realizability count (16 permutation-valued word tables, 8 realizable).
+    """
+    from fractions import Fraction
+    from itertools import permutations, product as iproduct
+    rng = random.Random(seed)
+
+    def word(x, y):
+        n = len(x)
+        ev = [((x[i]-x[k], i-k, 0), 0, i, k) for i in range(n) for k in range(n)]
+        ev += [((y[l]-y[j], 0, l-j), 1, j, l) for j in range(n) for l in range(n)]
+        ev.sort(key=lambda e: (e[0], e[1]))
+        return ev
+
+    def ranks_direct(x, y):
+        n = len(x)
+        keys = {(i, j): (x[i]+y[j], i, j) for i in range(n) for j in range(n)}
+        return [[sum(1 for kl in keys if keys[kl] < keys[(i, j)]) for j in range(n)] for i in range(n)]
+
+    def ranks_from_word(ev, n):
+        blue = [0]*n
+        out = [[0]*n for _ in range(n)]
+        for _, kind, c, _ in ev:
+            if kind:
+                blue[c] += 1
+            else:
+                for j in range(n):
+                    out[c][j] += blue[j]
+        return out
+
+    def oracle_sort(ev, x, y):
+        n = len(x)
+        kx = sorted(range(n), key=lambda k: (x[k], k), reverse=True)
+        ly = sorted(range(n), key=lambda l: (y[l], l))
+        posr = [[0]*n for _ in range(n)]
+        posb = [[0]*n for _ in range(n)]
+        cr, cb = [0]*n, [0]*n
+        for p, (_, kind, c, _) in enumerate(ev):
+            if kind == 0:
+                posr[c][kx[cr[c]]] = p
+                cr[c] += 1
+            else:
+                posb[c][ly[cb[c]]] = p
+                cb[c] += 1
+        count = [0]
+
+        def less(a, b):
+            count[0] += 1
+            (i, j), (k, l) = a, b
+            return posb[j][l] > posr[i][k]
+
+        def msort(a):
+            if len(a) <= 1:
+                return a
+            m = len(a)//2
+            left, right = msort(a[:m]), msort(a[m:])
+            out, i, j = [], 0, 0
+            while i < len(left) and j < len(right):
+                if less(right[j], left[i]):
+                    out.append(right[j]); j += 1
+                else:
+                    out.append(left[i]); i += 1
+            return out + left[i:] + right[j:]
+        return msort([(i, j) for i in range(n) for j in range(n)]), count[0]
+
+    cases = 0
+    for n in range(1, 7):
+        for _ in range(40):
+            pool = [Fraction(rng.randrange(-4, 5), rng.choice([1, 2, 3])) for _ in range(3)]
+            x = [rng.choice(pool) for _ in range(n)]
+            y = [rng.choice(pool) for _ in range(n)]
+            ev = word(x, y)
+            assert ranks_from_word(ev, n) == ranks_direct(x, y)
+            order, c = oracle_sort(ev, x, y)
+            assert order == sorted(((i, j) for i in range(n) for j in range(n)),
+                                   key=lambda p: (x[p[0]]+y[p[1]], p[0], p[1]))
+            assert c <= n*n*max(1, (n*n).bit_length())
+            cases += 1
+
+    def count(w, n):
+        out = [[0]*n for _ in range(n)]
+        for a in range(len(w)):
+            if w[a][0] == 1:
+                for b in range(a+1, len(w)):
+                    if w[b][0] == 0:
+                        out[w[b][1]][w[a][1]] += 1
+        return out
+
+    products = 0
+    for n in (1, 2, 3, 4, 5):
+        for _ in range(40):
+            P = [[rng.randrange(2) for _ in range(n)] for _ in range(n)]
+            Q = [[rng.randrange(2) for _ in range(n)] for _ in range(n)]
+            plus, minus = [], []
+            for k in range(n):
+                red = [(0, i) for i in range(n) if P[i][k]]
+                blue = [(1, j) for j in range(n) if Q[k][j]]
+                plus += blue + red
+                minus += red + blue
+            pre = [(0, i) for i in range(n) for _ in range(n - sum(P[i]))]
+            suf = [(1, j) for j in range(n) for _ in range(n - sum(Q[k][j] for k in range(n)))]
+            cp, cm = count(pre + plus + suf, n), count(pre + minus + suf, n)
+            assert [[cp[i][j]-cm[i][j] for j in range(n)] for i in range(n)] == \
+                [[sum(P[i][k]*Q[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+            products += 1
+
+    n = 128
+    assert n*(n-1) + n*n*(n-1)//2 == 1056640
+    assert sum(u*(u-1) for u in range(1, n+1)) + n*n*(n-1)//2 == 1739392
+
+    letters = [(0, 0), (0, 0), (0, 1), (0, 1), (1, 0), (1, 0), (1, 1), (1, 1)]
+    perm_tables = set()
+    for w in set(permutations(letters)):
+        t = count(list(w), 2)
+        if sorted(v for r in t for v in r) == [0, 1, 2, 3]:
+            perm_tables.add(tuple(tuple(r) for r in t))
+    realizable = set()
+    for x in iproduct(range(-3, 4), repeat=2):
+        for y in iproduct(range(-3, 4), repeat=2):
+            realizable.add(tuple(tuple(r) for r in ranks_direct(list(x), list(y))))
+    assert len(perm_tables) == 16 and len(realizable) == 8 and realizable < perm_tables
+    return {'rank_and_oracle_decoder_cases': cases, 'binary_product_words': products,
+            'n2_permutation_tables': len(perm_tables), 'n2_realizable_tables': len(realizable)}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1805,6 +1937,7 @@ def verify():
     eta_tail = loh_eta_tail_estimate()
     assert eta_tail['worst_eta_gap_over_2^-r'] < 0.2
     orbit = xy_unordered_orbit()
+    gapword = xy_gap_word_checks()
     # overnight run after pass 13: class DP agrees with the plain DP; planner not optimal in general
     cls4 = loh_exact_finite_classes(4)
     assert all(cls4[k] == finite[4][k] for k in 'SDRB') and cls4['histories'] == 155
@@ -1817,7 +1950,7 @@ def verify():
     transforms['block_certificates'] = block_certificate_checks()
     transforms['gap_aggregation'] = gap_aggregation_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'xy_gap_word': gapword, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,

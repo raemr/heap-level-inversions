@@ -217,6 +217,12 @@ pass 12 (file 2026-11-05-36a035a-independent.md).
   Self-review S6 at 41d74eb rederives the rank identity and reduction and
   checks all 2,520 balanced two-color words by direct pair enumeration.
   It is author-only, not independent review, and carries no tag.
+  Pass 15 at 6d64d9f is the independent review: all statements correct;
+  the word is Fredman's 1976 object and constructing it is sumset sorting
+  at double size, so the route is closed, not open; an O(N log N) lookup
+  decoder exists, so the cubic decoder is a straw man; at n = 2 only 8 of
+  16 permutation-valued word tables are realizable. Sections 6-9 belong in
+  the transformations note.
 - LOH swap-repair (branch research/loh-repair-proof-audit, which contains
   research/loh-repair): s = delta is PROVED (transport-sign.md, pass 8).
   E(S_h - D_h) -> tau < infinity is PROVED (repair-localization.md, pass 9),
