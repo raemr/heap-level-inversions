@@ -10,7 +10,8 @@ def reject_nonfinite(value):
 def validate(root=None):
     root = Path(__file__).parent if root is None else Path(root)
     checked = []
-    paths = list((root/'results').glob('*')) + list((root/'xy'/'results').glob('*'))
+    paths = [p for track in ('inversions', 'repair', 'xy')
+             for p in (root/track/'results').glob('*')]
     for path in sorted(paths):
         if path.suffix not in ('.json', '.jsonl'):
             continue

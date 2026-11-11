@@ -1,0 +1,83 @@
+{
+  "checks": {
+    "integer_matrices_checked": 7,
+    "finite_mixture_identity_heights": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "path_cutoffs_compared": [
+      45,
+      50
+    ]
+  },
+  "misplaced_limit": {
+    "truncated_value": 0.34201828844216553,
+    "omitted_diagonal_mass_bound": 4.76837158203125e-07,
+    "path_cdf_error_bound_per_retained_row_max": 1.8626442610525373e-09,
+    "certified": false
+  },
+  "swap_limit": [
+    {
+      "K": 0,
+      "value": 0.0818460131440784,
+      "max_lp_residual": 0.0,
+      "cycle_variables": 1,
+      "analytic_coarsening_bound": 0.25,
+      "certified": false
+    },
+    {
+      "K": 1,
+      "value": 0.12769221286232804,
+      "max_lp_residual": 6.938893903907228e-18,
+      "cycle_variables": 5,
+      "analytic_coarsening_bound": 0.125,
+      "certified": false
+    },
+    {
+      "K": 2,
+      "value": 0.1509459533710247,
+      "max_lp_residual": 1.3877787807814457e-17,
+      "cycle_variables": 20,
+      "analytic_coarsening_bound": 0.0625,
+      "certified": false
+    },
+    {
+      "K": 3,
+      "value": 0.1626144105283759,
+      "max_lp_residual": 1.734723475976807e-18,
+      "cycle_variables": 84,
+      "analytic_coarsening_bound": 0.03125,
+      "certified": false
+    },
+    {
+      "K": 4,
+      "value": 0.16845567176083207,
+      "max_lp_residual": 4.883125024127133e-11,
+      "cycle_variables": 409,
+      "analytic_coarsening_bound": 0.015625,
+      "certified": false
+    },
+    {
+      "K": 5,
+      "value": 0.17137771382785785,
+      "max_lp_residual": 7.166328750168322e-10,
+      "cycle_variables": 2365,
+      "analytic_coarsening_bound": 0.0078125,
+      "certified": false
+    },
+    {
+      "K": 6,
+      "value": 0.17283904955260854,
+      "max_lp_residual": 9.597511708980822e-10,
+      "cycle_variables": 16064,
+      "analytic_coarsening_bound": 0.00390625,
+      "certified": false
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 #!/bin/sh
+# Compatibility for commands cited in the existing manuscript.
 set -eu
-cd "$(dirname "$0")"
-pdflatex -interaction=nonstopmode -halt-on-error heap-inversions.tex
-pdflatex -interaction=nonstopmode -halt-on-error heap-inversions.tex
+exec sh "$(dirname "$0")/../inversions/paper/build.sh"

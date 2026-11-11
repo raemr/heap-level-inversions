@@ -5,3 +5,9 @@ paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.toc
+
+*.aux
+*.log
+*.out
+*.toc
+.verify-logs/

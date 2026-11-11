@@ -1,0 +1,101 @@
+{
+  "bits": 96,
+  "display_only": {
+    "entropy_upper": 0.00017897546163899225,
+    "gain_lower": 1.8886117847980955e-05,
+    "signed_deficit_lower": 0.0002854539195083137
+  },
+  "entropy_components": [
+    {
+      "bins": 636,
+      "conditional_kl_upper_integer": 126172490183189339877631244,
+      "height": 3
+    },
+    {
+      "bins": 2672,
+      "conditional_kl_upper_integer": 402823444758414591068983857,
+      "height": 5
+    }
+  ],
+  "entropy_upper_integer": 14179896960799561727804826,
+  "gain_lower_integer": 1496312414123383420380777,
+  "path_cutoff": 40,
+  "quantile_brackets": [
+    {
+      "k": 3,
+      "mixture_cdf_integer_interval": [
+        9902655767688746868851201683,
+        9902782039424240373935017786
+      ],
+      "side": "lower",
+      "time": "13509/100000"
+    },
+    {
+      "k": 3,
+      "mixture_cdf_integer_interval": [
+        9904735496632479969654818445,
+        9904861774704541908960676685
+      ],
+      "side": "upper",
+      "time": "1689/12500"
+    },
+    {
+      "k": 4,
+      "mixture_cdf_integer_interval": [
+        4950621665667987239381165954,
+        4950720407877820485788762330
+      ],
+      "side": "lower",
+      "time": "1653/25000"
+    },
+    {
+      "k": 4,
+      "mixture_cdf_integer_interval": [
+        4952850762850642554441850088,
+        4952949526322050192960678908
+      ],
+      "side": "upper",
+      "time": "1323/20000"
+    },
+    {
+      "k": 5,
+      "mixture_cdf_integer_interval": [
+        2474650109611342832498480064,
+        2474711661254181010940925943
+      ],
+      "side": "lower",
+      "time": "3251/100000"
+    },
+    {
+      "k": 5,
+      "mixture_cdf_integer_interval": [
+        2476903222751069444884344703,
+        2476964823630882347532250805
+      ],
+      "side": "upper",
+      "time": "1627/50000"
+    },
+    {
+      "k": 6,
+      "mixture_cdf_integer_interval": [
+        1236959564618962439953140286,
+        1236990128664110803184864842
+      ],
+      "side": "lower",
+      "time": "789/50000"
+    },
+    {
+      "k": 6,
+      "mixture_cdf_integer_interval": [
+        1239262359536452922294718442,
+        1239293004267272829784734335
+      ],
+      "side": "upper",
+      "time": "1581/100000"
+    }
+  ],
+  "scale": 79228162514264337593543950336,
+  "signed_deficit_lower_integer": 22615989525138409847898531,
+  "status": "certified arithmetic inequalities; probabilistic proof in companion note",
+  "step": "1/2000000"
+}
