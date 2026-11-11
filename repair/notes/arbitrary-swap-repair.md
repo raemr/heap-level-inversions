@@ -5,7 +5,7 @@ Exploratory exact computations for arbitrary swaps. Python 3.10+; standard libra
 ## Run
 
 ```sh
-python3 -m repair.arbitrary_swaps --max-height 5 --output results/arbitrary-swaps.json
+python3 -m repair.arbitrary_swaps --max-height 5 --output repair/results/arbitrary-swaps.json
 ```
 
 `--max-height 4` stops at 31 nodes and is much faster. Use a maximum height of

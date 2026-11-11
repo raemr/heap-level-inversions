@@ -1,5 +1,10 @@
 # Repair proof audit: statements, dependencies, and reproduction
 
+Consolidation note (2026-11-10): this record now lives in the repair/ track.
+The branch narrative below describes the pinned source before consolidation;
+see [the migration record](../../docs/repository-migration.md) for current layout.
+No claim or review status is upgraded by the move.
+
 The repair line began at research/loh-repair commit e704ee0. The active
 research/loh-repair-proof-audit branch was rebased onto main at 19304e1,
 with the original repair commits replayed in order. It is not yet based on

@@ -112,7 +112,7 @@ height-index expression above, followed by an analogous residual calculation.
 
 ```sh
 python3 -m inversions.mixed_covariance --verify
-python3 -m inversions.mixed_covariance --verify --extended > results/mixed-covariance-extended.json
+python3 -m inversions.mixed_covariance --verify --extended > inversions/results/mixed-covariance-extended.json
 ```
 
 The extended schedule uses L=112, 256 bits for h=8,10,...,20 and L=160,

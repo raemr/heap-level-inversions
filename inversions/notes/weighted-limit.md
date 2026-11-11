@@ -143,7 +143,7 @@ including a signed example and zero weights. Interval certificates use the same
 outward arithmetic and the proved B^2-scaled path and block errors.
 
 ```sh
-python3 -m inversions.weighted_inversions --verify --certify > results/weighted-inversions.json
+python3 -m inversions.weighted_inversions --verify --certify > inversions/results/weighted-inversions.json
 ```
 
 The new theorem and its nondegeneracy argument need external review; the

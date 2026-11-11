@@ -154,7 +154,7 @@ between zero and 2^{-K-1}, giving the separate displayed enclosure.
 Standard library only:
 
 ```sh
-python3 -m repair.repair_certificate --verify > results/repair-certificate.json
+python3 -m repair.repair_certificate --verify > repair/results/repair-certificate.json
 ```
 
 The result records exact rational endpoints, all matrix-entry intervals,

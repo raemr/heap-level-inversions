@@ -175,7 +175,7 @@ term in E[I_h] without the finite-height analysis.
 Run
 
 ```sh
-python3 -m repair.compact_mean --verify > results/compact-mean.json
+python3 -m repair.compact_mean --verify > repair/results/compact-mean.json
 ```
 
 The script uses standard-library integer/rational arithmetic. It checks each

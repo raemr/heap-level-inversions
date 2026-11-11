@@ -256,7 +256,7 @@ Reproduce using NumPy and SciPy (optional dependencies for this exploratory
 script; the exact finite repair and maximum scripts use the standard library):
 
 ```sh
-python3 -m repair.repair_limit --verify > results/repair-limit-exploratory.json
+python3 -m repair.repair_limit --verify > repair/results/repair-limit-exploratory.json
 ```
 
 ## 7. Priority and remaining work

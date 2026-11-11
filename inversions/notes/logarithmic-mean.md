@@ -183,5 +183,5 @@ Finite increments approach kappa;
 the asymptotic claim rests on the proof above, not on that observation.
 
 ```sh
-python3 -m inversions.logarithmic_mean --verify --finite > results/logarithmic-mean.json
+python3 -m inversions.logarithmic_mean --verify --finite > inversions/results/logarithmic-mean.json
 ```

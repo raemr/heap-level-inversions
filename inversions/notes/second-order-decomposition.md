@@ -130,7 +130,7 @@ supply gamma. Their apparent convergence is a conjectural guide, not a proof.
 No numerical limiting value of gamma is certified.
 
 ```sh
-python3 -m inversions.variance_residual --verify --heights 2 3 4 5 6 7 8 > results/variance-residual.json
+python3 -m inversions.variance_residual --verify --heights 2 3 4 5 6 7 8 > inversions/results/variance-residual.json
 ```
 
 The independent small-case test computes tilted expectations by an entire

@@ -63,5 +63,5 @@ bounds the alternating remainder. The checks cover the headline formula,
 not just its component products.
 
 ```sh
-python3 -m inversions.kappa_product --verify > results/kappa-product.json
+python3 -m inversions.kappa_product --verify > inversions/results/kappa-product.json
 ```

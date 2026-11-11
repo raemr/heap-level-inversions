@@ -1,6 +1,6 @@
 """Explicit finite formulas, distinguished from recurrences and asymptotics.
 
-Run: python3 closed_forms.py --verify > results/closed-forms.json
+Run: python3 closed_forms.py --verify > repair/results/closed-forms.json
 Standard library only. Node rank tails and means work on any complete binary
 shape. The I-mean and level-misplacement formulas below use perfect trees.
 """

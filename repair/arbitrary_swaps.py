@@ -1,6 +1,6 @@
 """Exact arbitrary-swap repair of heap levels. Python 3.10+, standard library.
 
-Run: python3 arbitrary_swaps.py --max-height 5 --output results/arbitrary-swaps.json
+Run: python3 arbitrary_swaps.py --max-height 5 --output repair/results/arbitrary-swaps.json
 No heap condition is imposed on intermediate swap states.
 """
 import argparse

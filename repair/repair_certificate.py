@@ -4,7 +4,7 @@ Uses exact integer fixed-point intervals, rational hypoexponential coefficients,
 explicit cycle constructions, and a deterministic coarsening bound. No LP solver
 or floating-point arithmetic participates in the certificate.
 
-Run: python3 repair_certificate.py --verify > results/repair-certificate.json
+Run: python3 repair_certificate.py --verify > repair/results/repair-certificate.json
 """
 import argparse
 from fractions import Fraction

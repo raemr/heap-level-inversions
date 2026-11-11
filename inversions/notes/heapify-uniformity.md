@@ -39,7 +39,7 @@ fiber size, and compares the induced cross-level inversion distribution with
 the independent frontier counting recurrence:
 
 ```sh
-python3 -m inversions.heapify_uniformity > results/heapify-uniformity.json
+python3 -m inversions.heapify_uniformity > inversions/results/heapify-uniformity.json
 ```
 
 This supplies a concrete interpretation: I measures residual disagreement

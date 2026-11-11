@@ -239,7 +239,7 @@ No claim is made that such forms are impossible.
 Reproduce the new finite formulas and independent checks:
 
 ```sh
-python3 -m repair.closed_forms --verify > results/closed-forms.json
+python3 -m repair.closed_forms --verify > repair/results/closed-forms.json
 ```
 
 Checks cover every vertex/rank threshold in every heap through n=8, weighted

@@ -55,8 +55,8 @@ proved estimates are the basis for the mathematical statements.
 ## Reproduce
 
 ```sh
-python3 -m inversions.concentration --verify --max-height 7 > results/concentration.json
-python3 -m inversions.sample_inversions --verify > results/variance-samples.json
+python3 -m inversions.concentration --verify --max-height 7 > inversions/results/concentration.json
+python3 -m inversions.sample_inversions --verify > inversions/results/variance-samples.json
 ```
 
 The second command uses the fixed default seed 20261104, adds the height to
