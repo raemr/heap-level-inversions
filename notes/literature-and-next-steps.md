@@ -47,6 +47,12 @@ and [positivity for every nonzero real array](signed-positivity.md).
 
 ## Closest reading
 
+- [Panholzer--Seitz (2012)](https://doi.org/10.1007/s00026-012-0164-3)
+  and [Cai et al. (2019)](https://doi.org/10.1017/S0963548318000512):
+  classical *ancestor--descendant* tree inversions under unrestricted labels;
+  see the [direct theorem comparison](tree-inversion-comparison.md) explaining
+  why their results do not directly provide our conditional cross-level law.
+
 - Levin, Pudwell, Riehl and Sandberg (2016),
   [Pattern avoidance in k-ary heaps](https://ajc.maths.uq.edu.au/pdf/64/ajc_v64_p120.pdf),
   and [Defant (2019)](https://arxiv.org/html/1905.02309v3): BFS heap permutations.
