@@ -21,7 +21,14 @@ arguments; every claim-bearing note pairs with a script and a `results/*.json`.
   labelled so in the JSON.
 - The PDF in `paper/` is committed and must be rebuilt with `paper/build.sh`
   whenever the tex changes. The build must be warning-free.
-- Do not commit unless asked. Scratch work goes in the session scratchpad.
+- **Research record policy (owner instruction, 2026-11-10):** Findings,
+  reproducible calculations, conjectures, failed approaches, limitations, and
+  open proof obligations that are communicated as project progress must be
+  recorded in the appropriate GitHub track, with code/data where applicable.
+  Do not leave claim-bearing conclusions only in chat. Clearly label the
+  evidence level; do not promote numerical evidence to a theorem.
+  The owner has explicitly authorized recording research results in GitHub.
+  Scratch work with no defensible result can remain in the session scratchpad.
 
 ## Review standard (set by the owner, 2026-11-04)
 
