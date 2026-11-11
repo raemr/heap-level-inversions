@@ -1,0 +1,45 @@
+{
+  "status": "exact finite checks; no improved full sorter",
+  "seed": 378130107148,
+  "weighted_extension_cases": 512,
+  "max_staircase_probes": 31,
+  "decorated_rank_queries": 2550,
+  "common_erasure_histogram_cases": 630,
+  "coordinate_span_checks": 15,
+  "diagonal_degree_budget_cases": 32,
+  "tensor_sort_additivity_counterexample": true,
+  "perfect_pair_capacity_checks": 36,
+  "square_MM_chunk_exponent": "21/8",
+  "dense_prefix_channel_volumes": [
+    {
+      "n": 2,
+      "word_length": 8,
+      "channel_entries": 16
+    },
+    {
+      "n": 4,
+      "word_length": 32,
+      "channel_entries": 128
+    },
+    {
+      "n": 8,
+      "word_length": 128,
+      "channel_entries": 1024
+    },
+    {
+      "n": 16,
+      "word_length": 512,
+      "channel_entries": 8192
+    },
+    {
+      "n": 32,
+      "word_length": 2048,
+      "channel_entries": 65536
+    },
+    {
+      "n": 64,
+      "word_length": 8192,
+      "channel_entries": 524288
+    }
+  ]
+}

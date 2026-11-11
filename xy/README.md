@@ -22,6 +22,8 @@ assumption of arbitrary real-to-word conversion.
 
 | Question | Status | Argument |
 |---|---|---|
+| Can methods from drop #378/#130/#107/#148 remove global work? | Weighted multilinear rank interface and precise transfer limits; no faster sorter | [Iterative transfer tests](notes/drop-methods-transfer.md) |
+| Does OpenAI #138 alias extraction give full sorting? | Integer exclusion primitive transfers; all-target explicit alias lists need at least N²/P−N records. No sorting improvement | [Transfer proof and obstruction](notes/subset-sum-transfer.md) |
 | Does heap symmetry improve selection? | Closed negative for the tested abstract best-first work; classical O(n+k) selection baseline | [Selection](notes/xy-investigation.md) |
 | Can rank predictions repair the full order? | Restricted certificates; an explicit counterexample to the claimed general quadratic preprint | [Rank certificates](notes/sumset-rank-certificates.md) |
 | How accurate is the random-input predictor? | Distributional bounds for iid axes, not an algorithmic lower bound | [Projection](notes/sumset-projection.md) |
@@ -53,6 +55,8 @@ python3 -m xy.verify --verify
 Individual commands:
 
 ```sh
+python3 -m xy.drop_method_checks --verify
+python3 -m xy.subset_sum_transfer --verify
 python3 -m xy.xy_selection --verify
 python3 -m xy.sumset_ranks --verify
 python3 -m xy.sumset_projection --verify
