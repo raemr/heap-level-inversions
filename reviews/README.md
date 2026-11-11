@@ -8,6 +8,7 @@ Author self-reviews never count as external or independent proof review.
 | Review | Scope | Type |
 |---|---|---|
 | [Repository migration](migration-self-review.md) | Track layout, verification and provenance | Author self-review |
+| [Pass 16: main 76067b6..6a368c4 and the imported repair proofs](2026-11-11-pass-16-6a368c4.md) | Repair exponential-moment theorem and CLT (proved, independently reviewed); manuscript prior-art paragraph; mean-constant conjecture; xy transfer notes; consolidation | Independent review (standing reviewer), tag `review/pass-16-6a368c4` |
 
 Prior X+Y author self-reviews (imported from the original local investigation;
 local source hashes are not upstream GitHub commits):
