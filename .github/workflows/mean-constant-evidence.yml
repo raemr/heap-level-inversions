@@ -1,0 +1,35 @@
+name: Recompute finite mean residual evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mean_constant_probe.py"
+      - "results/logarithmic-mean.json"
+      - "results/mean-certified.json"
+      - "results/mean-correction.json"
+      - ".github/workflows/mean-constant-evidence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recompute:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Verify and regenerate residual evidence
+        run: python3 mean_constant_probe.py --verify --json > results/mean-constant-probe.json
+      - name: Commit reproducible evidence, if changed
+        run: |
+          if ! git diff --quiet -- results/mean-constant-probe.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add results/mean-constant-probe.json
+            git commit -m "heap: regenerate finite-height mean residual enclosures"
+            git push origin HEAD:main
+          else
+            echo "Residual evidence unchanged."
+          fi
