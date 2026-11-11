@@ -30,9 +30,9 @@ The \(h=14\) enclosure is approximately \([-0.144389,-0.144349]\); therefore the
 
 **Reproduce:** Run
 
-\`\`\`sh
+```sh
 python3 mean_constant_probe.py --verify --json
-\`\`\`
+```
 
 from repository root. The companion [results JSON](../results/mean-constant-probe.json) is produced by this script. The script uses rational summation bounds for \(\log_2 n\); its decimal lower and upper endpoints are rounded *outward*, so each listed finite-height interval is an enclosure (not a confidence interval). Inputs:
 [exact finite means](../results/logarithmic-mean.json),
