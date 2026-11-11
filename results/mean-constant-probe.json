@@ -1,0 +1,90 @@
+{
+  "status": "certified finite-height enclosures; convergence conjectural",
+  "definition": "E[I_h] - c*n^2 + beta*n - kappa*log_2(n)",
+  "source_files": [
+    "results/logarithmic-mean.json",
+    "results/mean-certified.json",
+    "results/mean-correction.json"
+  ],
+  "logarithm_bounds": "exact rational Taylor and artanh bounds",
+  "rows": [
+    {
+      "h": 2,
+      "n": 7,
+      "residual_lower_outward": "-0.056639818",
+      "residual_upper_outward": "-0.056639810"
+    },
+    {
+      "h": 3,
+      "n": 15,
+      "residual_lower_outward": "-0.095002294",
+      "residual_upper_outward": "-0.095002276"
+    },
+    {
+      "h": 4,
+      "n": 31,
+      "residual_lower_outward": "-0.116589076",
+      "residual_upper_outward": "-0.116589040"
+    },
+    {
+      "h": 5,
+      "n": 63,
+      "residual_lower_outward": "-0.128841867",
+      "residual_upper_outward": "-0.128841795"
+    },
+    {
+      "h": 6,
+      "n": 127,
+      "residual_lower_outward": "-0.135771610",
+      "residual_upper_outward": "-0.135771465"
+    },
+    {
+      "h": 7,
+      "n": 255,
+      "residual_lower_outward": "-0.139659910",
+      "residual_upper_outward": "-0.139659620"
+    },
+    {
+      "h": 8,
+      "n": 511,
+      "residual_lower_outward": "-0.141822246",
+      "residual_upper_outward": "-0.141821666"
+    },
+    {
+      "h": 9,
+      "n": 1023,
+      "residual_lower_outward": "-0.143014529",
+      "residual_upper_outward": "-0.143013368"
+    },
+    {
+      "h": 10,
+      "n": 2047,
+      "residual_lower_outward": "-0.143667090",
+      "residual_upper_outward": "-0.143664765"
+    },
+    {
+      "h": 11,
+      "n": 4095,
+      "residual_lower_outward": "-0.144022394",
+      "residual_upper_outward": "-0.144017727"
+    },
+    {
+      "h": 12,
+      "n": 8191,
+      "residual_lower_outward": "-0.144215947",
+      "residual_upper_outward": "-0.144206544"
+    },
+    {
+      "h": 13,
+      "n": 16383,
+      "residual_lower_outward": "-0.144323454",
+      "residual_upper_outward": "-0.144304377"
+    },
+    {
+      "h": 14,
+      "n": 32767,
+      "residual_lower_outward": "-0.144388425",
+      "residual_upper_outward": "-0.144349183"
+    }
+  ]
+}
