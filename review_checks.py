@@ -1924,6 +1924,85 @@ def loh_exp_moment_growth(samples=1500, seed=11):
     return out
 
 
+def loh_tilt_constants(M=100000, T=0.5, terms=48):
+    """Pass 16: independent float recomputation of the two limiting constants in
+    repair/notes/repair-exponential-moment.md, r (signed deficit rate of
+    A_53 - A_35 under the tilted law Q) and d (relative-entropy rate), from the
+    note's definitions only: my own hypoexponential CDFs, my own hazard ODE on a
+    uniform grid with exact-exponential steps, my own quantiles of the mixture G.
+    The certificate claims r > 0.0002854, d < 0.0001790; a float solve is
+    expected to land a few units of 1e-7 inside those bounds, not to certify
+    them. The assertion is loose on purpose."""
+    import math
+    lam = [2**(s+1)-1 for s in range(terms)]
+    win = {3: (0.015748, 0.031749, 0.6), 5: (0.064539, 0.133531, 1.5)}
+    coef = {}
+    for s in range(7):
+        row = []
+        for l in range(s, terms):
+            c = 1.0
+            for k in range(s, terms):
+                if k != l:
+                    c *= lam[k]/(lam[k]-lam[l])
+            row.append((c, lam[l]))
+        coef[s] = row
+
+    def F(s, t):
+        return 1-sum(c*math.exp(-r*t) for c, r in coef[s])
+
+    def Pwin(s, v):
+        a, b, _ = win[s]
+        return 0.0 if v >= b else math.exp(-lam[s]*max(a-v, 0))-math.exp(-lam[s]*(b-v))
+
+    def Z(s, v):
+        return 1+(win[s][2]-1)*Pwin(s, v)
+
+    def hazard(s, t):
+        if s not in win:
+            return lam[s]
+        a, b, rho = win[s]
+        return lam[s]*(rho if a <= t < b else 1.0)/Z(s, t)
+    dt = T/M
+    H = {6: [F(6, i*dt) for i in range(M+1)]}
+    for s in range(5, -1, -1):
+        y = [0.0]*(M+1)
+        for i in range(M):
+            b = hazard(s, (i+0.5)*dt)
+            P = 0.5*(H[s+1][i]+H[s+1][i+1])
+            y[i+1] = P+(y[i]-P)*math.exp(-b*dt)
+        H[s] = y
+    p = [2.0**-(s+1) for s in range(6)]
+    G = [1-math.exp(-i*dt)+sum(p[s]*(H[s][i]-F(s, i*dt)) for s in range(6)) for i in range(M+1)]
+    assert all(G[i] < G[i+1] for i in range(M)), 'G must be strictly increasing'
+
+    def quantile(q):
+        j = next(j for j in range(1, M+1) if G[j] >= q)
+        return ((j-1)+(q-G[j-1])/(G[j]-G[j-1]))*dt
+    tq = {k: quantile(2.0**-k) for k in (3, 4, 5, 6)}
+
+    def Hs(s, t):
+        x = t/dt
+        j = int(x)
+        return H[s][j]+(x-j)*(H[s][j+1]-H[s][j])
+    r = (Hs(5, tq[3])-Hs(5, tq[4]))/64-(Hs(3, tq[5])-Hs(3, tq[6]))/16
+
+    def kl(s, v):
+        rho = win[s][2]
+        P = Pwin(s, v)
+        z = 1+(rho-1)*P
+        return rho*P*math.log(rho)/z-math.log(z)
+    d3 = sum(kl(3, (i+0.5)*dt)*(H[4][i+1]-H[4][i]) for i in range(M))/16
+    d5 = sum(kl(5, (i+0.5)*dt)*(F(6, (i+1)*dt)-F(6, i*dt)) for i in range(M))/64
+    d = d3+d5
+    gain = math.log(2)*r-d
+    # the certificate's quantile brackets and bounds, reproduced loosely
+    for k, (lo, hi) in {3: (0.13509, 0.13512), 4: (0.06612, 0.06615), 5: (0.03251, 0.03254), 6: (0.01578, 0.01581)}.items():
+        assert lo-2e-5 < tq[k] < hi+2e-5, (k, tq[k])
+    assert 0.0002854 < r < 0.00030 and 0.000175 < d < 0.0001790 and gain > 1.8e-5, (r, d, gain)
+    return {'r': round(r, 8), 'd': round(d, 8), 'd3': round(d3, 8), 'd5': round(d5, 8),
+            'ln2_r_minus_d': round(gain, 8), 'quantiles': {k: round(v, 6) for k, v in tq.items()}}
+
+
 def verify():
     seven = brute_force_seven()
     assert seven['cross_level_polynomial'] == [48, 24, 8]
@@ -1972,6 +2051,7 @@ def verify():
     gap = loh_planner_gap_example()
     charac = loh_excess_characterization_check()
     expm = loh_exp_moment_growth()
+    tilt = loh_tilt_constants()
     assert charac['agree'] >= 250
     rank_two = rank_two_reduction_checks()
     bounded = bounded_relation_checks()
@@ -1979,7 +2059,7 @@ def verify():
     transforms['block_certificates'] = block_certificate_checks()
     transforms['gap_aggregation'] = gap_aggregation_checks()
     return {'order_transformations': transforms, 'bounded_relations': bounded, 'rank_two_reduction': rank_two, 'unordered_drift': unordered, 'loh_localization': lemmas, 'loh_exact_finite': {h: {k: str(v) for k, v in d.items()} for h, d in finite.items()},
-            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'xy_gap_word': gapword, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac, 'loh_exp_moment_growth': expm,
+            'loh_stopped_profiles': sens, 'loh_uniform_error_bounds': bounds, 'xy_drift_discovery': drift, 'loh_eta_tail': eta_tail, 'xy_unordered_orbit': orbit, 'xy_gap_word': gapword, 'loh_planner_gap_example': gap, 'loh_excess_characterization': charac, 'loh_exp_moment_growth': expm, 'loh_tilt_constants': tilt,
             'loh_sign_proof': sign, 'monotone_gap_lemmas': mono, 'loh_dst_tau': {'tau_2': '1/32', 'tau_3': '4633925/33554432'}, 'loh_transport': loh, 'loh_down_movers': movers, 'loh_fifteen': fifteen,
 'seven_node': seven, 'q_hook_quotient': hook,
             'mundhra_slack': mundhra, 'linear_bucket_exact': buckets,
