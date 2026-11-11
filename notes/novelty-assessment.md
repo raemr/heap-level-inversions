@@ -1,5 +1,16 @@
 # Novelty assessment: what the contribution could actually be
 
+**November 10, 2026 literature update.** The two classical tree-inversion
+papers that must be cited are Panholzer--Seitz (2012) and Cai et al. (2019).
+Their observable counts reversed ancestor--descendant pairs under unrestricted
+labels; it vanishes identically on every valid min-heap. Our observable instead
+counts cross-depth incomparable-pair reversals under uniformly chosen valid
+heap labels. Cai et al.'s complete $b$-ary theorem concerns a different
+$n$-scale, non-Gaussian statistic. See the [explicit definitions, theorem,
+conditioning, and seven-node comparison](tree-inversion-comparison.md).
+The different model rules out direct subsumption by those two theorems,
+**not** possible prior results elsewhere. The BMC caveat below still applies.
+
 Assessment as of 2026-11-04: this is a candidate **small probabilistic-combinatorics
 contribution**, not a new heap data structure, symmetry theory, or selection
 algorithm. The additive Gaussian step is now explicitly covered by an existing
