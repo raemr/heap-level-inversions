@@ -35,8 +35,12 @@ they do not replace the proofs. Historical samples are only diagnostics.
    now proved; an n^(-1/2) rate remains open. Skewness observations alone do
    not imply a Kolmogorov-distance bound.
 4. Determine whether the bounded remainder after subtracting the logarithmic
-   mean term converges to a constant. The remainder before subtracting that
-   logarithm diverges. Do not conflate those two statements.
+   mean term converges to a constant. [Certified finite-height residuals and
+   an exact cutoff-limit equivalence](mean-constant-conjecture.md) support a
+   numerical conjecture near -0.1444 but do not prove convergence. The
+   remainder before subtracting the logarithm diverges; do not conflate
+   those two statements. The proof target is convergence of
+   4^K(c-c_KK)-(kappa/8)K, not just boundedness.
 5. Investigate incomplete last levels and their fill fraction, or unbounded
    and h-dependent weight arrays. The current theorem covers perfect binary
    shapes and fixed bounded arrays only.
