@@ -1,0 +1,8 @@
+{
+  "executed_repairs": 644,
+  "exhaustive_depth_words_through_n": 15,
+  "exact_optimality_through_n": 15,
+  "random_heaps_through_n": 8191,
+  "seed": 78392,
+  "status": "finite correctness checks; asymptotic claims rely on the proof"
+}

@@ -1,41 +1,32 @@
-name: Rebuild manuscript PDF
-
+name: Build manuscripts
 on:
+  pull_request:
   push:
     branches: [main]
-    paths:
-      - "paper/heap-inversions.tex"
-      - ".github/workflows/rebuild-manuscript.yml"
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  rebuild:
+  papers:
+    name: verify-papers
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install TeX and PDF utilities
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended poppler-utils
-      - name: Build manuscript
-        run: sh paper/build.sh
-      - name: Confirm both new references appear in PDF
-        run: |
-          test -s paper/heap-inversions.pdf
-          pdftotext paper/heap-inversions.pdf - | grep -i 'Panholzer'
-          pdftotext paper/heap-inversions.pdf - | grep -i 'Holmgren'
-      - name: Commit rebuilt PDF, if changed
-        run: |
-          if ! git diff --quiet -- paper/heap-inversions.pdf; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add paper/heap-inversions.pdf
-            git commit -m "Rebuild manuscript PDF with tree-inversion citations"
-            git push origin HEAD:main
-          else
-            echo "Manuscript PDF unchanged."
-          fi
+      - run: python3 verify.py --track papers
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manuscripts-and-build-logs
+          path: |
+            inversions/paper/*.pdf
+            repair/paper/*.pdf
+            .verify-logs/
+          include-hidden-files: true

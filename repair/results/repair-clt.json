@@ -1,0 +1,159 @@
+{
+  "a1": {
+    "a1_lower_integer": 432405,
+    "a1_upper_integer": 442660,
+    "path_cutoff": 12,
+    "scale": 1000000,
+    "status": "certified coefficient enclosure, not a variance enclosure"
+  },
+  "direct_seven_node_heaps": 80,
+  "dyadic_sensitivity_identity_checked_through_L": 12,
+  "exact_moments": [
+    {
+      "heap_count": 2,
+      "height": 1,
+      "n": 3,
+      "peak_profiles": 1,
+      "tails": [
+        {
+          "K": 0,
+          "mean": "0",
+          "proved_variance_upper_bound": 4,
+          "variance": "0",
+          "variance_over_n": "0"
+        }
+      ]
+    },
+    {
+      "heap_count": 80,
+      "height": 2,
+      "n": 7,
+      "peak_profiles": 2,
+      "tails": [
+        {
+          "K": 0,
+          "mean": "2/5",
+          "proved_variance_upper_bound": 24,
+          "variance": "6/25",
+          "variance_over_n": "6/175"
+        },
+        {
+          "K": 1,
+          "mean": "0",
+          "proved_variance_upper_bound": 4,
+          "variance": "0",
+          "variance_over_n": "0"
+        }
+      ]
+    },
+    {
+      "heap_count": 21964800,
+      "height": 3,
+      "n": 15,
+      "peak_profiles": 4,
+      "tails": [
+        {
+          "K": 0,
+          "mean": "219/143",
+          "proved_variance_upper_bound": 84,
+          "variance": "67788/102245",
+          "variance_over_n": "22596/511225"
+        },
+        {
+          "K": 1,
+          "mean": "6/13",
+          "proved_variance_upper_bound": 24,
+          "variance": "42/169",
+          "variance_over_n": "14/845"
+        },
+        {
+          "K": 2,
+          "mean": "0",
+          "proved_variance_upper_bound": 4,
+          "variance": "0",
+          "variance_over_n": "0"
+        }
+      ]
+    },
+    {
+      "heap_count": 74836825861835980800000,
+      "height": 4,
+      "n": 31,
+      "peak_profiles": 13,
+      "tails": [
+        {
+          "K": 0,
+          "mean": "685434239/168043980",
+          "proved_variance_upper_bound": 232,
+          "variance": "158696898281967983/103542190452214800",
+          "variance_over_n": "158696898281967983/3209807904018658800"
+        },
+        {
+          "K": 1,
+          "mean": "29321/16965",
+          "proved_variance_upper_bound": 84,
+          "variance": "212416064/287811225",
+          "variance_over_n": "212416064/8922147975"
+        },
+        {
+          "K": 2,
+          "mean": "14/29",
+          "proved_variance_upper_bound": 24,
+          "variance": "210/841",
+          "variance_over_n": "210/26071"
+        },
+        {
+          "K": 3,
+          "mean": "0",
+          "proved_variance_upper_bound": 4,
+          "variance": "0",
+          "variance_over_n": "0"
+        }
+      ]
+    },
+    {
+      "heap_count": 2606654998899867556195703676289609067340669424836280320000000000,
+      "height": 5,
+      "n": 63,
+      "peak_profiles": 67,
+      "tails": [
+        {
+          "K": 0,
+          "mean": "636070132853098293331/67487111222012857760",
+          "proved_variance_upper_bound": 564,
+          "variance": "13487422009249354059662928224892360737827823/4085395632439823418099807442493507019187200",
+          "variance_over_n": "13487422009249354059662928224892360737827823/257379924843708875340287868877090942208793600"
+        },
+        {
+          "K": 1,
+          "mean": "40576183952/8933635745",
+          "proved_variance_upper_bound": 232,
+          "variance": "79387572281433679994307/45651232841123455274300",
+          "variance_over_n": "26462524093811226664769/958675889663592560760300"
+        },
+        {
+          "K": 2,
+          "mean": "3570597/1983049",
+          "proved_variance_upper_bound": 84,
+          "variance": "3001959287760/3932483336401",
+          "variance_over_n": "1000653095920/82582150064421"
+        },
+        {
+          "K": 3,
+          "mean": "30/61",
+          "proved_variance_upper_bound": 24,
+          "variance": "930/3721",
+          "variance_over_n": "310/78141"
+        },
+        {
+          "K": 4,
+          "mean": "0",
+          "proved_variance_upper_bound": 4,
+          "variance": "0",
+          "variance_over_n": "0"
+        }
+      ]
+    }
+  ],
+  "status": "exact finite diagnostics; asymptotic proof in notes/repair-clt.md"
+}

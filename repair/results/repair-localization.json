@@ -1,0 +1,15 @@
+{
+  "balanced_matrix_localization_checks": 400,
+  "stopped_profile_deletion_checks": 252105,
+  "DST_truncations": {
+    "2": {
+      "tau_exact": "1/32",
+      "terminal_states": 10
+    },
+    "3": {
+      "tau_exact": "4633925/33554432",
+      "terminal_states": 266
+    }
+  },
+  "status": "exact finite checks, not a numerical certificate for the infinite constant"
+}

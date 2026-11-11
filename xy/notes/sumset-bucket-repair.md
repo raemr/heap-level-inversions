@@ -134,5 +134,5 @@ no priority or novelty claim is made for this specialization.
 
 The [comparison-only continuation](sumset-comparison-buckets.md) gives an
 explicit threshold-classification cost and identifies the two remaining
-batching/repair questions. See the [research map](../../notes/research-map.md) for how
+batching/repair questions. See the [research map](../../inversions/notes/research-map.md) for how
 this direction fits the heap and rank-prediction tracks.

@@ -13,7 +13,7 @@ from fractions import Fraction
 from itertools import permutations
 from math import sqrt
 
-from heap_level_inversions import distribution, perfect_mean_by_pairs
+from inversions.heap_level_inversions import distribution, perfect_mean_by_pairs
 
 C_MIDPOINT = Fraction("0.0275450710344168816415129528058277138757406140593921656")
 BETA_MIDPOINT = (Fraction("0.194728829890971617")+Fraction("0.194728831022249200"))/2

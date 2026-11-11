@@ -1,0 +1,75 @@
+{
+  "status": "exact finite data; no asymptotic optimality claim",
+  "heights": [
+    {
+      "height": 1,
+      "n": 3,
+      "transport_matrices": 1,
+      "peak_states": 1,
+      "E_S": "0",
+      "E_D": "0",
+      "E_R": "0",
+      "E_R_minus_S": "0",
+      "gap_distribution": {
+        "0": "1"
+      },
+      "counterexample": null
+    },
+    {
+      "height": 2,
+      "n": 7,
+      "transport_matrices": 2,
+      "peak_states": 2,
+      "E_S": "2/5",
+      "E_D": "2/5",
+      "E_R": "2/5",
+      "E_R_minus_S": "0",
+      "gap_distribution": {
+        "0": "1"
+      },
+      "counterexample": null
+    },
+    {
+      "height": 3,
+      "n": 15,
+      "transport_matrices": 7,
+      "peak_states": 7,
+      "E_S": "659/429",
+      "E_D": "219/143",
+      "E_R": "659/429",
+      "E_R_minus_S": "0",
+      "gap_distribution": {
+        "0": "1"
+      },
+      "counterexample": null
+    },
+    {
+      "height": 4,
+      "n": 31,
+      "transport_matrices": 155,
+      "peak_states": 155,
+      "E_S": "6248104069/1512395820",
+      "E_D": "685434239/168043980",
+      "E_R": "6248104069/1512395820",
+      "E_R_minus_S": "0",
+      "gap_distribution": {
+        "0": "1"
+      },
+      "counterexample": null
+    },
+    {
+      "height": 5,
+      "n": 63,
+      "transport_matrices": 33838,
+      "peak_states": 35851,
+      "E_S": "1676168392714721931450732557/174392586840093308276990400",
+      "E_D": "636070132853098293331/67487111222012857760",
+      "E_R": "1676168392714721931450732557/174392586840093308276990400",
+      "E_R_minus_S": "0",
+      "gap_distribution": {
+        "0": "1"
+      },
+      "counterexample": null
+    }
+  ]
+}

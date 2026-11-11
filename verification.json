@@ -1,0 +1,1067 @@
+{
+  "default": [
+    "protocol",
+    "inversions",
+    "repair",
+    "xy",
+    "review",
+    "artifacts"
+  ],
+  "tracks": {
+    "protocol": [
+      [
+        "python3",
+        "tools/check_protocol.py"
+      ]
+    ],
+    "inversions": [
+      [
+        "python3",
+        "-m",
+        "inversions.heap_level_inversions",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.heapify_uniformity"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.limit_constant",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.perfect_ary",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.rank_swaps",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.sharp_variance",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.concentration",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.sample_inversions",
+        "--verify",
+        "--heights",
+        "7",
+        "--trials",
+        "2"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.mean_products",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.mean_correction",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.logarithmic_mean",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.mean_constant_probe",
+        "--verify",
+        "--json"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.kappa_product",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.inversion_conventions"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.covariance_races",
+        "--verify",
+        "--nodes",
+        "5",
+        "7",
+        "15",
+        "31"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.variance_limit",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.variance_certificate",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.finite_size_variance",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.weighted_inversions",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.variance_residual",
+        "--verify",
+        "--heights",
+        "2",
+        "3"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.mixed_covariance",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.finite_variance_orbits",
+        "--verify",
+        "--heights",
+        "3"
+      ]
+    ],
+    "repair": [
+      [
+        "python3",
+        "-m",
+        "repair.closed_forms",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.compact_mean",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.downward_expansion",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.linear_repair",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.maximum_inversions",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.repair_certificate",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.repair_clt",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.repair_exponential_moment",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.repair_localization",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.repair_optimality",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.transport_sign",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "repair.arbitrary_swaps",
+        "--max-height",
+        "3",
+        "--output",
+        "{tmp}/arbitrary-swaps.json"
+      ]
+    ],
+    "xy": [
+      [
+        "python3",
+        "-m",
+        "xy.bounded_relations",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_adaptive_runs",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_block_certificates",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_buckets",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_drift_discovery",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_gap_aggregation",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_lattice",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_merge_frontier",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_merge_obstructions",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_monotone_gaps",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_one_progression",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_order_transforms",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_partition",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_progression_cover",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_progression_stability",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_projection",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_quadratic_axis",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_rank_two",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_rank_two_discovery",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_ranks",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_repair",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_runs",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.sumset_unordered_drift",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.xy_selection",
+        "--verify"
+      ]
+    ],
+    "review": [
+      [
+        "python3",
+        "-c",
+        "import json, review_checks; print(json.dumps(review_checks.verify()))"
+      ]
+    ],
+    "artifacts": [
+      [
+        "python3",
+        "validate_artifacts.py"
+      ]
+    ],
+    "papers": [
+      [
+        "sh",
+        "tools/check_paper.sh",
+        "inversions/paper"
+      ]
+    ]
+  },
+  "script_inventory": {
+    "inversions/concentration.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.concentration",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/covariance_races.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.covariance_races",
+        "--verify",
+        "--nodes",
+        "5",
+        "7",
+        "15",
+        "31"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/finite_size_variance.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.finite_size_variance",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/finite_variance_orbits.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.finite_variance_orbits",
+        "--verify",
+        "--heights",
+        "3"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/heap_level_inversions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.heap_level_inversions",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/heapify_uniformity.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.heapify_uniformity"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/inversion_conventions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.inversion_conventions"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/kappa_product.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.kappa_product",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/limit_constant.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.limit_constant",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/logarithmic_mean.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.logarithmic_mean",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_constant_probe.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_constant_probe",
+        "--verify",
+        "--json"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_correction.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_correction",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_products.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_products",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mixed_covariance.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mixed_covariance",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/perfect_ary.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.perfect_ary",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/rank_swaps.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.rank_swaps",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/sample_inversions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.sample_inversions",
+        "--verify",
+        "--heights",
+        "7",
+        "--trials",
+        "2"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/sharp_variance.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.sharp_variance",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/variance_certificate.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.variance_certificate",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/variance_limit.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.variance_limit",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/variance_residual.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.variance_residual",
+        "--verify",
+        "--heights",
+        "2",
+        "3"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/weighted_inversions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.weighted_inversions",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/arbitrary_swaps.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.arbitrary_swaps",
+        "--max-height",
+        "3",
+        "--output",
+        "{tmp}/arbitrary-swaps.json"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/closed_forms.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.closed_forms",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/compact_mean.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.compact_mean",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/downward_expansion.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.downward_expansion",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/linear_repair.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.linear_repair",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/maximum_inversions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.maximum_inversions",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/repair_certificate.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_certificate",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/repair_clt.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_clt",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/repair_exponential_moment.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_exponential_moment",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/repair_limit.py": {
+      "kind": "optional",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_limit",
+        "--verify"
+      ],
+      "reason": "Historical numerical LP exploration requires NumPy/SciPy; not standard-library proof evidence."
+    },
+    "repair/repair_localization.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_localization",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/repair_optimality.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_optimality",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "repair/transport_sign.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "repair.transport_sign",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/benchmark_xy.py": {
+      "kind": "optional",
+      "command": [
+        "python3",
+        "-m",
+        "xy.benchmark_xy",
+        "--verify"
+      ],
+      "reason": "Timing experiment; correctness algorithms are checked in routine xy_selection."
+    },
+    "xy/bounded_relations.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.bounded_relations",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_adaptive_runs.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_adaptive_runs",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_block_certificates.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_block_certificates",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_buckets.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_buckets",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_drift_discovery.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_drift_discovery",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_gap_aggregation.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_gap_aggregation",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_lattice.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_lattice",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_merge_frontier.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_merge_frontier",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_merge_obstructions.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_merge_obstructions",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_monotone_gaps.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_monotone_gaps",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_one_progression.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_one_progression",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_order_transforms.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_order_transforms",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_partition.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_partition",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_progression_cover.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_progression_cover",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_progression_stability.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_progression_stability",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_projection.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_projection",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_quadratic_axis.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_quadratic_axis",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_rank_two.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_rank_two",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_rank_two_discovery.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_rank_two_discovery",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_ranks.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_ranks",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_repair.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_repair",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_runs.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_runs",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/sumset_unordered_drift.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.sumset_unordered_drift",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/verify.py": {
+      "kind": "runner",
+      "command": [
+        "python3",
+        "-m",
+        "xy.verify",
+        "--verify"
+      ],
+      "reason": "Convenience runner; individual modules registered above."
+    },
+    "xy/xy_selection.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.xy_selection",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    }
+  },
+  "manuscripts": {
+    "inversions/paper/heap-inversions.tex": [
+      "sh",
+      "tools/check_paper.sh",
+      "inversions/paper"
+    ]
+  },
+  "optional_experiments": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "repair.repair_exponential_moment",
+        "--verify",
+        "--fine"
+      ],
+      "reason": "Additional precision; required when changing the moment certificate."
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "repair.arbitrary_swaps",
+        "--max-height",
+        "5",
+        "--output",
+        "repair/results/arbitrary-swaps.json"
+      ],
+      "reason": "Full artifact regeneration; height-5 optimum independently checked by routine repair_optimality."
+    }
+  ]
+}
