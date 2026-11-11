@@ -17,6 +17,8 @@ density certificate above remains an independent check.
 Thus the remainder after the quadratic and linear terms diverges. This note
 proves a bounded residual after also subtracting the logarithm; it does **not**
 yet prove that this final bounded residual converges to a constant.
+The [finite-height constant-term evidence and exact cutoff-limit equivalence](mean-constant-conjecture.md)
+record the conjecture near -0.1444 without upgrading it to a theorem.
 For arbitrary fixed bounded height weights, the same estimates improve the
 mean remainder from O(B h^2) to O(B h). A single logarithmic coefficient is
 not asserted for every array, whose weights need not stabilize with height.
