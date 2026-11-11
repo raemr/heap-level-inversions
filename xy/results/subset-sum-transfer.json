@@ -1,0 +1,269 @@
+{
+  "status": "exact finite checks; proofs are in the note",
+  "seed": 13820261110,
+  "alias_and_carry_cases": 7580,
+  "target_queries": 88086,
+  "isolated_source_style_cases": 10,
+  "noninteger_rejections": 2,
+  "family_operation_counts": [
+    {
+      "n": 2,
+      "P": 1,
+      "aliases": 12,
+      "row_queries": 8,
+      "binary_comparisons": 34
+    },
+    {
+      "n": 2,
+      "P": 2,
+      "aliases": 4,
+      "row_queries": 8,
+      "binary_comparisons": 32
+    },
+    {
+      "n": 2,
+      "P": 3,
+      "aliases": 2,
+      "row_queries": 8,
+      "binary_comparisons": 26
+    },
+    {
+      "n": 2,
+      "P": 4,
+      "aliases": 0,
+      "row_queries": 8,
+      "binary_comparisons": 20
+    },
+    {
+      "n": 2,
+      "P": 5,
+      "aliases": 0,
+      "row_queries": 8,
+      "binary_comparisons": 20
+    },
+    {
+      "n": 4,
+      "P": 1,
+      "aliases": 240,
+      "row_queries": 64,
+      "binary_comparisons": 380
+    },
+    {
+      "n": 4,
+      "P": 2,
+      "aliases": 112,
+      "row_queries": 64,
+      "binary_comparisons": 328
+    },
+    {
+      "n": 4,
+      "P": 3,
+      "aliases": 70,
+      "row_queries": 64,
+      "binary_comparisons": 282
+    },
+    {
+      "n": 4,
+      "P": 4,
+      "aliases": 48,
+      "row_queries": 64,
+      "binary_comparisons": 288
+    },
+    {
+      "n": 4,
+      "P": 5,
+      "aliases": 36,
+      "row_queries": 64,
+      "binary_comparisons": 258
+    },
+    {
+      "n": 4,
+      "P": 15,
+      "aliases": 2,
+      "row_queries": 64,
+      "binary_comparisons": 173
+    },
+    {
+      "n": 4,
+      "P": 16,
+      "aliases": 0,
+      "row_queries": 64,
+      "binary_comparisons": 168
+    },
+    {
+      "n": 4,
+      "P": 17,
+      "aliases": 0,
+      "row_queries": 64,
+      "binary_comparisons": 168
+    },
+    {
+      "n": 8,
+      "P": 1,
+      "aliases": 4032,
+      "row_queries": 512,
+      "binary_comparisons": 4056
+    },
+    {
+      "n": 8,
+      "P": 2,
+      "aliases": 1984,
+      "row_queries": 512,
+      "binary_comparisons": 3568
+    },
+    {
+      "n": 8,
+      "P": 3,
+      "aliases": 1302,
+      "row_queries": 512,
+      "binary_comparisons": 2910
+    },
+    {
+      "n": 8,
+      "P": 8,
+      "aliases": 448,
+      "row_queries": 512,
+      "binary_comparisons": 2688
+    },
+    {
+      "n": 8,
+      "P": 9,
+      "aliases": 392,
+      "row_queries": 512,
+      "binary_comparisons": 2562
+    },
+    {
+      "n": 8,
+      "P": 63,
+      "aliases": 2,
+      "row_queries": 512,
+      "binary_comparisons": 1685
+    },
+    {
+      "n": 8,
+      "P": 64,
+      "aliases": 0,
+      "row_queries": 512,
+      "binary_comparisons": 1680
+    },
+    {
+      "n": 8,
+      "P": 65,
+      "aliases": 0,
+      "row_queries": 512,
+      "binary_comparisons": 1680
+    },
+    {
+      "n": 16,
+      "P": 1,
+      "aliases": 65280,
+      "row_queries": 4096,
+      "binary_comparisons": 40752
+    },
+    {
+      "n": 16,
+      "P": 2,
+      "aliases": 32512,
+      "row_queries": 4096,
+      "binary_comparisons": 36704
+    },
+    {
+      "n": 16,
+      "P": 3,
+      "aliases": 21590,
+      "row_queries": 4096,
+      "binary_comparisons": 28816
+    },
+    {
+      "n": 16,
+      "P": 16,
+      "aliases": 3840,
+      "row_queries": 4096,
+      "binary_comparisons": 25088
+    },
+    {
+      "n": 16,
+      "P": 17,
+      "aliases": 3600,
+      "row_queries": 4096,
+      "binary_comparisons": 24578
+    },
+    {
+      "n": 16,
+      "P": 255,
+      "aliases": 2,
+      "row_queries": 4096,
+      "binary_comparisons": 16933
+    },
+    {
+      "n": 16,
+      "P": 256,
+      "aliases": 0,
+      "row_queries": 4096,
+      "binary_comparisons": 16928
+    },
+    {
+      "n": 16,
+      "P": 257,
+      "aliases": 0,
+      "row_queries": 4096,
+      "binary_comparisons": 16928
+    },
+    {
+      "n": 32,
+      "P": 1,
+      "aliases": 1047552,
+      "row_queries": 32768,
+      "binary_comparisons": 392288
+    },
+    {
+      "n": 32,
+      "P": 2,
+      "aliases": 523264,
+      "row_queries": 32768,
+      "binary_comparisons": 359616
+    },
+    {
+      "n": 32,
+      "P": 3,
+      "aliases": 348502,
+      "row_queries": 32768,
+      "binary_comparisons": 295200
+    },
+    {
+      "n": 32,
+      "P": 32,
+      "aliases": 31744,
+      "row_queries": 32768,
+      "binary_comparisons": 231424
+    },
+    {
+      "n": 32,
+      "P": 33,
+      "aliases": 30752,
+      "row_queries": 32768,
+      "binary_comparisons": 229378
+    },
+    {
+      "n": 32,
+      "P": 1023,
+      "aliases": 2,
+      "row_queries": 32768,
+      "binary_comparisons": 165957
+    },
+    {
+      "n": 32,
+      "P": 1024,
+      "aliases": 0,
+      "row_queries": 32768,
+      "binary_comparisons": 165952
+    },
+    {
+      "n": 32,
+      "P": 1025,
+      "aliases": 0,
+      "row_queries": 32768,
+      "binary_comparisons": 165952
+    }
+  ]
+}

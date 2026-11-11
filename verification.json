@@ -382,6 +382,24 @@
         "-m",
         "xy.xy_selection",
         "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.drop_method_checks",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.subset_sum_transfer",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "xy.subset_sum_transfer_audit",
+        "--verify"
       ]
     ],
     "review": [
@@ -1031,6 +1049,36 @@
         "--verify"
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "xy/drop_method_checks.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.drop_method_checks",
+        "--verify"
+      ],
+      "reason": "Exact reproducible checks for the preserved drop-transfer investigation."
+    },
+    "xy/subset_sum_transfer.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.subset_sum_transfer",
+        "--verify"
+      ],
+      "reason": "Exact reproducible checks for the preserved drop-transfer investigation."
+    },
+    "xy/subset_sum_transfer_audit.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "xy.subset_sum_transfer_audit",
+        "--verify"
+      ],
+      "reason": "Exact reproducible checks for the preserved drop-transfer investigation."
     }
   },
   "manuscripts": {
