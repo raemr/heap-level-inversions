@@ -1,0 +1,41 @@
+name: Rebuild manuscript PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "paper/heap-inversions.tex"
+      - ".github/workflows/rebuild-manuscript.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install TeX and PDF utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended poppler-utils
+      - name: Build manuscript
+        run: sh paper/build.sh
+      - name: Confirm both new references appear in PDF
+        run: |
+          test -s paper/heap-inversions.pdf
+          pdftotext paper/heap-inversions.pdf - | grep -i 'Panholzer'
+          pdftotext paper/heap-inversions.pdf - | grep -i 'Holmgren'
+      - name: Commit rebuilt PDF, if changed
+        run: |
+          if ! git diff --quiet -- paper/heap-inversions.pdf; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add paper/heap-inversions.pdf
+            git commit -m "Rebuild manuscript PDF with tree-inversion citations"
+            git push origin HEAD:main
+          else
+            echo "Manuscript PDF unchanged."
+          fi
