@@ -47,6 +47,11 @@ theorem after an explicit embedding. The heap-specific pair-to-additive
 reduction and refinements are the narrower candidates for a contribution.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
+Numerical checks also suggest that the bounded remainder in the unit-weight
+mean expansion tends to approximately -0.1444. **This is a conjecture, not a
+proved constant term.** See the [finite-height enclosures and exact cutoff-limit
+reduction](notes/mean-constant-conjecture.md).
+
 A bounded-weight extension gives joint Gaussian limits for finitely many
 height-weighted counts. Every nonzero bounded real array has positive limiting
 variance, including signed arrays; the joint limit is nonsingular exactly
@@ -65,6 +70,7 @@ branching investigations, classical connections, and later corrections.
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
+| Mean constant-term evidence and open proof target | [Bounded residual conjecture](notes/mean-constant-conjecture.md) |
 | Single-product form of the logarithmic coefficient | [kappa product](notes/kappa-product.md) |
 | Positivity for signed weights | [Strict positivity](notes/signed-positivity.md) |
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
@@ -108,6 +114,7 @@ python3 sample_inversions.py --verify --heights 7 --trials 2
 python3 mean_products.py --verify
 python3 mean_correction.py --verify
 python3 logarithmic_mean.py --verify
+python3 mean_constant_probe.py --verify --json
 python3 kappa_product.py --verify
 python3 inversion_conventions.py
 python3 covariance_races.py --verify --nodes 5 7 15 31
