@@ -45,7 +45,10 @@ The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
 The additive Gaussian step is covered by an existing bifurcating Markov chain
 theorem after an explicit embedding. The heap-specific pair-to-additive
 reduction and refinements are the narrower candidates for a contribution.
-A sharp finite-size variance expansion and extensions to incomplete trees remain open.
+A sharp finite-size variance expansion remains open. For complete trees with a
+partial last level, E[I]/n^2 is proved to follow a nonconstant periodic function
+F of the fill fraction (between c and about 2.28c); the variance limit and CLT
+there are conjectures ([incomplete trees](notes/incomplete-trees.md)).
 
 Numerical checks also suggest that the bounded remainder in the unit-weight
 mean expansion tends to approximately -0.1444. **This is a conjecture, not a
@@ -87,6 +90,7 @@ branching investigations, classical connections, and later corrections.
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
+| Partial last level: periodic mean, conjectured variance/CLT | [Incomplete trees](notes/incomplete-trees.md) |
 | Exact finite variance data | [Finite-size data](notes/finite-size-variance.md) |
 | Open problems and literature | [Research questions](notes/literature-and-next-steps.md) |
 | Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
@@ -124,6 +128,7 @@ python3 -m inversions.finite_size_variance --verify
 python3 -m inversions.weighted_inversions --verify
 python3 -m inversions.variance_residual --verify --heights 2 3
 python3 -m inversions.mixed_covariance --verify
+python3 -m inversions.incomplete_trees --verify
 python3 validate_artifacts.py
 ```
 
