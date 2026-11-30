@@ -94,6 +94,12 @@
       [
         "python3",
         "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
         "inversions.kappa_product",
         "--verify"
       ],
@@ -528,6 +534,16 @@
         "--verify"
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_constant_limit.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; certified d_K, beta, C_h and numerical checks of the constant-term proof (a few seconds)."
     },
     "inversions/mean_constant_probe.py": {
       "kind": "routine",

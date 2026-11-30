@@ -34,13 +34,13 @@ they do not replace the proofs. Historical samples are only diagnostics.
 3. Improve the [quantitative Gaussian rate](quantitative-clt.md). A rate is
    now proved; an n^(-1/2) rate remains open. Skewness observations alone do
    not imply a Kolmogorov-distance bound.
-4. Determine whether the bounded remainder after subtracting the logarithmic
-   mean term converges to a constant. [Certified finite-height residuals and
-   an exact cutoff-limit equivalence](mean-constant-conjecture.md) support a
-   numerical conjecture near -0.1444 but do not prove convergence. The
-   remainder before subtracting the logarithm diverges; do not conflate
-   those two statements. The proof target is convergence of
-   4^K(c-c_KK)-(kappa/8)K, not just boundedness.
+4. Certify the mean constant term. Convergence of the remainder after
+   subtracting the logarithmic term is now proved (author proof, awaiting
+   review) in the [constant-term note](mean-constant-conjecture.md), with
+   C~-0.14443069650012810561 as numerical evidence. Open: an explicit bound
+   on |d_K-d| (which would certify C) and the observed rate
+   d_K-d~((integral rho^2)/28)K2^-K. The remainder before subtracting the
+   logarithm diverges; do not conflate those two statements.
 5. Investigate incomplete last levels and their fill fraction, or unbounded
    and h-dependent weight arrays. The current theorem covers perfect binary
    shapes and fixed bounded arrays only.

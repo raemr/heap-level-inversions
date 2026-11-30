@@ -47,10 +47,12 @@ theorem after an explicit embedding. The heap-specific pair-to-additive
 reduction and refinements are the narrower candidates for a contribution.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
 
-Numerical checks also suggest that the bounded remainder in the unit-weight
-mean expansion tends to approximately -0.1444. **This is a conjecture, not a
-proved constant term.** See the [finite-height enclosures and exact cutoff-limit
-reduction](notes/mean-constant-conjecture.md).
+The bounded remainder in the unit-weight mean expansion converges:
+E[I]=cn^2-beta*n+kappa*log_2(n)+C+o(1), C=8d-beta-c (author proof, not yet
+independently reviewed, not in the manuscript). Its value
+C=-0.1444306965001281... is **numerical evidence, not certified**; beta and
+the finite-height residuals through h=60 are certified. See the
+[constant-term note](notes/mean-constant-conjecture.md).
 
 A bounded-weight extension gives joint Gaussian limits for finitely many
 height-weighted counts. Every nonzero bounded real array has positive limiting
@@ -70,7 +72,7 @@ branching investigations, classical connections, and later corrections.
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
-| Mean constant-term evidence and open proof target | [Bounded residual conjecture](notes/mean-constant-conjecture.md) |
+| Convergence of the mean constant term; certified beta and C_h; uncertified value of C | [Mean constant term](notes/mean-constant-conjecture.md) |
 | Single-product form of the logarithmic coefficient | [kappa product](notes/kappa-product.md) |
 | Positivity for signed weights | [Strict positivity](notes/signed-positivity.md) |
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
@@ -115,6 +117,7 @@ python3 -m inversions.mean_products --verify
 python3 -m inversions.mean_correction --verify
 python3 -m inversions.logarithmic_mean --verify
 python3 -m inversions.mean_constant_probe --verify --json
+python3 -m inversions.mean_constant_limit --verify
 python3 -m inversions.kappa_product --verify
 python3 -m inversions.inversion_conventions
 python3 -m inversions.covariance_races --verify --nodes 5 7 15 31
