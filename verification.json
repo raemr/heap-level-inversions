@@ -94,6 +94,12 @@
       [
         "python3",
         "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
         "inversions.kappa_product",
         "--verify"
       ],
@@ -159,6 +165,12 @@
         "--verify",
         "--heights",
         "3"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify"
       ],
       [
         "python3",
@@ -496,16 +508,6 @@
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
     },
-    "inversions/incomplete_trees.py": {
-      "kind": "routine",
-      "command": [
-        "python3",
-        "-m",
-        "inversions.incomplete_trees",
-        "--verify"
-      ],
-      "reason": "Required deterministic checks; bounded smoke parameters where documented."
-    },
     "inversions/inversion_conventions.py": {
       "kind": "routine",
       "command": [
@@ -544,6 +546,16 @@
         "--verify"
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_constant_limit.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; certified d_K, beta, C_h and numerical checks of the constant-term proof (a few seconds)."
     },
     "inversions/mean_constant_probe.py": {
       "kind": "routine",
@@ -1095,6 +1107,26 @@
         "--verify"
       ],
       "reason": "Exact reproducible checks for the preserved drop-transfer investigation."
+    },
+    "inversions/token_variance.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; exact h<=10 cross-checked against stored independent variances (about 2 s)."
+    },
+    "inversions/incomplete_trees.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.incomplete_trees",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
     }
   },
   "manuscripts": {
@@ -1126,6 +1158,16 @@
         "repair/results/arbitrary-swaps.json"
       ],
       "reason": "Full artifact regeneration; height-5 optimum independently checked by routine repair_optimality."
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify",
+        "--extended"
+      ],
+      "reason": "Regenerates inversions/results/token-variance.json (Var to h=64, a_h, b_h, rho_h to h=40); tens of minutes. Required when changing that artifact or the gamma extrapolation."
     },
     {
       "command": [

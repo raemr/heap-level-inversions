@@ -9,7 +9,7 @@ The heap paper and the separate [X+Y exploration](../../xy/README.md) are indepe
 | Counting and symmetry on fixed rooted shapes | Classical recurrences and symmetry actions | [Definitions](definitions-and-recurrence.md) |
 | Uniform random heap law | Refined mean, cubic variance, CLT and bounded-weight extensions | [Parameter status](parameter-status.md), [block limit](variance-limit.md) |
 | Complete trees with partial last level | Periodic leading mean F(alpha) proved (unreviewed); second order, variance limit and CLT conjectured | [Incomplete trees](incomplete-trees.md) |
-| Finite-size refinements | Exact decomposition; second-order variance coefficient remains open | [Second order](second-order-decomposition.md) |
+| Finite-size refinements | Exact decomposition; variance certified to h=64; second-order coefficient extrapolated, unproved | [Second order](second-order-decomposition.md), [finite-size data](finite-size-variance.md) |
 | Attribution and significance | Heap-specific refinements are candidates subject to review | [Novelty assessment](novelty-assessment.md) |
 | Independent reviews | Each pass is pinned to a commit | [Review index](../../notes/adversarial-review/README.md) |
 

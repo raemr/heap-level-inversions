@@ -15,10 +15,11 @@ kappa=(q;q^2)_infinity/[3(q^2;q^2)_infinity], q=1/2. The older
 density certificate above remains an independent check.
 
 Thus the remainder after the quadratic and linear terms diverges. This note
-proves a bounded residual after also subtracting the logarithm; it does **not**
-yet prove that this final bounded residual converges to a constant.
-The [finite-height constant-term evidence and exact cutoff-limit equivalence](mean-constant-conjecture.md)
-record the conjecture near -0.1444 without upgrading it to a theorem.
+proves a bounded residual after also subtracting the logarithm. Convergence
+of that residual to a constant C is proved separately in the
+[constant-term note](mean-constant-conjecture.md) (author proof, unreviewed),
+by dominated convergence on the pieces of sections 2-4 below; the value
+C~-0.1444306965 there is numerical, not certified.
 For arbitrary fixed bounded height weights, the same estimates improve the
 mean remainder from O(B h^2) to O(B h). A single logarithmic coefficient is
 not asserted for every array, whose weights need not stabilize with height.
