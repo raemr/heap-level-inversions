@@ -44,9 +44,13 @@ they do not replace the proofs. Historical samples are only diagnostics.
    on |d_K-d| (which would certify C) and the observed rate
    d_K-d~((integral rho^2)/28)K2^-K. The remainder before subtracting the
    logarithm diverges; do not conflate those two statements.
-5. Investigate incomplete last levels and their fill fraction, or unbounded
-   and h-dependent weight arrays. The current theorem covers perfect binary
-   shapes and fixed bounded arrays only.
+5. Incomplete last levels: the [incomplete-tree note](incomplete-trees.md)
+   proves E[I]=F(alpha)n^2+O(n log^2 n) with F nonconstant and periodic in
+   log2(n+1), and records a Theta(n log n) digital second-order term, a
+   conjectured variance limit V(alpha) and CLT with exact and Monte Carlo
+   evidence. Open: the two-type block proof, positivity of V, and the
+   digital second-order law. Unbounded and h-dependent weight arrays remain
+   uninvestigated.
 
 Resolved targets include the [4^(-K) block tail](variance-tail.md), the
 [variance certificate](variance-certificate.md), the [logarithmic mean](logarithmic-mean.md),
