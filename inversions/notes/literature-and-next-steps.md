@@ -30,7 +30,10 @@ they do not replace the proofs. Historical samples are only diagnostics.
    isolates the quadratic residual and mixed covariance through n=511, but
    convergence of their combined normalization remains unproved. A new
    [height-index calculation](mixed-covariance-compression.md) extends the mixed
-   term a_h through h=32 without enumerating vertices; b_h still needs control.
+   term a_h through h=32 without enumerating vertices. A four-token race
+   (2026-11-30) now gives the full variance through h=64 and a_h, b_h
+   through h=40; gamma is extrapolated, not proved. The remaining analytic
+   step is the root-level increment in the finite-size note, section 6.
 3. Improve the [quantitative Gaussian rate](quantitative-clt.md). A rate is
    now proved; an n^(-1/2) rate remains open. Skewness observations alone do
    not imply a Kolmogorov-distance bound.

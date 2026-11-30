@@ -46,6 +46,10 @@ The additive Gaussian step is covered by an existing bifurcating Markov chain
 theorem after an explicit embedding. The heap-specific pair-to-additive
 reduction and refinements are the narrower candidates for a contribution.
 A sharp finite-size variance expansion and extensions to incomplete trees remain open.
+A four-token height-index race gives exact Var(I) through h=16 and certified
+enclosures through h=64; they suggest Var(I)=vn^3-gamma n^2+O(n) with
+gamma approximately 0.02225871492404766493 (**conjecture**; see the
+[finite-size note](notes/finite-size-variance.md)).
 
 Numerical checks also suggest that the bounded remainder in the unit-weight
 mean expansion tends to approximately -0.1444. **This is a conjecture, not a
@@ -124,6 +128,7 @@ python3 -m inversions.finite_size_variance --verify
 python3 -m inversions.weighted_inversions --verify
 python3 -m inversions.variance_residual --verify --heights 2 3
 python3 -m inversions.mixed_covariance --verify
+python3 -m inversions.token_variance --verify
 python3 validate_artifacts.py
 ```
 
@@ -134,7 +139,9 @@ The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
 search through eight nodes. Exact means through 32,767 nodes and variances through 511 nodes are stored
 in `results/`. The 511-node variance
-agrees exactly between the frontier and marked-path-orbit calculations. Historical sampling artifacts are outside the manuscript reproduction evidence;
+agrees exactly between the frontier and marked-path-orbit calculations. The
+four-token race reproduces those variances exactly and stores exact variances
+through h=16 and certified enclosures through h=64 in `results/token-variance.json`. Historical sampling artifacts are outside the manuscript reproduction evidence;
 the exact checks and analytic certificates support the reported conclusions.
 
 ## Status
