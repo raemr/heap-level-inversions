@@ -1,5 +1,8 @@
 # Isolating the second-order variance term
 
+Update 2026-11-30: a_h, b_h and rho_h are now certified for every h<=40;
+see the last section.
+
 The proposed expansion
 
 $$\operatorname{Var}(I_h)=vn^3-\gamma n^2+o(n^2)$$
@@ -144,3 +147,41 @@ removes vertex-pair enumeration from the mixed covariance. Exact fraction
 checks agree with the original algorithm, and interval reports now reach
 h=32 (n=8,589,934,591) for a_h. This extends only the mixed term, not the
 finite full variance or b_h, and does not prove a limiting value.
+
+## b_h through h=40 (2026-11-30)
+
+The [four-token race](finite-size-variance.md) (section 4) gives the exact
+finite variance through h=16 and certified enclosures through h=64. Combined
+with the compressed mixed covariance at every h=2..40 (cutoff
+L=max(112,ceil(2.5h)+80), max(256,4h+192) bits, path errors added as above),
+it certifies a_h, b_h and rho_h at every h<=40. Rounded displays of certified
+intervals (full endpoints in `results/token-variance.json`):
+
+| h | a_h | b_h | rho_h |
+|---:|---:|---:|---:|
+| 8 | -0.037893009267307 | 0.044136372551112 | -0.031649645983501 |
+| 10 | -0.038504236357192 | 0.044873286708880 | -0.032135186005503 |
+| 12 | -0.038663670379623 | 0.045065019965165 | -0.032262320794081 |
+| 16 | -0.038714326258094 | 0.045125862582655 | -0.032302789933533 |
+| 20 | -0.038717511938503 | 0.045129686791737 | -0.032305337085270 |
+| 24 | -0.038717711172841 | 0.045129925943829 | -0.032305496401853 |
+| 28 | -0.038717723625750 | 0.045129940891644 | -0.032305506359855 |
+| 32 | -0.038717724404060 | 0.045129941825887 | -0.032305506982234 |
+| 36 | -0.038717724452705 | 0.045129941884277 | -0.032305507021133 |
+| 40 | -0.038717724455745 | 0.045129941887927 | -0.032305507023564 |
+
+The h<=8 rows agree with the earlier table. Exact finite data: b_h increases
+and a_h decreases at every h<=40, and all three increments halve at each
+step (ratio 0.5000 to four digits from h=20). Geometric extrapolation
+(conjecture) gives
+
+$$a\approx-0.03871772445595,\quad b\approx0.04512994188817,\quad
+\rho\approx-0.03230550702373,$$
+
+and -3v-rho=0.02225871492405, matching the direct gamma extrapolation
+0.022258714924047664930 from the variances alone. These limits, and
+boundedness of a_h and b_h, remain unproved. The [finite-size
+note](finite-size-variance.md), section 6, proves that bounded rho_h is
+equivalent to x_l=6v+O(2^{-l}) for the root-level increment
+x_l=(Var I_l-2Var I_{l-1})/8^l, explains why it is not implied by the
+existing proofs, and records the failing step.
