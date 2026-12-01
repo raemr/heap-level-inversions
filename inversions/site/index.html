@@ -611,6 +611,7 @@ footer { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); bord
 
   <h2 id="open-problems"><span class="num">8</span>Open problems</h2>
   <p>These are the directions where I would most value an advisor's input.</p>
+  <p>For heaps of any size, <b>level means depth from the root</b>. Ordering by subtree height defines a different statistic on incomplete trees. The newer mean arguments, exact-variance method and root-level reduction below remain outside the manuscript pending human proof review; the second-order variance expansion remains conjectural.</p>
   <ol class="open">
     <li><b>A sharper Gaussian rate.</b> The exponent 1/9 comes from a smoothing step that takes the cube root of an <i class="v">L</i>² error. A Stein-type bound for nonlinear statistics may avoid that loss.</li>
     <li><b>Heaps of any size.</b> The theorem covers perfect trees. Since the paper, I have worked out (proof not yet reviewed) that for a heap of any size the mean is <i class="v">F</i>(<i class="v">α</i>) <i class="v">n</i>² to leading order, where <i class="v">α</i> is the fill fraction of the last level and <i class="v">F</i>(<i class="v">α</i>) = <i class="v">c</i> + <i class="v">A α</i>(1 − <i class="v">α</i>)/(1 + <i class="v">α</i>)², <i class="v">A</i> ≈ 0.283. It rises from <i class="v">c</i> to about 2.3<i class="v">c</i> at <i class="v">α</i> = 1/3, because leaves then sit at two depths. Exact means for every <i class="v">n</i> ≤ 4096 and Monte Carlo agree. The variance looks periodic in <i class="v">α</i> too, and the Gaussian limit for general <i class="v">n</i> is still a conjecture.</li>
@@ -634,7 +635,6 @@ footer { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); bord
     <h3>Contact</h3>
     <div>Raem Rahman</div>
     <div><a href="mailto:rarahman@g.hmc.edu">rarahman@g.hmc.edu</a></div>
-    <div>340 E Foothill Blvd, Locker #743, Claremont, CA 91711</div>
   </div>
 
   <h2 id="paper"><span class="num">10</span>The paper in full</h2>
