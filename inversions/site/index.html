@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disorder in Random Heaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one left-aligned reading column set like a paper; live figures break out wider on a card surface. */
+:root {
+  color-scheme: light;
+  --page: #f3f5f8;
+  --surface: #fcfcfb;
+  --ink: #0f1722;
+  --ink-2: #47505c;
+  --muted: #767e89;
+  --rule: #dfe2e7;
+  --axis: #bcc2cb;
+  --accent: #2a78d6;
+  --accent-ink: #1c5cab;
+  --hot: #eb6834;
+  --lvl0: #0d366b; --lvl1: #1c5cab; --lvl2: #2a78d6; --lvl3: #5598e7; --lvl4: #86b6ef;
+  --lvl0-ink: #ffffff; --lvl1-ink: #ffffff; --lvl2-ink: #ffffff; --lvl3-ink: #0b0b0b; --lvl4-ink: #0b0b0b;
+  --ok-bg: #e3f1e3; --ok-ink: #0b5a0b;
+  --open-bg: #eceef1; --open-ink: #47505c;
+  --model-bg: #fde9df; --model-ink: #8a3510; --aqua: #1baf7a;
+  --serif: "STIX Two Text", "STIX Two Math", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0f1114;
+    --surface: #1a1a19;
+    --ink: #eef0f3;
+    --ink-2: #b9bfc8;
+    --muted: #8a909a;
+    --rule: #2b2e33;
+    --axis: #40454c;
+    --accent: #3987e5;
+    --accent-ink: #86b6ef;
+    --hot: #d95926;
+    --lvl0: #184f95; --lvl1: #2a78d6; --lvl2: #5598e7; --lvl3: #86b6ef; --lvl4: #b7d3f6;
+    --lvl0-ink: #ffffff; --lvl1-ink: #ffffff; --lvl2-ink: #0b0b0b; --lvl3-ink: #0b0b0b; --lvl4-ink: #0b0b0b;
+    --ok-bg: #173a17; --ok-ink: #9be09b;
+    --open-bg: #26292e; --open-ink: #b9bfc8;
+    --model-bg: #3a2218; --model-ink: #f2a47f; --aqua: #199e70;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0f1114;
+  --surface: #1a1a19;
+  --ink: #eef0f3;
+  --ink-2: #b9bfc8;
+  --muted: #8a909a;
+  --rule: #2b2e33;
+  --axis: #40454c;
+  --accent: #3987e5;
+  --accent-ink: #86b6ef;
+  --hot: #d95926;
+  --lvl0: #184f95; --lvl1: #2a78d6; --lvl2: #5598e7; --lvl3: #86b6ef; --lvl4: #b7d3f6;
+  --lvl0-ink: #ffffff; --lvl1-ink: #ffffff; --lvl2-ink: #0b0b0b; --lvl3-ink: #0b0b0b; --lvl4-ink: #0b0b0b;
+  --ok-bg: #173a17; --ok-ink: #9be09b;
+  --open-bg: #26292e; --open-ink: #b9bfc8;
+  --model-bg: #3a2218; --model-ink: #f2a47f; --aqua: #199e70;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(16px, 1fr) minmax(0, 6.5rem) minmax(0, 44rem) minmax(0, 6.5rem) minmax(16px, 1fr);
+  padding: 3.5rem 0 4rem;
+}
+main > * { grid-column: 3; min-width: 0; }
+main > .wide { grid-column: 2 / 5; }
+
+h1, h2, h3, .sans, nav, button, figcaption, table, .tile, .eyebrow, .meta, label, .readout, .legend, .pill { font-family: var(--sans); }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.015em; margin: 0.4rem 0 1.1rem; text-wrap: balance; }
+h2 { font-size: 1.45rem; line-height: 1.2; font-weight: 600; margin: 3.4rem 0 0.8rem; text-wrap: balance; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .num { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1rem; font-weight: 600; margin: 0 0 0.4rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent-ink); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.28rem; line-height: 1.5; color: var(--ink); }
+.meta { font-size: 0.92rem; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 0.15rem 0 0.15rem 0.9rem; margin: 1.4rem 0 1.6rem; line-height: 1.5; }
+.meta cite { font-style: italic; font-family: var(--serif); font-size: 1.02rem; color: var(--ink); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.9rem; padding: 0.8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+nav.toc a { text-decoration: none; }
+nav.toc a:hover { text-decoration: underline; }
+i.v, .eq i { font-family: var(--serif); font-style: italic; }
+sub, sup { line-height: 0; font-size: 0.72em; }
+
+.eq { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin: 1.1rem 0 1.3rem; padding: 0.2rem 0 0.2rem 1.4rem; font-size: 1.16rem; }
+.eq .body { flex: 1 1 16rem; min-width: 0; line-height: 2.1; }
+.eq .tag { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+.frac { line-height: 1.25; display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; font-size: 0.92em; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.3em 0.05em; }
+.frac > span:last-child { padding: 0.05em 0.3em 0; }
+
+figure { margin: 1.8rem 0 2rem; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.2rem 1.2rem; }
+figcaption { font-size: 0.88rem; line-height: 1.5; color: var(--ink-2); margin-top: 0.7rem; max-width: 46rem; }
+figcaption b { font-weight: 600; color: var(--ink); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; align-items: center; margin-bottom: 0.9rem; }
+button, .seg label { font-size: 0.9rem; font-weight: 500; }
+button { cursor: pointer; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 0.45rem 0.85rem; line-height: 1.2; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+button.primary:hover { filter: brightness(1.08); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 0.45rem 0.8rem; cursor: pointer; color: var(--ink-2); line-height: 1.2; border-left: 1px solid var(--axis); }
+.seg label:first-of-type { border-left: 0; }
+.seg input:checked + label { background: var(--ink); color: var(--page); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+.steps { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.steps button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.spacer { flex: 1; }
+
+.readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; margin: 0.2rem 0 0.6rem; }
+.readout .big { font-size: 2.1rem; font-weight: 600; line-height: 1; }
+.readout .what { font-size: 0.95rem; color: var(--ink); }
+.readout .avg { font-size: 0.85rem; color: var(--ink-2); }
+
+.tree-scroll { overflow-x: auto; }
+#tree { display: block; width: 100%; height: auto; margin: 0 auto; }
+#tree .edge { stroke: var(--axis); stroke-width: 1; }
+#tree .arc { fill: none; stroke: var(--hot); stroke-width: 1.3; opacity: 0.45; stroke-linecap: round; }
+#tree.focus .arc { opacity: 0.1; }
+#tree.focus .arc.on { opacity: 1; stroke-width: 2.4; }
+#tree .arc.hidden { visibility: hidden; }
+#tree .node { cursor: default; }
+#tree .node .disc { stroke: var(--surface); stroke-width: 2; }
+#tree .node text { font-family: var(--sans); font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#tree .node .ring { fill: none; stroke: var(--accent); stroke-width: 3; visibility: hidden; }
+#tree .node.pending .disc, #tree .node.active .disc { fill: var(--surface); stroke: var(--axis); stroke-width: 1.5; }
+#tree .node.pending text, #tree .node.active text { visibility: hidden; }
+#tree .node.active .ring { visibility: visible; }
+#tree .node:focus-visible { outline: none; }
+#tree .node:focus-visible .disc { stroke: var(--ink); stroke-width: 2.5; }
+.l0 .disc, .cell.l0, .sw.l0 { fill: var(--lvl0); background: var(--lvl0); } .l0 text { fill: var(--lvl0-ink); }
+.l1 .disc, .cell.l1, .sw.l1 { fill: var(--lvl1); background: var(--lvl1); } .l1 text { fill: var(--lvl1-ink); }
+.l2 .disc, .cell.l2, .sw.l2 { fill: var(--lvl2); background: var(--lvl2); } .l2 text { fill: var(--lvl2-ink); }
+.l3 .disc, .cell.l3, .sw.l3 { fill: var(--lvl3); background: var(--lvl3); } .l3 text { fill: var(--lvl3-ink); }
+.l4 .disc, .cell.l4, .sw.l4 { fill: var(--lvl4); background: var(--lvl4); } .l4 text { fill: var(--lvl4-ink); }
+
+.swaps-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.swaps-head h3 { margin: 0; }
+.swap-readout { font-family: var(--sans); font-size: 0.9rem; color: var(--ink-2); margin: 0.4rem 0 0.3rem; min-height: 1.5em; }
+#swaps svg { display: block; width: 100%; }
+#swaps .ln { stroke: var(--axis); stroke-width: 1.2; }
+#swaps .ln.x { stroke: var(--hot); stroke-width: 1.6; }
+#swaps .empty { fill: var(--rule); }
+#swaps .moved .disc { stroke: var(--ink); stroke-width: 2.5; }
+#tree .node.moved .disc { stroke: var(--ink); stroke-width: 3; }
+#tree .node.nx .disc, #swaps .nx .disc { stroke: var(--hot); stroke-width: 3; stroke-dasharray: 4 3; }
+#tree .arc.nx { opacity: 1; stroke-width: 3; stroke-dasharray: 6 4; }
+button:disabled { opacity: 0.4; cursor: default; }
+button:disabled:hover { border-color: var(--axis); }
+#swaps text { font-family: var(--sans); font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#swaps text.row { fill: var(--ink-2); font-weight: 500; font-size: 11px; text-anchor: start; }
+.step-h { font-size: 1.05rem; margin: 2.2rem 0 0.5rem; }
+.pill.std { background: var(--open-bg); color: var(--open-ink); }
+.pill.model { background: var(--model-bg); color: var(--model-ink); }
+.pair-wrap { overflow-x: auto; }
+.pair-wrap svg { display: block; width: 100%; min-width: 520px; max-width: 640px; height: auto; margin: 0 auto; }
+#pairsvg text { font-family: var(--sans); font-size: 13px; fill: var(--ink-2); }
+#pairsvg text.nm { font-family: var(--serif); font-style: italic; font-size: 16px; fill: var(--ink); }
+#pairsvg .e { stroke: var(--rule); stroke-width: 1.2; }
+#pairsvg .shared { stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 5 5; fill: none; }
+#pairsvg .pu { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; }
+#pairsvg .pv { stroke: var(--hot); stroke-width: 3; fill: none; stroke-linecap: round; }
+#pairsvg .dn { fill: var(--surface); stroke: var(--axis); stroke-width: 1.5; }
+#pairsvg .dn.u { fill: var(--accent); stroke: var(--surface); }
+#pairsvg .dn.v { fill: var(--hot); stroke: var(--surface); }
+#pairsvg .dn.w { fill: var(--ink-2); stroke: var(--surface); }
+#pairsvg .hl { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
+.race-sum { font-family: var(--sans); font-size: 0.9rem; color: var(--ink-2); margin: 0.8rem 0 0; }
+.chart .rc { fill: none; stroke-width: 1.6; opacity: 0.35; stroke-linejoin: round; }
+.chart .rc.on { stroke-width: 2.6; opacity: 1; }
+.chart .rc.on.ru { stroke: var(--accent); } .chart .rc.on.sv { stroke: var(--hot); }
+.chart .rc.h0 { stroke: var(--lvl4); } .chart .rc.h1 { stroke: var(--lvl3); } .chart .rc.h2 { stroke: var(--lvl2); } .chart .rc.h3 { stroke: var(--lvl1); } .chart .rc.h4 { stroke: var(--lvl0); }
+.sw.h0 { background: var(--lvl4); } .sw.h1 { background: var(--lvl3); } .sw.h2 { background: var(--lvl2); } .sw.h3 { background: var(--lvl1); } .sw.h4 { background: var(--lvl0); }
+.seglab { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); }
+.seg input:disabled + label { opacity: 0.35; cursor: default; }
+ol.chain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.chain .node-box { width: 100%; max-width: 32rem; background: var(--page); border: 1px solid var(--rule); border-radius: 8px; padding: 0.55rem 0.9rem; text-align: center; font-family: var(--sans); }
+.chain .node-box b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.12rem; line-height: 1.4; }
+.chain .node-box span { font-size: 0.82rem; color: var(--ink-2); }
+.chain .node-box.final { border: 2px solid var(--accent); }
+.chain .link { width: 100%; max-width: 32rem; display: grid; grid-template-columns: 2rem max-content 1fr; gap: 0.6rem; align-items: start; padding: 0.55rem 0; font-family: var(--sans); font-size: 0.84rem; line-height: 1.45; color: var(--ink-2); }
+.chain .link .pill { justify-self: start; }
+.chain .link::before { content: "↓"; grid-row: 1; font-size: 1.5rem; line-height: 1; color: var(--muted); text-align: center; }
+.branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; line-height: 1.45; color: var(--ink-2); }
+.branches b { color: var(--ink); }
+#blocktree { display: block; width: 100%; height: auto; min-width: 560px; margin-bottom: 0.6rem; }
+#blocktree .e { stroke: var(--axis); stroke-width: 1; }
+#blocktree .e.up { opacity: 0.35; }
+#blocktree .bk { fill: var(--accent); opacity: 0.13; }
+#blocktree .bd { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+#blocktree .ud { fill: var(--axis); opacity: 0.6; }
+#blocktree text { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); }
+.block-note { font-size: 0.9rem; color: var(--ink); }
+.chart .bar.dim { opacity: 0.4; }
+.chart .tl { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .tl.gap { stroke: var(--accent); }
+.chart .tl.b1 { stroke: var(--hot); stroke-dasharray: 6 4; }
+.chart .tl.b2 { stroke: var(--aqua); stroke-dasharray: 2 4; }
+.sw.dash1 { width: 18px; height: 0; border-top: 2px dashed var(--hot); border-radius: 0; background: none; }
+.sw.dash2 { width: 18px; height: 0; border-top: 2px dotted var(--aqua); border-radius: 0; background: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.82rem; color: var(--ink-2); margin-top: 0.8rem; align-items: center; }
+.legend .item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { width: 18px; height: 0; border-top: 2px solid var(--hot); border-radius: 0; background: none; }
+.sw.acc { background: var(--accent); }
+.sw.ref { width: 18px; height: 0; border-top: 2px solid var(--hot); border-radius: 0; background: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin: 1.2rem 0 1.6rem; }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem 1.05rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.tile .val { font-size: 2.1rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.tile .val i { font-family: var(--serif); font-weight: 400; }
+.tile .val sup, .tile .val sub { font-weight: 500; }
+.tile .lab { font-size: 0.95rem; line-height: 1.35; color: var(--ink); }
+.tile .sub { font-size: 0.82rem; line-height: 1.4; color: var(--ink-2); margin-top: auto; padding-top: 0.3rem; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem 1.2rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-family: var(--sans); }
+.stat .k { font-size: 0.78rem; color: var(--ink-2); }
+.stat .sv { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.stat .r { font-size: 0.78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.slider { display: flex; align-items: center; gap: 0.7rem; font-size: 0.9rem; flex-wrap: wrap; }
+.slider input { width: 11rem; accent-color: var(--accent); }
+.slider output { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+.chart { width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .bar { fill: var(--accent); }
+.chart .bar.quiet { fill: var(--muted); }
+.chart .curve { fill: none; stroke: var(--hot); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .refline { stroke: var(--hot); stroke-width: 1.5; fill: none; }
+.chart text.val { fill: var(--ink); font-weight: 600; }
+.chart text.axis-title { fill: var(--ink-2); }
+.chart text.reflabel { fill: var(--ink); font-weight: 500; }
+.note { font-family: var(--sans); font-size: 0.95rem; color: var(--ink); margin: 0.2rem 0 0.7rem; min-height: 2.9em; }
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.panel h3 { font-size: 0.9rem; line-height: 1.3; min-height: 2.6em; margin-bottom: 0.3rem; }
+.panel .pv { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-2); margin-top: 0.2rem; }
+
+details.tbl { margin-top: 0.8rem; font-family: var(--sans); font-size: 0.85rem; }
+details.tbl summary { cursor: pointer; color: var(--accent-ink); width: max-content; }
+.tscroll { overflow-x: auto; margin-top: 0.5rem; }
+table { border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.35rem 0.9rem 0.35rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+td.n, th.n { text-align: right; padding-right: 1.1rem; white-space: nowrap; }
+table.checks { width: 100%; font-size: 0.9rem; line-height: 1.45; }
+table.checks td { padding: 0.6rem 1rem 0.6rem 0; }
+.pill { display: inline-block; font-size: 0.76rem; font-weight: 600; padding: 0.12rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.pill.open { background: var(--open-bg); color: var(--open-ink); }
+
+ol.steps-list { padding-left: 1.3rem; margin: 0 0 1rem; }
+ol.steps-list li { margin-bottom: 0.9rem; padding-left: 0.3rem; }
+ol.steps-list li b { font-family: var(--sans); font-weight: 600; font-size: 0.98em; }
+ul.work { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.9rem; }
+ul.work li { border-top: 1px solid var(--rule); padding-top: 0.8rem; }
+ul.work b { font-family: var(--sans); font-weight: 600; font-size: 0.98em; display: block; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.two > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; }
+.two ul { margin: 0; padding-left: 1.1rem; font-size: 1rem; line-height: 1.5; }
+.two li { margin-bottom: 0.35rem; }
+ol.open { padding-left: 1.3rem; }
+ol.open li { margin-bottom: 0.8rem; padding-left: 0.3rem; }
+ol.open b { font-family: var(--sans); font-weight: 600; font-size: 0.98em; }
+.reader { background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; height: min(85vh, 1100px); min-height: 420px; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.reader img { display: block; width: 100%; max-width: 900px; min-width: 620px; height: auto; background: #ffffff; border-radius: 3px; flex: none; margin: 0 auto; }
+.statement { border-left: 3px solid var(--accent); padding-left: 1.1rem; }
+.summary { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 0.9rem 1.2rem; margin: 1.2rem 0; }
+.summary p { margin: 0 0 0.5rem; }
+.summary p:last-child { margin-bottom: 0; }
+.statement p:last-child { margin-bottom: 0; }
+.contact { margin-top: 1.4rem; font-family: var(--sans); font-size: 0.98rem; line-height: 1.6; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.2rem; }
+.draft { border: 2px dashed var(--axis); border-radius: 10px; padding: 1.1rem 1.2rem; margin-top: 1rem; font-family: var(--sans); font-size: 0.95rem; color: var(--ink-2); }
+.draft strong { color: var(--ink); }
+.draft ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+footer { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); border-top: 1px solid var(--rule); margin-top: 3.5rem; padding-top: 1.2rem; line-height: 1.55; }
+
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--page); font-family: var(--sans); font-size: 0.8rem; line-height: 1.35; padding: 0.35rem 0.55rem; border-radius: 6px; max-width: 16rem; }
+#tip[hidden] { display: none; }
+
+@media (max-width: 960px) {
+  main { grid-template-columns: minmax(16px, 1fr) 0 minmax(0, 44rem) 0 minmax(16px, 1fr); }
+}
+@media (max-width: 720px) {
+  body { font-size: 1.05rem; }
+  main { padding-top: 2rem; }
+  .tiles, .panels, .two, .branches { grid-template-columns: 1fr; }
+  .chain .link { grid-template-columns: 1.4rem 1fr; }
+  .chain .link > span:last-child { grid-column: 2; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel h3 { min-height: 0; }
+  .card { padding: 0.9rem 0.8rem 1rem; }
+  .strips { grid-template-columns: 1fr; gap: 0.25rem; }
+  .eq { padding-left: 0.2rem; font-size: 1.02rem; }
+  .note { min-height: 4.4em; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Backgrounder to a research paper</div>
+  <h1>How out of order is a random heap?</h1>
+  <p class="lede">A binary heap keeps every parent smaller than its children and promises nothing else. I wrote this page to explain a result from my paper that measures the disorder left over between levels: its average size, its Gaussian fluctuations, and a logarithmic term in the mean. Every figure is live, so the claims can be checked in the browser.</p>
+  <div class="summary"><p><b class="sans">In short.</b> In a uniformly random heap on a perfect binary tree, about 8.3% of pairs on different levels are out of order, the count fluctuates on the scale <i class="v">n</i><sup>3/2</sup> with a Gaussian limit, and its mean has a <i class="v">κ</i> log<sub>2</sub> <i class="v">n</i> term with a product formula for <i class="v">κ</i>.</p><p><b class="sans">Status.</b> The proofs were developed with substantial AI assistance and have not been reviewed by a mathematician (sections 7 and 9). The numbers have been checked by computation; the arguments have not been independently checked.</p><p><b class="sans">What I am asking.</b> Whether the model-specific steps of the proof (Lemmas <span data-ref="lem:resample">3</span> and <span data-ref="lem:approx">4</span>, Section <span data-ref="sec:logterm">3.1</span>) hold up, whether the statistic or its constants are already known, and which open problem is worth pursuing.</p></div>
+  <div class="meta">The paper: <cite>Height-weighted inversions in uniformly labelled binary heaps</cite><br>Raem Rahman · <span data-paper="date">5 November 2026</span> · <span data-paper="pages">16</span> pages · <a href="#paper">read it below</a> or <a href="paper/heap-inversions.pdf">download the PDF</a></div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#question">The question</a>
+    <a href="#result">The result</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#proof">The proof</a>
+    <a href="#log-term">The log term</a>
+    <a href="#prior-work">Prior work</a>
+    <a href="#checks">Checks</a>
+    <a href="#open-problems">Open problems</a>
+    <a href="#about">AI usage</a>
+    <a href="#paper">The paper</a>
+  </nav>
+
+  <h2 id="question"><span class="num">1</span>The question</h2>
+  <p>Take a perfect binary tree with <i class="v">n</i> = 2<sup><i class="v">h</i>+1</sup> − 1 nodes and write the labels 1 to <i class="v">n</i> on it so that every parent is smaller than both of its children. That is a heap. Choose one uniformly at random from all valid heaps. This is also what Floyd's build-heap procedure produces from a random permutation.</p>
+  <p>The heap rule only constrains a node and its descendants. Two nodes on different branches are free, so a node near the top can hold a larger label than a node further down. The paper counts those pairs:</p>
+  <div class="eq"><span class="body"><i>I<sub>h</sub></i> = #{ (<i>u</i>, <i>v</i>) : depth(<i>u</i>) &lt; depth(<i>v</i>), label(<i>u</i>) &gt; label(<i>v</i>) }</span><span class="tag">paper, eq. (<span data-ref="eq:stat">1</span>)</span></div>
+  <p><i class="v">I<sub>h</sub></i> is zero exactly when the heap is sorted level by level, which is the layer-ordered heap used in recent selection algorithms. In general it is the number of adjacent swaps needed to sort the nodes into level order when they are listed by label.</p>
+
+  <figure class="wide" id="fig-heap">
+    <div class="card">
+      <div class="controls">
+        <button class="primary" id="btn-new" type="button">New random heap</button>
+        <button id="btn-build" type="button">Build it with clocks</button>
+        <span class="spacer"></span>
+        <div class="seg" role="radiogroup" aria-label="Heap size">
+          <input type="radio" name="size" id="size-15" value="3"><label for="size-15">15 nodes</label>
+          <input type="radio" name="size" id="size-31" value="4"><label for="size-31">31 nodes</label>
+        </div>
+      </div>
+      <div class="readout" aria-live="polite">
+        <span class="big" id="inv-count">0</span>
+        <span class="what" id="inv-what">cross-level inversions in this heap</span>
+        <span class="avg" id="inv-avg"></span>
+        <span class="avg" id="inv-time"></span>
+      </div>
+      <div class="tree-scroll"><svg id="tree" role="group" aria-label="Random heap drawn as a binary tree"></svg></div>
+      <div class="legend" id="heap-legend"></div>
+      <div class="swaps-head">
+        <h3>The same count as adjacent swaps</h3>
+        <span class="spacer"></span>
+        <button id="btn-back" type="button" aria-label="Undo one swap">◀ Back</button>
+        <button id="btn-fwd" type="button" aria-label="Make one swap">Step ▶</button>
+        <button id="btn-play" type="button">Play</button>
+        <button id="btn-unsort" type="button">Reset</button>
+      </div>
+      <p class="swap-readout" id="swap-readout" aria-live="polite"></p>
+      <div class="swaps" id="swaps"></div>
+    </div>
+    <figcaption><b>Figure 1.</b> A uniformly random heap. Orange curves join the pairs that are out of level order; hover over a node, or tab to it, to see its own pairs. Below, the top row lists the nodes in label order, each cell marked with its level. The bottom row is the same nodes sorted by level, keeping label order inside each level. Every line joins a node to its sorted position. Two lines cross exactly when a node on a shallower level has a larger label than a node on a deeper level, so the crossings are the inversions. Each adjacent swap of a deeper cell past a shallower one removes exactly one crossing, which is why <i class="v">I<sub>h</sub></i> is the number of adjacent swaps needed to sort the row. Step through the swaps with the buttons and watch the tree: a swap trades two consecutive labels between nodes on different branches, so every intermediate tree is still a valid heap with one inversion fewer, and the last one is level-ordered. The next swap is shown before it happens, with dashed orange outlines on both nodes and on the arc it removes; the pair just swapped keeps a solid outline. During “Build it with clocks” the top row fills from the left as clocks ring, and clock time is played back slowly at first so the fast upper levels are visible.</figcaption>
+  </figure>
+
+  <h2 id="result"><span class="num">2</span>The result</h2>
+  <div class="tiles wide">
+    <div class="tile"><div class="val">≈ 8.3%</div><div class="lab">of cross-level pairs are out of order in a large random heap</div><div class="sub">The mean is about 0.0275 <i class="v">n</i>², out of roughly <i class="v">n</i>²/3 cross-level pairs.</div></div>
+    <div class="tile"><div class="val"><i>n</i><sup>3/2</sup></div><div class="lab">is the scale of the fluctuations, and their shape is Gaussian</div><div class="sub">Standard deviation ≈ 0.058 <i class="v">n</i><sup>3/2</sup>, so the relative spread shrinks like 1/√<i class="v">n</i>.</div></div>
+    <div class="tile"><div class="val"><i>κ</i> log<sub>2</sub> <i>n</i></div><div class="lab">appears in the mean, with a closed-form constant</div><div class="sub"><i class="v">κ</i> ≈ 0.2030, given by an infinite product.</div></div>
+  </div>
+  <p>Theorem <span data-ref="thm:main">1</span> of the paper, stated for the plain count:</p>
+  <div class="eq"><span class="body"><b style="font-weight:400">E</b> <i>I<sub>h</sub></i> = <i>c n</i><sup>2</sup> − <i>β n</i> + <i>κ</i> log<sub>2</sub> <i>n</i> + <i>O</i>(1)</span><span class="tag">eq. (<span data-ref="eq:logmean">9</span>)</span></div>
+  <div class="eq"><span class="body"><span class="frac"><span>Var <i>I<sub>h</sub></i></span><span><i>n</i><sup>3</sup></span></span> → <i>v</i>, &nbsp;&nbsp; <span class="frac"><span><i>I<sub>h</sub></i> − <i>c n</i><sup>2</sup></span><span><i>n</i><sup>3/2</sup></span></span> → <i>N</i>(0, <i>v</i>) in distribution</span><span class="tag">eq. (<span data-ref="eq:clt">6</span>)</span></div>
+  <div class="eq"><span class="body"><i>κ</i> = <span class="frac"><span>1</span><span>3</span></span> ∏<sub><i>j</i> ≥ 0</sub> <span class="frac"><span>1 − 2<sup>−(2<i>j</i>+1)</sup></span><span>1 − 2<sup>−(2<i>j</i>+2)</sup></span></span></span><span class="tag">eq. (<span data-ref="eq:kappaproduct">10</span>)</span></div>
+  <p>The constants are <i class="v">c</i> ≈ 0.0275451, <i class="v">β</i> ≈ 0.1947288, <i class="v">κ</i> ≈ 0.2030499 and <i class="v">v</i> ≈ 0.0033489. The paper also gives an explicit convergence rate, which it does not claim is sharp: the Kolmogorov distance to the Gaussian is <i class="v">O</i>(<i class="v">n</i><sup>−1/9</sup> (log <i class="v">n</i>)<sup>4/9</sup>).</p>
+  <p>The paper also weights each pair by a bounded function of the two heights involved. For any such weighting the mean is <i class="v">c n</i>² − <i class="v">β n</i> + <i class="v">O</i>(<i class="v">h</i>) with its own constants, and the variance limit, the Gaussian limit and the rate all hold as stated. The logarithmic term with the product formula for <i class="v">κ</i> is proved only for the plain count. The limiting variance is positive for every nonzero weight array, and several weightings converge jointly to a Gaussian vector whose covariance is nonsingular exactly when the arrays are linearly independent.</p>
+
+  <h2 id="simulation"><span class="num">3</span>See it yourself</h2>
+  <p>The simulation draws uniformly random heaps in your browser and counts <i class="v">I<sub>h</sub></i> for each one. The histogram shows (<i class="v">I<sub>h</sub></i> − <i class="v">c n</i>²) / <i class="v">n</i><sup>3/2</sup>, and the curve is the limiting Gaussian <i class="v">N</i>(0, <i class="v">v</i>) from the theorem. Only the constants are supplied; every heap is sampled live.</p>
+  <figure class="wide" id="fig-sim">
+    <div class="card">
+      <div class="controls">
+        <button class="primary" id="btn-run" type="button">Run</button>
+        <button id="btn-reset" type="button">Reset</button>
+        <span class="spacer"></span>
+        <div class="slider"><label for="sim-h">Tree height</label><input type="range" id="sim-h" min="6" max="12" step="1" value="8"><output id="sim-h-out" for="sim-h"></output></div>
+      </div>
+      <div class="legend" style="margin:0 0 0.4rem">
+        <span class="item"><span class="sw acc"></span>simulated heaps</span>
+        <span class="item"><span class="sw ref"></span><span>limiting Gaussian <i class="v">N</i>(0, <i class="v">v</i>)</span></span>
+      </div>
+      <div class="chart" id="hist"></div>
+      <div class="stats" aria-live="off">
+        <div class="stat"><div class="k">Heaps sampled</div><div class="sv" id="st-n">0</div><div class="r" id="st-n-r">&nbsp;</div></div>
+        <div class="stat"><div class="k">Mean count</div><div class="sv" id="st-mean">–</div><div class="r" id="st-mean-r">&nbsp;</div></div>
+        <div class="stat"><div class="k">Variance ÷ <i class="v">n</i>³</div><div class="sv" id="st-var">–</div><div class="r" id="st-var-r">&nbsp;</div></div>
+        <div class="stat"><div class="k">Skewness</div><div class="sv" id="st-skew">–</div><div class="r">Gaussian: 0</div></div>
+      </div>
+    </div>
+    <figcaption><b>Figure 2.</b> At small heights the histogram sits slightly left of the curve and is a little narrower. Both effects come from finite-size corrections: −<i class="v">β n</i> in the mean, and lower-order terms in the variance whose exact order is still open (section 8). They shrink as the height grows.</figcaption>
+  </figure>
+
+  <h2 id="proof"><span class="num">4</span>How the proof works</h2>
+  <p>The proof counts heights from the bottom, while Figure 1 and the definition count levels from the root: a leaf has height 0, its parent height 1, and the root height <i class="v">h</i>, so a node on level <i class="v">d</i> has height <i class="v">h</i> − <i class="v">d</i>. A pair is inverted when the node of greater height has the larger label. A node at height <i class="v">r</i> roots a subtree of 2<sup><i class="v">r</i>+1</sup> − 1 nodes, and a uniformly random node has height <i class="v">r</i> with probability about <i class="v">p<sub>r</sub></i> = 2<sup>−<i class="v">r</i>−1</sup>.</p>
+
+  <h3 class="step-h">Step 1. Exponential clocks</h3>
+  <p>Give every node an independent exponential clock whose rate is the size of its subtree: 1 for a leaf, 3 for its parent, then 7, 15 and so on. A node's clock starts when its parent's clock rings. Labelling the nodes in the order they ring gives a uniformly random heap (paper, Lemma <span data-ref="lem:clocks">2</span>); the button “Build it with clocks” in Figure 1 plays this out.</p>
+  <p><b class="sans">Why the heap is uniform.</b> At any moment, the nodes whose parents have rung are the roots of disjoint subtrees, with sizes <i class="v">t<sub>u</sub></i> adding up to the number <i class="v">N</i> of unlabelled nodes. Counting heaps with the hook-length formula shows that a uniform heap gives the next label to <i class="v">u</i> with probability <i class="v">t<sub>u</sub></i>/<i class="v">N</i>. A race between exponential clocks with rates <i class="v">t<sub>u</sub></i> is won by <i class="v">u</i> with exactly that probability, and memorylessness lets the race restart after every ring.</p>
+  <p><b class="sans">Why the top of the tree is fast.</b> The root's clock has rate <i class="v">n</i>, so it rings after about 1/<i class="v">n</i>. A clock at height <i class="v">r</i> has mean about 2<sup>−<i class="v">r</i>−1</sup>, so almost all the elapsed time is spent in the bottom few levels. That is where ringing times of different levels overlap, and so where inversions come from.</p>
+  <p><b class="sans">The mean.</b> A node rings at the sum of the clocks on its path from the root. For two nodes on different branches, the clocks above their lowest common ancestor are shared and cancel, leaving two independent private paths (Figure 3). A shallower node is inverted with a deeper one exactly when the deeper node's private path finishes first. As the tree grows, a node at height <i class="v">r</i> has private time distributed like <i class="v">S<sub>r</sub></i> = <i class="v">E<sub>r</sub></i> + <i class="v">E</i><sub><i class="v">r</i>+1</sub> + ⋯, with <i class="v">E<sub>j</sub></i> exponential of rate <span style="white-space:nowrap">2<sup><i class="v">j</i>+1</sup> − 1</span>. Choosing the two nodes at random gives the leading constant:</p>
+  <div class="eq"><span class="body"><i>c</i> = ∑<sub><i>r</i> &gt; <i>s</i></sub> <i>p<sub>r</sub> p<sub>s</sub></i> · P(<i>S′<sub>s</sub></i> &lt; <i>S<sub>r</sub></i>)</span><span class="tag">eq. (<span data-ref="eq:c">2</span>)</span></div>
+  <p>Figure 4 draws these ringing-time laws. Each term is the probability that a deeper node beats a shallower one in a race.</p>
+
+  <figure class="wide" id="fig-pair">
+    <div class="card">
+      <div class="pair-wrap"><svg id="pairsvg" viewBox="0 0 640 330" role="img" aria-label="Two nodes on different branches: the clocks above their common ancestor cancel, leaving two private paths that race"></svg></div>
+    </div>
+    <figcaption><b>Figure 3.</b> A pair <i class="v">u</i>, <i class="v">v</i> at heights <i class="v">r</i> &gt; <i class="v">s</i> whose lowest common ancestor has height ℓ. Both ring after the shared clocks from the root down to the ancestor, so those cancel. What remains is <i class="v">u</i>'s private path, the clocks at heights ℓ − 1 down to <i class="v">r</i>, against <i class="v">v</i>'s, at heights ℓ − 1 down to <i class="v">s</i>. The pair is inverted when <i class="v">v</i> finishes first. A tree of height <i class="v">h</i> has 2<sup><i class="v">h</i>+ℓ−<i class="v">r</i>−<i class="v">s</i>−1</sup> such ordered pairs, which gives the exact mean in eq. (<span data-ref="eq:meanfinite">11</span>).</figcaption>
+  </figure>
+
+  <figure class="wide" id="fig-race">
+    <div class="card">
+      <div class="controls">
+        <div class="seg" role="radiogroup" aria-label="Height of the shallower node" id="race-r"></div>
+        <div class="seg" role="radiogroup" aria-label="Height of the deeper node" id="race-s"></div>
+      </div>
+      <div class="readout" aria-live="polite">
+        <span class="big" id="race-p">–</span>
+        <span class="what" id="race-what"></span>
+      </div>
+      <div class="legend" id="race-legend" style="margin:0 0 0.4rem"></div>
+      <div class="chart" id="racechart"></div>
+      <p class="race-sum" id="race-sum"></p>
+      <details class="tbl"><summary>Data table</summary><div class="tscroll" id="race-table"></div></details>
+    </div>
+    <figcaption><b>Figure 4.</b> Ringing-time laws <i class="v">S<sub>r</sub></i> for heights 0 to 4 in the limit of a large tree, on a logarithmic time axis (each curve is the density of log time, so the areas are equal). Moving up one level halves the typical time. Pick a shallower height <i class="v">r</i> (blue, as <i class="v">u</i> in Figure 3) and a deeper height <i class="v">s</i> (orange, as <i class="v">v</i>): the readout is the probability that the deeper node rings first, which is the chance that such a pair is inverted. Adjacent heights overlap heavily; heights two or more apart overlap far less. Computed in the browser from the partial-fraction formula in Section <span data-ref="sec:compute">7</span> of the paper, with paths cut after 34 further levels.</figcaption>
+  </figure>
+
+  <h3 class="step-h">Step 2. Independent blocks</h3>
+  <p>Fix <i class="v">K</i> and look at the bottom <i class="v">K</i> + 1 levels. They form 2<sup><i class="v">h</i>−<i class="v">K</i></sup> subtrees whose clocks are independent and identically distributed. The clocks above them run fast and carry little randomness: an Efron–Stein bound shows that averaging them out costs a share of the variance of order <i class="v">K</i>² 2<sup>−<i class="v">K</i></sup>. What is left is, up to a small error, a second-order U-statistic in the blocks.</p>
+  <h3 class="step-h">Step 3. Projection and the limit</h3>
+  <p>Hoeffding's projection replaces the U-statistic by a sum of independent block terms, and the classical central limit theorem applies for each fixed <i class="v">K</i>. Letting <i class="v">K</i> grow gives the limit, with variance <i class="v">v</i> = lim <i class="v">v<sub>K</sub></i>, where <i class="v">v<sub>K</sub></i> is the variance explained by blocks of height <i class="v">K</i>. Figure 5 lays out the chain of approximations, and marks which steps use standard tools and which are specific to this model.</p>
+
+  <figure class="wide" id="fig-skeleton">
+    <div class="card">
+      <ol class="chain" id="chain">
+        <li class="node-box"><b><i>I<sub>h</sub></i></b><span>the pair count</span></li>
+        <li class="link"><span class="pill model">model-specific</span><span>Condition on the bottom <i class="v">K</i> + 1 levels. Efron–Stein with the squared-resampling estimate (Lemma <span data-ref="lem:resample">3</span>) bounds the error: squared <i class="v">L</i>² error at most about <i class="v">n</i>³ (2<i class="v">K</i>² + 9<i class="v">K</i> + 15) / 2<sup><i class="v">K</i>+1</sup>, eq. (<span data-ref="eq:residual">19</span>).</span></li>
+        <li class="node-box"><b><i>J<sub>h,K</sub></i></b><span>conditional mean given the bottom blocks</span></li>
+        <li class="link"><span class="pill model">model-specific</span><span>Replace the upper paths by independent copies (Lemma <span data-ref="lem:approx">4</span>). Error <i class="v">O</i>(<i class="v">n h</i>) uniformly, which is <i class="v">o</i>(<i class="v">n</i><sup>3/2</sup>).</span></li>
+        <li class="node-box"><b><i>Q<sub>h,K</sub></i></b><span>order-two U-statistic in <i class="v">M</i> = 2<sup><i class="v">h</i>−<i class="v">K</i></sup> iid blocks, plus a one-block term</span></li>
+        <li class="link"><span class="pill std">standard</span><span>Hoeffding projection. The degenerate remainder has variance <i class="v">O</i>(<i class="v">M</i>²), negligible against <i class="v">n</i>³. The projection identity, eq. (<span data-ref="eq:projection">20</span>), is model-specific.</span></li>
+        <li class="node-box"><b><i>M d</i> ∑<sub><i>i</i></sub> (<i>W<sub>K</sub></i>(<i>Z<sub>i</sub></i>) − E <i>W<sub>K</sub></i>)</b><span>a sum of iid block terms</span></li>
+        <li class="link"><span class="pill std">standard</span><span>Classical central limit theorem for fixed <i class="v">K</i>: Gaussian with variance → <i class="v">v<sub>K</sub></i> <i class="v">n</i>³, eq. (<span data-ref="eq:fixedK">21</span>).</span></li>
+        <li class="node-box"><b><i>N</i>(0, <i>v<sub>K</sub></i>)</b><span>for each fixed block height</span></li>
+        <li class="link"><span class="pill model">model-specific</span><span>Let <i class="v">K</i> → ∞. <i class="v">v<sub>K</sub></i> increases to <i class="v">v</i> (Figures 6 and 7) and the step-1 error vanishes.</span></li>
+        <li class="node-box final"><b><i>N</i>(0, <i>v</i>)</b><span>Theorem <span data-ref="thm:main">1</span>(ii)</span></li>
+      </ol>
+      <div class="branches">
+        <div><span class="pill model">model-specific</span> <b class="sans">Positivity.</b> <i class="v">v</i> ≥ <i class="v">v<sub>s</sub></i> &gt; 0 for every nonzero weight array, from the root profile's slowest exponential (Section <span data-ref="sec:positivity">5.1</span>).</div>
+        <div><span class="pill model">model-specific</span> <b class="sans">Rate.</b> Berry–Esseen for the iid sum, with the block size tied to <i class="v">n</i>; the cube-root smoothing step gives the exponent 1/9 (Section <span data-ref="sec:rate">5.2</span>).</div>
+        <div><span class="pill std">existing theory</span> <b class="sans">Alternative route.</b> The iid-sum step can be replaced by a bifurcating Markov chain CLT once its hypotheses are checked (Appendix <span data-ref="sec:bmc">B</span>).</div>
+      </div>
+    </div>
+    <figcaption><b>Figure 5.</b> The proof of the Gaussian limit as a chain of approximations, top to bottom. Each arrow names the result that controls the error. “Standard” marks classical tools used as stated; “model-specific” marks arguments written for this paper, which is where a reader checking the proof should look first.</figcaption>
+  </figure>
+
+  <p>Figure 6 shows the blocks and how quickly <i class="v">v<sub>K</sub></i> approaches <i class="v">v</i>. Almost all of the randomness sits near the leaves.</p>
+  <figure class="wide" id="fig-var">
+    <div class="card">
+      <div class="controls">
+        <div class="steps" role="group" aria-label="Block height K" id="block-k"></div>
+        <span class="spacer"></span>
+        <span class="sans block-note" id="block-note"></span>
+      </div>
+      <div class="tree-scroll"><svg id="blocktree" role="img" aria-label="Tree of height 5 with the bottom levels grouped into independent blocks"></svg></div>
+      <div class="chart" id="varchart"></div>
+      <details class="tbl"><summary>Data table</summary><div class="tscroll" id="var-table"></div></details>
+    </div>
+    <figcaption><b>Figure 6.</b> Top: a tree of height 5 cut at block height <i class="v">K</i>. Each shaded block is an independent copy of a height-<i class="v">K</i> tree; the faded upper part is averaged out. Bottom: share of the limiting variance captured by the bottom <i class="v">K</i> + 1 levels, <i class="v">v<sub>K</sub></i> / <i class="v">v</i>. Recomputed for this page from the recurrence in Section <span data-ref="sec:compute">7</span> of the paper, in 120-digit arithmetic.</figcaption>
+  </figure>
+
+  <p>The paper also proves how fast the gap <i class="v">v</i> − <i class="v">v<sub>K</sub></i> closes, in two forms (eq. <span data-ref="eq:tail">7</span>). Figure 7 sets the proved bounds against the computed gap.</p>
+  <figure class="wide" id="fig-tail">
+    <div class="card">
+      <div class="legend" id="tail-legend" style="margin:0 0 0.4rem"></div>
+      <div class="chart" id="tailchart"></div>
+      <details class="tbl"><summary>Data table</summary><div class="tscroll" id="tail-table"></div></details>
+    </div>
+    <figcaption><b>Figure 7.</b> The variance not yet captured by blocks of height <i class="v">K</i>, on a logarithmic scale, for unit weights (<i class="v">B</i> = 1). The computed gap shrinks by about a factor of 4 per level, the rate the second bound predicts, but both proved bounds sit several orders of magnitude above it. They are correct as upper bounds and loose in their constants; only their decay rates matter for the proof. The gap uses <i class="v">v</i><sub>14</sub> in place of <i class="v">v</i>, which changes nothing visible for <i class="v">K</i> ≤ 10.</figcaption>
+  </figure>
+
+  <h2 id="log-term"><span class="num">5</span>The logarithmic term</h2>
+  <p>The clock construction gives the mean exactly: <b style="font-weight:400">E</b> <i class="v">I<sub>h</sub></i> = 2<sup><i class="v">h</i>+2</sup> ∑<sub><i class="v">K</i>&lt;<i class="v">h</i></sub> 2<sup><i class="v">K</i></sup> <i class="v">c<sub>K,K</sub></i>, where <i class="v">c<sub>K,K</sub></i> is the pair constant with every path cut at height <i class="v">K</i>. The expansion in eq. (<span data-ref="eq:logmean">9</span>) comes from how fast <i class="v">c<sub>K,K</sub></i> approaches <i class="v">c</i>. The gap decays like <i class="v">K</i> · 4<sup>−<i class="v">K</i></sup>, and that extra factor <i class="v">K</i> is what turns into a logarithm after summation.</p>
+  <p>Use the buttons to peel the expansion one term at a time.</p>
+  <figure class="wide" id="fig-peel">
+    <div class="card">
+      <div class="controls">
+        <div class="steps" role="group" aria-label="Term to peel">
+          <button type="button" data-step="0" aria-pressed="true">Divide by n²</button>
+          <button type="button" data-step="1" aria-pressed="false">Subtract c n²</button>
+          <button type="button" data-step="2" aria-pressed="false">Add back β n</button>
+          <button type="button" data-step="3" aria-pressed="false">Subtract κ log₂ n</button>
+        </div>
+      </div>
+      <p class="note" id="peel-note" aria-live="polite"></p>
+      <div class="legend" style="margin:0 0 0.5rem">
+        <span class="item"><span class="sw acc" style="border-radius:50%"></span>exact value</span>
+        <span class="item"><span class="sw ref"></span><span id="peel-ref"></span></span>
+      </div>
+      <div class="chart" id="peel"></div>
+      <details class="tbl"><summary>Data table</summary><div class="tscroll" id="peel-table"></div></details>
+    </div>
+    <figcaption><b>Figure 8.</b> Means for heights 1 to 20, computed for this page in 80-digit arithmetic from identity (11) of the paper. The repository holds exact rational means only up to height 14. The values shown here are numerical, and the last step also inherits the rounding of <i class="v">c</i>, <i class="v">β</i> and <i class="v">κ</i>. The paper proves only that the final remainder stays bounded; its convergence, to −0.14443…, is newer work with an unreviewed proof and a numerical value (section 8).</figcaption>
+  </figure>
+
+  <h2 id="prior-work"><span class="num">6</span>Is this a known statistic?</h2>
+  <p>Several well-studied statistics look similar. On the 7-node heap, which has 80 valid labellings, they already differ.</p>
+  <figure class="wide" id="fig-three">
+    <div class="card">
+      <div class="panels" id="panels"></div>
+      <details class="tbl"><summary>Data table</summary><div class="tscroll" id="three-table"></div></details>
+    </div>
+    <figcaption><b>Figure 9.</b> Number of heaps, out of 80, by value of each statistic on the 7-node heap. The variances are 9/20, 18/5 and 23/4.</figcaption>
+  </figure>
+  <p>The nearest prior work I know of, and how the paper differs from each:</p>
+  <ul class="work">
+    <li><b>Inversions in randomly labelled trees</b> <a href="https://www.cambridge.org/core/journals/combinatorics-probability-and-computing/article/inversions-in-split-trees-and-conditional-galtonwatson-trees/49BA76E23B14724A60D6D5904D910BCA">Cai, Holmgren, Janson, Johansson and Skerman (2019)</a> and <a href="https://arxiv.org/abs/1101.4790">Panholzer and Seitz (2012)</a> count ancestor–descendant pairs that are out of order when the labels are an unconstrained random permutation. Here the labels obey the heap rule, which forces those pairs into order, and the count runs over pairs on different branches.</li>
+    <li><b>Linear extensions of forests</b> Björner and Wachs (1989) gave <i class="v">q</i>-hook formulas for inversions of linear extensions of forests, and <a href="https://arxiv.org/abs/2010.12701">Billey and Swanson (2022)</a> classified their limit laws. Already on 7 nodes the <i class="v">q</i>-hook statistic has a different distribution from <i class="v">I<sub>h</sub></i> (left and right panels of Figure 9), so those limit laws do not apply directly.</li>
+    <li><b>Heaps read as permutations</b> <a href="https://ajc.maths.uq.edu.au/pdf/64/ajc_v64_p120.pdf">Levin, Pudwell, Riehl and Sandberg (2016)</a> and Defant (2019) study pattern avoidance in the level-order reading of a heap. The middle panel of Figure 9 is the inversion count of that reading; <i class="v">I<sub>h</sub></i> is its cross-level part.</li>
+    <li><b>Bifurcating Markov chains</b> Guyon (2007) and <a href="https://arxiv.org/abs/2012.04741">Bitseki Penda and Delmas (2022)</a> prove central limit theorems for additive functionals on binary trees. Appendix <span data-ref="sec:bmc">B</span> of the paper embeds the projected sum from step 3 in that framework, so the Gaussian limit of the projection is an application of existing theory.</li>
+    <li><b>Layer-ordered heaps</b> <a href="https://peerj.com/articles/cs-501/">Serang (2021)</a> and <a href="https://arxiv.org/abs/2007.13356">Pennington, Kreitzberg, Lucke and Serang (2020)</a>. These are the heaps with <i class="v">I<sub>h</sub></i> = 0. The connection motivates the statistic; the paper claims no algorithmic consequence.</li>
+  </ul>
+  <div class="two wide">
+    <div><h3>What I claim as the paper's contribution</h3><ul>
+      <li>The statistic itself and its height-weighted family.</li>
+      <li>The reduction of the pair count to an additive sum over blocks, with explicit error bounds.</li>
+      <li>The constants <i class="v">c</i>, <i class="v">β</i>, <i class="v">κ</i> and <i class="v">v</i>, including the product formula for <i class="v">κ</i>.</li>
+      <li>Strict positivity of the variance and joint non-degeneracy for every weight array.</li>
+    </ul></div>
+    <div><h3>Standard tools it relies on</h3><ul>
+      <li>The clock construction of a uniform linear extension of a tree.</li>
+      <li>The Efron–Stein inequality and Hoeffding's projection.</li>
+      <li>The Berry–Esseen theorem for the rate.</li>
+      <li>Central limit theory for bifurcating Markov chains, as an alternative route to the Gaussian limit.</li>
+    </ul></div>
+  </div>
+  <p>I found no earlier appearance of this statistic or these constants in a literature search, but that search was bounded and does not establish priority. Novelty is one of the things I am asking a reader to judge.</p>
+
+  <h2 id="checks"><span class="num">7</span>What has been checked, and what has not</h2>
+  <p><b class="sans">No proof in the paper has been reviewed by a mathematician.</b> I developed the arguments with substantial AI assistance (section 9). My repository records adversarial review passes run by AI models, and numerical checks, including the ones below. These are author-side checks: they catch errors, but they are not independent proof review, and a model checking another model's work is not an outside referee.</p>
+  <p>The table lists each result, where it is in the paper, and what supports it now. The rows marked model-specific are arguments written for this paper and are where review is most needed.</p>
+  <div class="tscroll">
+  <table class="checks">
+    <thead><tr><th>Result</th><th>Where</th><th>Kind</th><th>Current support</th></tr></thead>
+    <tbody>
+      <tr><td>Clocks give a uniform heap</td><td>Lemma <span data-ref="lem:clocks">2</span></td><td><span class="pill std">standard</span></td><td>Classical sequential generator via the hook-length formula; short proof included.</td></tr>
+      <tr><td>Exact mean identity and the constants <i class="v">c</i>, <i class="v">β</i></td><td>eqs. (<span data-ref="eq:c">2</span>), (<span data-ref="eq:meanfinite">11</span>)–(<span data-ref="eq:meanerror">14</span>)</td><td><span class="pill model">model-specific</span></td><td>Proof in the paper; exact rational means up to height 14 from race recurrences, which match brute-force enumeration and the exact distribution recurrence at small heights; interval certificates.</td></tr>
+      <tr><td>The <i class="v">κ</i> log₂ <i class="v">n</i> term</td><td>Section <span data-ref="sec:logterm">3.1</span>, eqs. (<span data-ref="eq:kappaintegral">15</span>)–(<span data-ref="eq:param">18</span>)</td><td><span class="pill model">model-specific</span></td><td>Proof in the paper; the derivative bounds (16) and the parameter perturbation (18) are the delicate steps. Figure 8 agrees numerically.</td></tr>
+      <tr><td>Product formula for <i class="v">κ</i></td><td>Section <span data-ref="sec:kappaprod">3.2</span></td><td><span class="pill std">standard</span></td><td>Euler's second sum; checked against the density integral to 256 bits.</td></tr>
+      <tr><td>Squared-resampling estimate</td><td>Lemma <span data-ref="lem:resample">3</span></td><td><span class="pill model">model-specific</span></td><td>Proof in the paper only.</td></tr>
+      <tr><td>Block approximation</td><td>Lemma <span data-ref="lem:approx">4</span></td><td><span class="pill model">model-specific</span></td><td>Proof in the paper only.</td></tr>
+      <tr><td>Projection and fixed-<i class="v">K</i> CLT</td><td>eqs. (<span data-ref="eq:projection">20</span>), (<span data-ref="eq:fixedK">21</span>)</td><td><span class="pill std">standard</span></td><td>Hoeffding decomposition and the iid CLT; the projection identity (20) is model-specific.</td></tr>
+      <tr><td>Variance positivity and joint limits</td><td>Section <span data-ref="sec:positivity">5.1</span></td><td><span class="pill model">model-specific</span></td><td>Proof in the paper; finite checks with positive, signed and zero weights.</td></tr>
+      <tr><td>Kolmogorov rate <i class="v">n</i><sup>−1/9</sup>(log <i class="v">n</i>)<sup>4/9</sup></td><td>Section <span data-ref="sec:rate">5.2</span></td><td><span class="pill model">model-specific</span></td><td>Proof in the paper only; not claimed sharp.</td></tr>
+      <tr><td>Geometric tail of <i class="v">v</i> − <i class="v">v<sub>K</sub></i></td><td>Section <span data-ref="sec:tail">6</span></td><td><span class="pill model">model-specific</span></td><td>Proof in the paper; consistent with computed values (Figure 7).</td></tr>
+      <tr><td>Interval certificates for <i class="v">c</i>, <i class="v">β</i>, <i class="v">κ</i>, <i class="v">v</i></td><td>Section <span data-ref="sec:compute">7</span></td><td><span class="pill std">computation</span></td><td>Outward-rounded fixed-point arithmetic, reproducible from the repository. A certificate checks the formula's value, not its proof.</td></tr>
+      <tr><td>Bifurcating Markov chain route</td><td>Appendix <span data-ref="sec:bmc">B</span></td><td><span class="pill std">existing theory</span></td><td>The paper checks the cited theorem's assumptions; a specialist should confirm them.</td></tr>
+      <tr><td>Second-order variance</td><td>Appendix <span data-ref="sec:second">C</span></td><td><span class="pill open">open</span></td><td>Not claimed. Reduced to the convergence of two sequences.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 class="step-h">Numerical checks made for this page</h3>
+  <p>I had an AI assistant (Claude) run these while preparing this page, with its own code rather than my repository's scripts. That code is not published with the page. Like the repository's checks, these test the stated numbers, not the proofs.</p>
+  <div class="tscroll">
+  <table class="checks">
+    <thead><tr><th>Claim in the paper</th><th>How it was checked</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>The three distributions on 7 nodes; variances 9/20 and 18/5</td><td>Brute force over all 80 heaps</td><td><span class="pill ok">Match</span></td></tr>
+      <tr><td><i class="v">c</i> ≈ 0.0275451 and <i class="v">β</i> ≈ 0.1947288</td><td>A separate recursion on races between paths, in 80-digit arithmetic: 0.02754507 and 0.19472883. Figure 4 also recomputes <i class="v">c</i> live from the partial-fraction formula.</td><td><span class="pill ok">Match</span></td></tr>
+      <tr><td><i class="v">κ</i> ≈ 0.2030499 and the <i class="v">K</i> · 4<sup>−<i class="v">K</i></sup> decay behind it</td><td>Product evaluated directly; decay compared with exact values of <i class="v">c<sub>K,K</sub></i> up to <i class="v">K</i> = 40</td><td><span class="pill ok">Match</span></td></tr>
+      <tr><td><i class="v">v</i> ≈ 0.0033489; blocks of height 4 capture 97%</td><td>Section <span data-ref="sec:compute">7</span> recurrence in 120-digit arithmetic: <i class="v">v</i> = 0.00334893 and <i class="v">v</i><sub>4</sub>/<i class="v">v</i> = 0.9707</td><td><span class="pill ok">Match</span></td></tr>
+      <tr><td>The convergence rate in eq. (<span data-ref="eq:rate">8</span>), the interval-arithmetic certificates, and the hypotheses verified in Appendix <span data-ref="sec:bmc">B</span></td><td>Not independently checked</td><td><span class="pill open">Not checked</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="open-problems"><span class="num">8</span>Open problems</h2>
+  <p>These are the directions where I would most value an advisor's input.</p>
+  <ol class="open">
+    <li><b>A sharper Gaussian rate.</b> The exponent 1/9 comes from a smoothing step that takes the cube root of an <i class="v">L</i>² error. A Stein-type bound for nonlinear statistics may avoid that loss.</li>
+    <li><b>Heaps of any size.</b> The theorem covers perfect trees. Since the paper, I have worked out (proof not yet reviewed) that for a heap of any size the mean is <i class="v">F</i>(<i class="v">α</i>) <i class="v">n</i>² to leading order, where <i class="v">α</i> is the fill fraction of the last level and <i class="v">F</i>(<i class="v">α</i>) = <i class="v">c</i> + <i class="v">A α</i>(1 − <i class="v">α</i>)/(1 + <i class="v">α</i>)², <i class="v">A</i> ≈ 0.283. It rises from <i class="v">c</i> to about 2.3<i class="v">c</i> at <i class="v">α</i> = 1/3, because leaves then sit at two depths. Exact means for every <i class="v">n</i> ≤ 4096 and Monte Carlo agree. The variance looks periodic in <i class="v">α</i> too, and the Gaussian limit for general <i class="v">n</i> is still a conjecture.</li>
+    <li><b>The constant term of the mean.</b> The paper proves the <i class="v">O</i>(1) remainder is bounded. Since the paper, I have a proof (not yet reviewed) that it converges, with an explicit series for the limit; numerically the limit is −0.1444306965. The value is not certified, because the proof gives no explicit rate. The remainders at heights up to 60 are certified by interval arithmetic.</li>
+    <li><b>The second-order variance.</b> Appendix <span data-ref="sec:second">C</span> reduces the conjecture Var <i class="v">I<sub>h</sub></i> = <i class="v">v n</i>³ − <i class="v">γ n</i>² + <i class="v">o</i>(<i class="v">n</i>²) to the convergence of two explicit sequences. Since the paper, I have computed Var <i class="v">I<sub>h</sub></i> exactly up to height 16 and with certified bounds up to height 64. The data give <i class="v">γ</i> ≈ 0.0222587 and show both sequences converging, but convergence is still unproved; I have reduced it to a rate for the variance contributed by pairs across the root.</li>
+    <li><b>Other shapes.</b> <i class="v">d</i>-ary heaps and other tree families that admit the same clock construction.</li>
+    <li><b>An application.</b> Whether <i class="v">I<sub>h</sub></i>, or a weighted version of it, controls the cost of turning a heap into a layer-ordered heap.</li>
+  </ol>
+
+  <h2 id="about"><span class="num">9</span>Note on AI usage</h2>
+  <div class="statement">
+    <p>I am a sophomore at Harvey Mudd College, majoring in Computer Science and Mathematics.</p>
+    <p>This project began with my own investigation into counting valid binary min-heaps. My initial counting approach mistakenly assumed a stronger ordering property between successive heap levels. After asking an AI assistant to help correct this assumption, I was introduced to level-ordered heaps and became interested in quantifying the distinction between these structures and ordinary heaps.</p>
+    <p>This led to the inversion statistic <i class="v">I<sub>h</sub></i>, which I asked AI to investigate, initially focusing on its expected value. The investigation subsequently expanded into asymptotic expectations, variance bounds, limiting distributions, and related generalizations.</p>
+    <p>My primary contributions have been originating the problem, directing the investigation, choosing which mathematical questions to pursue, and computationally assessing the proposed results. For validation, I instructed AI to generate brute-force enumeration and verification scripts, then examined their outputs to check whether they agreed with the theoretical predictions.</p>
+    <p>AI assistance has been substantial, including the development of mathematical arguments, proof derivations, implementation of computational experiments, and preparation of the manuscript. I have not independently derived or fully verified the central proofs, so I regard the current results as computationally supported but still requiring independent mathematical review.</p>
+    <p>I also built this page with an AI assistant, including its text, the figure code and the numerical checks in section 7. I directed it and checked the result against my repository, but the same caveat applies: the page explains the paper's claims and does not add independent verification of the proofs.</p>
+    <p>I am seeking feedback from researchers who can help assess the proofs, establish the novelty of the results relative to existing literature, and identify promising directions for further development.</p>
+  </div>
+  <div class="contact">
+    <h3>Contact</h3>
+    <div>Raem Rahman</div>
+    <div><a href="mailto:rarahman@g.hmc.edu">rarahman@g.hmc.edu</a></div>
+    <div>340 E Foothill Blvd, Locker #743, Claremont, CA 91711</div>
+  </div>
+
+  <h2 id="paper"><span class="num">10</span>The paper in full</h2>
+  <p>All <span data-paper="pages">16</span> pages of the manuscript dated <span data-paper="date">5 November 2026</span>, shown as page images. Scroll inside the frame to read.</p>
+  <figure class="wide" id="fig-paper">
+    <div class="reader" tabindex="0" role="region" aria-label="The paper">
+<!-- paper-pages -->
+    </div>
+    <figcaption><b>Height-weighted inversions in uniformly labelled binary heaps</b>, Raem Rahman. On a phone, scroll sideways inside the frame or view on a larger screen.</figcaption>
+  </figure>
+
+  <footer>
+    The paper cites source code and exact data in my repository, which is not yet public; I am happy to share access on request.<br>
+    The figures on this page are computed in the browser. The constants are the paper's, rechecked as described in section 7.
+  </footer>
+</main>
+<div id="tip" role="status" hidden></div>
+
+<script>
+"use strict";
+const DATA = {"c":0.027545071034416883,"beta":0.19472883045856718,"kappa":0.20304990368874287,"rows":[{"h":1,"n":3,"EI":0.0,"s0":0.0,"s1":-0.08263521310325064,"s2":0.3362808520659496,"s3":0.014454368944249774},{"h":2,"n":7,"EI":0.5,"s0":0.01020408163265306,"s1":-0.12138692581234674,"s2":0.513393332523543,"s3":-0.056639814020371736},{"h":3,"n":15,"EI":3.975,"s0":0.017666666666666667,"s1":-0.14817606551625323,"s2":0.6982914741347093,"s3":-0.0950022850260557},{"h":4,"n":31,"EI":21.323579545454546,"s0":0.02218894853845426,"s1":-0.16603979737484123,"s2":0.8893600255955046,"s3":-0.11658905808367566},{"h":5,"n":63,"EI":98.14331489855863,"s0":0.024727466590717718,"s1":-0.17750907995304724,"s2":1.0848442818477566,"s3":-0.12884183093955784},{"h":6,"n":127,"EI":420.8271694614047,"s0":0.026091336689280473,"s1":-0.184624261832324,"s2":1.2832802155328824,"s3":-0.13577153702719796},{"h":7,"n":255,"EI":1742.945985177187,"s0":0.026804244293382344,"s1":-0.1889108189638069,"s2":1.4835929311638683,"s3":-0.1396597642440935},{"h":8,"n":511,"EI":7094.7751156858085,"s0":0.027170450157918392,"s1":-0.19143126789072817,"s2":1.685054472165736,"s3":-0.14182195490898164},{"h":9,"n":1023,"EI":28629.395249895253,"s0":0.027356523564942063,"s1":-0.1928840612727389,"s2":1.887198877102326,"s3":-0.14301394668064912},{"h":10,"n":2047,"EI":115023.08437804985,"s0":0.02745044086775859,"s1":-0.19370795114952316,"s2":2.089739945613074,"s3":-0.1436659233660632},{"h":11,"n":4095,"EI":461108.8627494492,"s0":0.0274976549172924,"s1":-0.19416899962475032,"s2":2.292507264480087,"s3":-0.14402005272084023},{"h":12,"n":8191,"EI":1846474.6265717354,"s0":0.0275213347166538,"s1":-0.19442417879740045,"s2":2.4954017566165656,"s3":-0.14421122998819735},{"h":13,"n":16383,"EI":7389983.590270985,"s0":0.027533195057784926,"s1":-0.19456412516131033,"s2":2.6983668849589604,"s3":-0.14431388655470084},{"h":14,"n":32767,"EI":29568111.870257337,"s0":0.027539130903036394,"s1":-0.19464028494437885,"s2":2.9013708634088657,"s3":-0.14436875199432656},{"h":15,"n":65535,"EI":118288810.44930378,"s0":0.02754210038574958,"s1":-0.19468146041149417,"s2":3.104396034929893,"s3":-0.14439795416012122},{"h":16,"n":131071,"EI":473187976.2926091,"s0":0.027543585552528765,"s1":-0.1947035965571889,"s2":3.30743268755166,"s3":-0.14441344020055893},{"h":17,"n":262143,"EI":1892817383.3290935,"s0":0.027544328251130637,"s1":-0.1947154390061036,"s2":3.5104755231587093,"s3":-0.14442162576258893},{"h":18,"n":524287,"EI":7571400499.410641,"s0":0.02754469963144968,"s1":-0.19472174746457435,"s2":3.7135216715172397,"s3":-0.1444259398313711},{"h":19,"n":1048575,"EI":30285863940.21716,"s0":0.027544885329917612,"s1":-0.19472509532318164,"s2":3.916569586892102,"s3":-0.14442820751413654},{"h":20,"n":2097151,"EI":121143979657.01303,"s0":0.027544978181367162,"s1":-0.19472686607048015,"s2":4.119618441098426,"s3":-0.144429396680898}],"vK":[0.0009300485627747286,0.0017115830470137599,0.002559560953691883,0.0030489826671145554,0.003250845711584739,0.0033197932718242954,0.00334079750049869,0.0033467504922819104,0.003348361351367487,0.0033487844819874283,0.0033488935422762173,0.003348921318781446,0.003348928340918247,0.0033489301081336843,0.0033489305516600965]};
+const C = DATA.c, BETA = DATA.beta, KAPPA = DATA.kappa, V = 0.0033489;
+const NS = "http://www.w3.org/2000/svg";
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function svg(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function html(tag, attrs, parent, text) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const fmtInt = x => Math.round(x).toLocaleString("en-US");
+function fmt(x, d) { return x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"); }
+function onWidth(container, draw) {
+  let w = 0;
+  const run = () => { const nw = Math.round(container.clientWidth); if (nw > 0) { w = nw; draw(w); } };
+  if (window.ResizeObserver) new ResizeObserver(() => { const nw = Math.round(container.clientWidth); if (nw > 0 && nw !== w) { w = nw; draw(w); } }).observe(container);
+  run();
+  return () => draw(w || container.clientWidth);
+}
+function niceTicks(lo, hi, target) {
+  const span = hi - lo || 1, raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const m = raw / p, step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step, out = [];
+  for (let x = a; x <= b + step * 1e-6; x += step) out.push(Math.abs(x) < step * 1e-9 ? 0 : x);
+  return { ticks: out, step, lo: a, hi: b };
+}
+function decimalsFor(step) { return Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9))); }
+function topRoundedBar(x, y, w, h) {
+  const r = Math.max(0, Math.min(4, w / 3, h));
+  return "M" + x + "," + (y + h) + "V" + (y + r) + "Q" + x + "," + y + " " + (x + r) + "," + y + "H" + (x + w - r) + "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) + "V" + (y + h) + "Z";
+}
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function placeTip(text, x, y) {
+  tip.textContent = text; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let left = x + 12, top = y - r.height - 10;
+  if (left + r.width > window.innerWidth - 8) left = Math.max(8, x - r.width - 12);
+  if (top < 8) top = y + 16;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+  if (t) placeTip(t.getAttribute("data-tip"), e.clientX, e.clientY); else tip.hidden = true;
+});
+document.addEventListener("pointerleave", () => { tip.hidden = true; });
+document.addEventListener("focusin", e => {
+  const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+  if (t) { const r = t.getBoundingClientRect(); placeTip(t.getAttribute("data-tip"), r.left + r.width / 2, r.top); }
+});
+document.addEventListener("focusout", () => { tip.hidden = true; });
+window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+/* ---------- Figure 1: heap explorer ---------- */
+const depthOf = i => 31 - Math.clz32(i);
+const MEAN_SMALL = { 3: 3.975, 4: 21.3235795455 };
+const heapUI = {
+  tree: document.getElementById("tree"), count: document.getElementById("inv-count"),
+  what: document.getElementById("inv-what"), avg: document.getElementById("inv-avg"),
+  time: document.getElementById("inv-time"), swaps: document.getElementById("swaps"),
+  swapText: document.getElementById("swap-readout"), legend: document.getElementById("heap-legend"),
+  back: document.getElementById("btn-back"), fwd: document.getElementById("btn-fwd"),
+  play: document.getElementById("btn-play"), reset: document.getElementById("btn-unsort")
+};
+let heap = null, heapAnim = 0, sortTimer = 0, heapRng = mulberry32(20261168);
+
+function inversionPairs(n, label) {
+  const pairs = [];
+  for (let u = 1; u <= n; u++) for (let v = 1; v <= n; v++)
+    if (depthOf(u) < depthOf(v) && label[u] > label[v]) pairs.push([u, v]);
+  return pairs;
+}
+function sampleHeap(h, rng) {
+  const n = (2 << h) - 1, T = new Float64Array(n + 1), X = new Float64Array(n + 1);
+  for (let i = 1; i <= n; i++) {
+    const rate = (2 << (h - depthOf(i))) - 1;
+    X[i] = -Math.log(1 - rng()) / rate; T[i] = T[i >> 1] + X[i];
+  }
+  const order = []; for (let i = 1; i <= n; i++) order.push(i);
+  order.sort((a, b) => T[a] - T[b]);
+  const label = new Int32Array(n + 1); order.forEach((v, k) => { label[v] = k + 1; });
+  const pairs = inversionPairs(n, label);
+  let tmax = 0; for (let i = 1; i <= n; i++) if (T[i] > tmax) tmax = T[i];
+  // level-sorted target position: by depth, label order kept inside each level
+  const sorted = order.slice().sort((a, b) => depthOf(a) - depthOf(b) || label[a] - label[b]);
+  const tgt = new Int32Array(n + 1); sorted.forEach((v, j) => { tgt[v] = j; });
+  return { h, n, T, X, label, pairs, tmax, sorted, tgt, cur: order.slice(), hist: [], last: null, visT: Infinity };
+}
+function crossingsOf(hp) {
+  const c = hp.cur, inv = new Uint8Array(hp.n + 1); let x = 0;
+  for (let a = 0; a < c.length; a++) for (let b = a + 1; b < c.length; b++)
+    if (hp.tgt[c[a]] > hp.tgt[c[b]]) { x++; inv[c[a]] = inv[c[b]] = 1; }
+  return { x, inv };
+}
+function drawSwaps() {
+  const hp = heap, box = heapUI.swaps, w = Math.round(box.clientWidth);
+  if (!hp || !w) return;
+  box.textContent = "";
+  const n = hp.n, cw = w / n, ch = 20, y1 = 18, y2 = 92, H = 128;
+  const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img",
+    "aria-label": "Nodes in label order joined to their level-sorted positions; each crossing is one inversion" }, box);
+  const vis = v => hp.T[v] <= hp.visT, cx = k => (k + 0.5) * cw, { inv } = crossingsOf(hp);
+  const last = hp.last || [], nx = pendingPair(hp);
+  svg("text", { class: "row", x: 0, y: 8 }, s, "Label order");
+  svg("text", { class: "row", x: 0, y: H - 6 }, s, "Sorted by level");
+  const gL = svg("g", null, s), gC = svg("g", null, s);
+  hp.cur.forEach((v, k) => {
+    if (!vis(v)) return;
+    svg("line", { class: "ln" + (inv[v] ? " x" : ""), x1: cx(k), y1: y1 + ch, x2: cx(hp.tgt[v]), y2: y2 }, gL);
+  });
+  const cell = (v, k, y, show, mark, next) => {
+    const d = depthOf(v);
+    if (!show) { svg("rect", { class: "empty", x: k * cw + 1, y, width: Math.max(1, cw - 2), height: ch, rx: 3 }, gC); return; }
+    const g = svg("g", { class: "l" + d + (mark ? " moved" : "") + (next ? " nx" : ""), "data-tip": "Label " + hp.label[v] + " on level " + d }, gC);
+    svg("rect", { class: "disc", x: k * cw + 1, y, width: Math.max(1, cw - 2), height: ch, rx: 3 }, g);
+    if (cw >= 13) svg("text", { x: cx(k), y: y + ch / 2 + 0.5 }, g, String(d));
+  };
+  hp.cur.forEach((v, k) => cell(v, k, y1, vis(v), last.includes(v), nx.includes(v)));
+  hp.sorted.forEach((v, j) => cell(v, j, y2, vis(v), false));
+}
+function pendingPair(hp) { if (hp.visT !== Infinity) return []; const k = nextSwap(hp); return k < 0 ? [] : [hp.cur[k], hp.cur[k + 1]]; }
+function nextSwap(hp) {
+  const c = hp.cur;
+  for (let k = 0; k + 1 < c.length; k++) if (depthOf(c[k]) > depthOf(c[k + 1])) return k;
+  return -1;
+}
+function swapStatus() {
+  const hp = heap, left = hp.pairs.length, done = hp.hist.length, building = hp.visT !== Infinity;
+  heapUI.back.disabled = building || done === 0;
+  heapUI.fwd.disabled = heapUI.play.disabled = building || left === 0;
+  heapUI.reset.disabled = building || done === 0;
+  heapUI.play.textContent = sortTimer ? "Pause" : "Play";
+  if (building) { heapUI.swapText.textContent = "The top row fills from the left as clocks ring."; return; }
+  const plural = (k, w) => k + " " + w + (k === 1 ? "" : "s"), nx = pendingPair(hp);
+  let msg = done ? "Swap " + done + " done. " : plural(left, "crossing") + " between the rows, one for each inversion. ";
+  if (nx.length) {
+    const [a, b] = nx;
+    msg += "Next, swap " + (done + 1) + " of " + (done + left) + ": label " + hp.label[a] + " (level " + depthOf(a) + ") and label " + hp.label[b] + " (level " + depthOf(b) + ") trade places, removing the dashed arc and " + (left === 1 ? "the last inversion." : "leaving " + plural(left - 1, "inversion") + ".");
+  } else msg += "No inversions left: the heap is level-ordered.";
+  heapUI.swapText.textContent = msg;
+}
+function refreshAfterSwap() {
+  const hp = heap;
+  hp.pairs = inversionPairs(hp.n, hp.label);
+  drawTree(); drawSwaps(); swapStatus();
+}
+function doSwap(k) {
+  // positions k, k+1 hold consecutive labels k+1, k+2; the deeper node gives up the smaller one
+  const hp = heap, c = hp.cur, a = c[k], b = c[k + 1];
+  c[k] = b; c[k + 1] = a; hp.label[b] = k + 1; hp.label[a] = k + 2;
+  hp.last = [a, b];
+}
+function stepForward() {
+  const k = nextSwap(heap); if (k < 0) return false;
+  doSwap(k); heap.hist.push(k); refreshAfterSwap(); return true;
+}
+function stepBack() {
+  if (!heap.hist.length) return;
+  const k = heap.hist.pop(); doSwap(k);
+  if (heap.hist.length) { const j = heap.hist[heap.hist.length - 1]; heap.last = [heap.cur[j + 1], heap.cur[j]]; } else heap.last = null;
+  refreshAfterSwap();
+}
+function stopSort() { clearTimeout(sortTimer); sortTimer = 0; }
+function togglePlay() {
+  if (sortTimer) { stopSort(); swapStatus(); return; }
+  if (heap.visT !== Infinity) return;
+  if (reduceMotion) { while (nextSwap(heap) >= 0) { const k = nextSwap(heap); doSwap(k); heap.hist.push(k); } refreshAfterSwap(); return; }
+  const delay = Math.max(250, Math.min(700, 9000 / Math.max(1, heap.pairs.length)));
+  const tick = () => { if (stepForward() && heap.pairs.length) { sortTimer = setTimeout(tick, delay); swapStatus(); } else { sortTimer = 0; swapStatus(); } };
+  sortTimer = -1; tick();
+}
+function resetSort() { stopSort(); while (heap.hist.length) doSwap(heap.hist.pop()); heap.last = null; refreshAfterSwap(); }
+function drawTree() {
+  const hp = heap, h = hp.h, n = hp.n, t = heapUI.tree;
+  const W = h === 3 ? 520 : 960, R = h === 3 ? 17 : 14, gap = h === 3 ? 66 : 62, top = R + 8;
+  const H = top + h * gap + R + 10;
+  t.setAttribute("viewBox", "0 0 " + W + " " + H);
+  t.style.minWidth = h === 3 ? "300px" : "720px";
+  t.style.maxWidth = h === 3 ? "600px" : "none";
+  while (t.firstChild) t.removeChild(t.firstChild);
+  t.classList.remove("focus");
+  const pos = [null];
+  for (let i = 1; i <= n; i++) { const d = depthOf(i), k = i - (1 << d); pos.push({ x: (k + 0.5) * W / (1 << d), y: top + d * gap }); }
+  const gE = svg("g", null, t), gA = svg("g", null, t), gN = svg("g", null, t), nxp = pendingPair(hp);
+  for (let i = 2; i <= n; i++) svg("line", { class: "edge", x1: pos[i >> 1].x, y1: pos[i >> 1].y, x2: pos[i].x, y2: pos[i].y }, gE);
+  hp.arcEls = hp.pairs.map(([u, v]) => {
+    const a = pos[u], b = pos[v], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
+    const s = (dx >= 0 ? -1 : 1) * 0.16;
+    return svg("path", { class: "arc" + (nxp.length && u === nxp[1] && v === nxp[0] ? " nx" : ""), d: "M" + a.x + "," + a.y + "Q" + (mx - dy * s) + "," + (my + dx * s) + " " + b.x + "," + b.y, "data-u": u, "data-v": v }, gA);
+  });
+  hp.nodeEls = [null];
+  const circ = 2 * Math.PI * (R - 1.5), last = hp.last || [];
+  for (let i = 1; i <= n; i++) {
+    const d = depthOf(i), mine = hp.pairs.filter(p => p[0] === i || p[1] === i).length;
+    const g = svg("g", { class: "node l" + d + (last.includes(i) ? " moved" : "") + (nxp.includes(i) ? " nx" : ""), tabindex: "0", role: "img", "data-i": i,
+      "aria-label": "Label " + hp.label[i] + ", level " + d + ", in " + mine + " out-of-order pairs",
+      "data-tip": "Label " + hp.label[i] + " on level " + d + ". Out of level order with " + mine + (mine === 1 ? " node." : " nodes.") }, gN);
+    svg("circle", { class: "disc", cx: pos[i].x, cy: pos[i].y, r: R }, g);
+    svg("circle", { class: "ring", cx: pos[i].x, cy: pos[i].y, r: R - 1.5, "stroke-dasharray": circ, "stroke-dashoffset": circ, transform: "rotate(-90 " + pos[i].x + " " + pos[i].y + ")" }, g);
+    svg("text", { x: pos[i].x, y: pos[i].y + 0.5, "font-size": h === 3 ? 14 : 12 }, g, String(hp.label[i]));
+    const on = () => { t.classList.add("focus"); hp.arcEls.forEach(a => a.classList.toggle("on", +a.getAttribute("data-u") === i || +a.getAttribute("data-v") === i)); };
+    const off = () => { t.classList.remove("focus"); };
+    g.addEventListener("pointerenter", on); g.addEventListener("pointerleave", off);
+    g.addEventListener("focus", on); g.addEventListener("blur", off);
+    hp.nodeEls.push(g);
+  }
+  hp.circ = circ;
+  heapUI.count.textContent = hp.pairs.length;
+  heapUI.what.textContent = hp.pairs.length === 1 ? "cross-level inversion in this heap" : "cross-level inversions in this heap";
+}
+function drawHeap() {
+  const hp = heap, h = hp.h;
+  drawTree();
+  heapUI.legend.textContent = "";
+  for (let d = 0; d <= h; d++) { const it = html("span", { class: "item" }, heapUI.legend); html("span", { class: "sw l" + d }, it); it.appendChild(document.createTextNode(d === 0 ? "level 0 (root)" : d === h ? "level " + d + " (leaves)" : "level " + d)); }
+  const it = html("span", { class: "item" }, heapUI.legend); html("span", { class: "sw line" }, it); it.appendChild(document.createTextNode("out-of-order pair"));
+  heapUI.avg.textContent = "Average over all heaps of this size: " + fmt(MEAN_SMALL[h], 2);
+  showFinal();
+}
+function showFinal() {
+  const hp = heap;
+  for (let i = 1; i <= hp.n; i++) hp.nodeEls[i].classList.remove("pending", "active");
+  hp.arcEls.forEach(a => a.classList.remove("hidden"));
+  hp.visT = Infinity;
+  heapUI.count.textContent = hp.pairs.length;
+  heapUI.what.textContent = hp.pairs.length === 1 ? "cross-level inversion in this heap" : "cross-level inversions in this heap";
+  heapUI.time.textContent = "";
+  drawSwaps(); swapStatus();
+}
+function newHeap(h) {
+  cancelAnimationFrame(heapAnim); stopSort();
+  heap = sampleHeap(h, heapRng); drawHeap();
+}
+function buildWithClocks() {
+  cancelAnimationFrame(heapAnim); stopSort();
+  heap = sampleHeap(heap.h, heapRng); drawHeap();
+  if (reduceMotion) return;
+  heapUI.tree.querySelectorAll(".nx").forEach(e => e.classList.remove("nx"));   // no swap preview until every clock has rung
+  heap.visT = 0; drawSwaps(); swapStatus();
+  const hp = heap, dur = hp.n > 15 ? 11000 : 8000, t0 = performance.now();
+  function frame(now) {
+    const tau = Math.min(1, (now - t0) / dur), t = hp.tmax * Math.pow(tau, 1.8) * 1.0001;
+    let done = 0;
+    for (let i = 1; i <= hp.n; i++) {
+      const g = hp.nodeEls[i], started = i === 1 || t >= hp.T[i >> 1], fin = t >= hp.T[i];
+      g.classList.toggle("pending", !started); g.classList.toggle("active", started && !fin);
+      if (started && !fin) g.children[1].setAttribute("stroke-dashoffset", hp.circ * (1 - (t - (i === 1 ? 0 : hp.T[i >> 1])) / hp.X[i]));
+      if (fin) done++;
+    }
+    let shown = 0;
+    hp.arcEls.forEach((a, k) => { const p = hp.pairs[k], vis = t >= hp.T[p[0]] && t >= hp.T[p[1]]; a.classList.toggle("hidden", !vis); if (vis) shown++; });
+    heapUI.count.textContent = shown;
+    heapUI.what.textContent = "inversions so far, " + done + " of " + hp.n + " clocks have rung";
+    heapUI.time.textContent = "clock time " + fmt(t, 3);
+    if (tau < 1) { hp.visT = t; drawSwaps(); swapStatus(); heapAnim = requestAnimationFrame(frame); } else { hp.visT = Infinity; drawTree(); showFinal(); }
+  }
+  heapAnim = requestAnimationFrame(frame);
+}
+(function initHeap() {
+  const wide = window.innerWidth >= 760, h = wide ? 4 : 3;
+  document.getElementById(h === 4 ? "size-31" : "size-15").checked = true;
+  newHeap(h);
+  onWidth(heapUI.swaps, () => drawSwaps());
+  document.getElementById("btn-new").addEventListener("click", () => newHeap(heap.h));
+  document.getElementById("btn-build").addEventListener("click", buildWithClocks);
+  heapUI.fwd.addEventListener("click", () => { stopSort(); stepForward(); });
+  heapUI.back.addEventListener("click", () => { stopSort(); stepBack(); });
+  heapUI.play.addEventListener("click", togglePlay);
+  heapUI.reset.addEventListener("click", resetSort);
+  document.querySelectorAll('input[name="size"]').forEach(r => r.addEventListener("change", () => { if (r.checked) newHeap(+r.value); }));
+})();
+
+/* ---------- Figure 2: live simulation ---------- */
+const LITTLE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+function makeSampler(h) {
+  const n = (2 << h) - 1, T = new Float64Array(n + 1), keys = new Float64Array(n), u32 = new Uint32Array(keys.buffer);
+  const lo = LITTLE ? 0 : 1, hgt = new Uint8Array(n + 1), rate = new Float64Array(n + 1), cnt = new Int32Array(h + 1);
+  for (let i = 1; i <= n; i++) { hgt[i] = h - depthOf(i); rate[i] = (2 << hgt[i]) - 1; }
+  return function (rng) {
+    for (let i = 1; i <= n; i++) {
+      const t = T[i >> 1] - Math.log(1 - rng()) / rate[i];
+      T[i] = t; keys[i - 1] = t;
+      const j = 2 * (i - 1) + lo; u32[j] = (u32[j] & ~15) | hgt[i];   // tag the height in the 4 lowest mantissa bits
+    }
+    keys.sort(); cnt.fill(0);
+    let inv = 0;
+    for (let k = 0; k < n; k++) {
+      const r = u32[2 * k + lo] & 15; let s = 0;
+      for (let q = 0; q < r; q++) s += cnt[q];
+      inv += s; cnt[r]++;
+    }
+    return inv;
+  };
+}
+const SIM = { h: 8, n: 511, N: 0, s1: 0, s2: 0, s3: 0, running: false, raf: 0, rng: mulberry32(7), sampler: null,
+  bins: new Float64Array(52), lo: -0.26, hi: 0.26, bars: null, geom: null, MAX: 500000 };
+const exactMean = h => DATA.rows[h - 1].EI;
+function simReset(h) {
+  SIM.h = h; SIM.n = (2 << h) - 1; SIM.N = 0; SIM.s1 = SIM.s2 = SIM.s3 = 0; SIM.bins.fill(0);
+  SIM.sampler = makeSampler(h); SIM.scale = Math.pow(SIM.n, 1.5); SIM.center = C * SIM.n * SIM.n; SIM.mu = exactMean(h);
+  document.getElementById("sim-h-out").textContent = "h = " + h + "  (n = " + fmtInt(SIM.n) + " nodes)";
+}
+function simBatch(count) {
+  const nb = SIM.bins.length, bw = (SIM.hi - SIM.lo) / nb;
+  for (let k = 0; k < count; k++) {
+    const I = SIM.sampler(SIM.rng), z = (I - SIM.center) / SIM.scale, y = (I - SIM.mu) / SIM.scale;
+    SIM.N++; SIM.s1 += y; SIM.s2 += y * y; SIM.s3 += y * y * y;
+    const b = Math.floor((z - SIM.lo) / bw); if (b >= 0 && b < nb) SIM.bins[b]++;
+  }
+}
+function drawHistFrame(w) {
+  const box = document.getElementById("hist"); box.textContent = "";
+  const H = 304, m = { l: 40, r: 12, t: 26, b: 44 }, pw = w - m.l - m.r, ph = H - m.t - m.b, ymax = 8;
+  const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": "Histogram of the normalised inversion count with the limiting Gaussian curve" }, box);
+  const X = z => m.l + (z - SIM.lo) / (SIM.hi - SIM.lo) * pw, Y = d => m.t + ph - d / ymax * ph;
+  for (const d of [2, 4, 6, 8]) { svg("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(d), y2: Y(d) }, s); svg("text", { x: m.l - 8, y: Y(d) + 4, "text-anchor": "end" }, s, String(d)); }
+  svg("text", { x: m.l - 8, y: Y(0) + 4, "text-anchor": "end" }, s, "0");
+  const gB = svg("g", null, s);
+  const nb = SIM.bins.length, bwz = (SIM.hi - SIM.lo) / nb, bwp = pw / nb;
+  SIM.bars = []; for (let b = 0; b < nb; b++) SIM.bars.push(svg("path", { class: "bar", tabindex: "-1" }, gB));
+  SIM.geom = { X, Y, ph, m, bwp, bwz, ymax };
+  let d = ""; const sd = Math.sqrt(V);
+  for (let k = 0; k <= 160; k++) { const z = SIM.lo + (SIM.hi - SIM.lo) * k / 160, p = Math.exp(-z * z / (2 * V)) / (sd * Math.sqrt(2 * Math.PI)); d += (k ? "L" : "M") + X(z).toFixed(1) + "," + Y(p).toFixed(1); }
+  svg("path", { class: "curve", d }, s);
+  svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0) }, s);
+  for (const z of [-0.2, -0.1, 0, 0.1, 0.2]) svg("text", { x: X(z), y: Y(0) + 18, "text-anchor": "middle" }, s, fmt(z, 1));
+  const ax = svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, s);
+  ax.appendChild(document.createTextNode("(I − c n²) / n"));
+  svg("tspan", { dy: -5, "font-size": 9 }, ax, "3/2");
+  svg("text", { class: "axis-title", x: 4, y: 12 }, s, "density");
+  updateHist();
+}
+function updateHist() {
+  if (!SIM.bars) return;
+  const g = SIM.geom, nb = SIM.bins.length, N = SIM.N || 1;
+  for (let b = 0; b < nb; b++) {
+    const dens = SIM.bins[b] / (N * g.bwz), hgt = Math.min(g.ph, dens / g.ymax * g.ph), gapx = g.bwp < 8 ? 1 : 2, x = g.m.l + b * g.bwp + gapx / 2, wbar = Math.max(1, g.bwp - gapx);
+    const el = SIM.bars[b];
+    el.setAttribute("d", hgt > 0.3 ? topRoundedBar(x, g.m.t + g.ph - hgt, wbar, hgt) : "");
+    const z0 = SIM.lo + b * g.bwz;
+    el.setAttribute("data-tip", fmt(z0, 2) + " to " + fmt(z0 + g.bwz, 2) + ": " + fmtInt(SIM.bins[b]) + " heaps (" + fmt(100 * SIM.bins[b] / N, 1) + "%)");
+  }
+  const N1 = SIM.N, set = (id, t) => { document.getElementById(id).textContent = t; };
+  set("st-n", fmtInt(N1));
+  set("st-n-r", N1 >= SIM.MAX ? "limit reached" : SIM.running ? "running" : "paused");
+  if (N1 > 1) {
+    const mean = SIM.s1 / N1, varz = (SIM.s2 / N1 - mean * mean) * N1 / (N1 - 1), sdz = Math.sqrt(varz);
+    const skew = (SIM.s3 / N1 - 3 * mean * SIM.s2 / N1 + 2 * mean * mean * mean) / (sdz * sdz * sdz);
+    set("st-mean", fmt(SIM.mu + mean * SIM.scale, SIM.h >= 10 ? 0 : 1));
+    set("st-mean-r", "exact: " + fmt(SIM.mu, SIM.h >= 10 ? 0 : 1));
+    set("st-var", fmt(varz, 5));
+    set("st-var-r", "± " + fmt(varz * Math.sqrt(2 / N1), 5) + " · limit v = 0.00335");
+    set("st-skew", fmt(skew, 3));
+  }
+}
+function simLoop() {
+  if (!SIM.running) return;
+  const t0 = performance.now();
+  while (performance.now() - t0 < 14 && SIM.N < SIM.MAX) simBatch(8);
+  if (SIM.N >= SIM.MAX) simSetRunning(false);
+  updateHist();
+  if (SIM.running) SIM.raf = requestAnimationFrame(simLoop);
+}
+function simSetRunning(on) {
+  SIM.running = on; cancelAnimationFrame(SIM.raf);
+  document.getElementById("btn-run").textContent = on ? "Pause" : "Run";
+  if (on) SIM.raf = requestAnimationFrame(simLoop); else updateHist();
+}
+(function initSim() {
+  simReset(8); simBatch(3000);
+  onWidth(document.getElementById("hist"), drawHistFrame);
+  document.getElementById("btn-run").addEventListener("click", () => simSetRunning(!SIM.running));
+  document.getElementById("btn-reset").addEventListener("click", () => { simSetRunning(false); simReset(SIM.h); updateHist(); ["st-mean", "st-var", "st-skew"].forEach(id => { document.getElementById(id).textContent = "–"; }); });
+  document.getElementById("sim-h").addEventListener("input", e => { const was = SIM.running; simSetRunning(false); simReset(+e.target.value); simBatch(SIM.h >= 11 ? 300 : 1500); updateHist(); if (was) simSetRunning(true); });
+})();
+
+/* ---------- Figure 3: pair geometry ---------- */
+(function initPair() {
+  const s = document.getElementById("pairsvg");
+  const P = { root: [320, 26], w: [320, 112], a1: [235, 162], u: [165, 218], b1: [405, 162], b2: [470, 218], v: [530, 286] };
+  const yr = P.u[1], ys = P.v[1], yl = P.w[1];
+  [[yl, "height ℓ"], [yr, "height r"], [ys, "height s"]].forEach(([y, t]) => {
+    svg("line", { class: "hl", x1: 70, x2: 600, y1: y, y2: y }, s);
+    svg("text", { x: 0, y: y + 4 }, s, t);
+  });
+  svg("line", { class: "shared", x1: P.root[0], y1: P.root[1], x2: P.w[0], y2: P.w[1] }, s);
+  svg("polyline", { class: "pu", points: [P.w, P.a1, P.u].map(p => p.join(",")).join(" ") }, s);
+  svg("polyline", { class: "pv", points: [P.w, P.b1, P.b2, P.v].map(p => p.join(",")).join(" ") }, s);
+  [["root", "dn"], ["a1", "dn"], ["b1", "dn"], ["b2", "dn"], ["w", "dn w"], ["u", "dn u"], ["v", "dn v"]].forEach(([k, c]) =>
+    svg("circle", { class: c, cx: P[k][0], cy: P[k][1], r: k === "u" || k === "v" || k === "w" ? 9 : 5 }, s));
+  svg("text", { class: "nm", x: P.u[0] - 16, y: P.u[1] + 5, "text-anchor": "end" }, s, "u");
+  svg("text", { class: "nm", x: P.v[0] + 16, y: P.v[1] + 5 }, s, "v");
+  svg("text", { x: P.root[0] + 14, y: P.root[1] + 4 }, s, "root");
+  svg("text", { x: P.w[0] + 16, y: P.w[1] - 8 }, s, "common ancestor");
+  svg("text", { x: P.root[0] + 14, y: 72 }, s, "shared clocks: cancel");
+  svg("text", { x: 196, y: 150, "text-anchor": "end" }, s, "u's private clocks");
+  svg("text", { x: 196, y: 166, "text-anchor": "end" }, s, "heights ℓ − 1 … r");
+  svg("text", { x: 452, y: 150 }, s, "v's private clocks");
+  svg("text", { x: 452, y: 166 }, s, "heights ℓ − 1 … s");
+  svg("text", { x: 320, y: 322, "text-anchor": "middle" }, s, "The pair is inverted when v's path finishes before u's.");
+})();
+
+/* ---------- Figure 4: ringing-time race ---------- */
+(function initRace() {
+  const lam = j => Math.pow(2, j + 1) - 1, EXTRA = 34, HMAX = 4;
+  const coef = r => { const L = r + EXTRA, A = [];
+    for (let k = r; k <= L; k++) { let p = 1; for (let j = r; j <= L; j++) if (j !== k) p *= lam(j) / (lam(j) - lam(k)); A.push([lam(k), p]); }
+    return A; };
+  const COEF = []; for (let r = 0; r <= 28; r++) COEF.push(coef(r));
+  const dens = (r, t) => Math.max(0, COEF[r].reduce((a, [l, c]) => a + c * l * Math.exp(-l * t), 0));
+  const pFirst = (r, s) => { let tot = 0; for (const [lk, a] of COEF[r]) { let p = 1; for (let j = s; j <= r + EXTRA; j++) p *= lam(j) / (lam(j) + lk); tot += a * p; } return tot; };
+  let cSum = 0; for (let r = 1; r <= 28; r++) for (let s = 0; s < r; s++) cSum += Math.pow(2, -r - s - 2) * pFirst(r, s);
+  console.assert(Math.abs(cSum - C) < 1e-9, "race sum does not reproduce c");
+  const lo = Math.log2(0.004), hi = Math.log2(8), NPT = 220;
+  const curves = []; for (let r = 0; r <= HMAX; r++) { const pts = []; for (let k = 0; k <= NPT; k++) { const x = lo + (hi - lo) * k / NPT, t = Math.pow(2, x); pts.push([x, t * dens(r, t) * Math.LN2]); } curves.push(pts); }
+  const ymax = Math.max(...curves.flat().map(p => p[1])) * 1.08;
+  let R = 1, S = 0;
+  const rBox = document.getElementById("race-r"), sBox = document.getElementById("race-s");
+  const mk = (box, name, vals, lab) => { html("span", { class: "seglab", style: "padding:0.45rem 0.6rem" }, box, lab);
+    return vals.map(v => { const i = html("input", { type: "radio", name, id: name + v, value: v }, box); html("label", { for: name + v }, box, String(v)); return i; }); };
+  const rIn = mk(rBox, "race-r", [1, 2, 3, 4], "shallower u: height"), sIn = mk(sBox, "race-s", [0, 1, 2, 3], "deeper v: height");
+  const leg = document.getElementById("race-legend");
+  for (let r = 0; r <= HMAX; r++) { const it = html("span", { class: "item" }, leg); html("span", { class: "sw h" + r }, it); it.appendChild(document.createTextNode(r === 0 ? "height 0 (leaves)" : "height " + r)); }
+  const box = document.getElementById("racechart");
+  const redraw = onWidth(box, w => {
+    box.textContent = "";
+    const H = 260, m = { l: 14, r: 12, t: 12, b: 44 }, pw = w - m.l - m.r, ph = H - m.t - m.b;
+    const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": "Densities of ringing time by height on a log time axis" }, box);
+    const X = x => m.l + (x - lo) / (hi - lo) * pw, Y = y => m.t + ph - y / ymax * ph;
+    const ticks = [-8, -6, -4, -2, 0, 2]; ticks.forEach(e => { svg("line", { class: "grid", x1: X(e), x2: X(e), y1: m.t, y2: m.t + ph }, s);
+      svg("text", { x: X(e), y: m.t + ph + 18, "text-anchor": "middle" }, s, e >= 0 ? String(Math.pow(2, e)) : "1/" + Math.pow(2, -e)); });
+    svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0) }, s);
+    svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, s, "ringing time of the private path (log scale)");
+    curves.forEach((pts, r) => { if (r === R || r === S) return; svg("path", { class: "rc h" + r, d: pts.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("") }, s); });
+    [S, R].forEach(r => svg("path", { class: "rc on h" + r + (r === R ? " ru" : " sv"), d: curves[r].map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("") }, s));
+    [R, S].forEach(r => { let b = curves[r][0]; curves[r].forEach(p => { if (p[1] > b[1]) b = p; });
+      svg("text", { class: "reflabel", x: X(b[0]) + (r === R ? -6 : 6), y: Y(b[1]) - 8, "text-anchor": r === R ? "end" : "start" }, s, (r === R ? "u, " : "v, ") + "height " + r); });
+  });
+  function update() {
+    rIn.forEach(i => { i.checked = +i.value === R; });
+    sIn.forEach(i => { i.disabled = +i.value >= R; i.checked = +i.value === S; });
+    const p = pFirst(R, S), wgt = Math.pow(2, -R - S - 2);
+    document.getElementById("race-p").textContent = fmt(p, 4);
+    document.getElementById("race-what").textContent = "chance that v (height " + S + ") rings before u (height " + R + "), so the pair is inverted. A random ordered pair of nodes has these two heights with probability 1/" + (1 / wgt) + ".";
+    redraw();
+  }
+  rIn.forEach(i => i.addEventListener("change", () => { R = +i.value; if (S >= R) S = R - 1; update(); }));
+  sIn.forEach(i => i.addEventListener("change", () => { S = +i.value; update(); }));
+  update();
+  document.getElementById("race-sum").textContent = "Weighting each pair of heights by p_r p_s and summing over all heights up to 28 gives c = " + cSum.toFixed(7) + ", the paper's constant.";
+  const t = html("table", null, document.getElementById("race-table"));
+  t.innerHTML = "<thead><tr><th class='n'>u height</th><th class='n'>v height</th><th class='n'>P(v rings first)</th><th class='n'>p<sub>r</sub> p<sub>s</sub></th></tr></thead>";
+  const tb = html("tbody", null, t);
+  for (let r = 1; r <= HMAX; r++) for (let s2 = 0; s2 < r; s2++) { const tr = html("tr", null, tb); [String(r), String(s2), fmt(pFirst(r, s2), 4), "1/" + Math.pow(2, r + s2 + 2)].forEach(x => html("td", { class: "n" }, tr, x)); }
+})();
+
+/* ---------- Figure 6: blocks and variance by block height ---------- */
+(function initVar() {
+  const vK = DATA.vK.slice(0, 11), vInf = DATA.vK[DATA.vK.length - 1], share = vK.map(x => x / vInf);
+  let selK = 2;
+  const kBox = document.getElementById("block-k");
+  const kBtns = [0, 1, 2, 3].map(k => { const b = html("button", { type: "button", "data-k": k, "aria-pressed": "false" }, kBox, "K = " + k); b.addEventListener("click", () => setK(k)); return b; });
+  function drawBlocks() {
+    const t = document.getElementById("blocktree"), h = 5, n = 63, W = 960, gap = 46, top = 16, H = top + h * gap + 22;
+    t.setAttribute("viewBox", "0 0 " + W + " " + H); t.textContent = "";
+    const pos = [null];
+    for (let i = 1; i <= n; i++) { const d = depthOf(i), k = i - (1 << d); pos.push({ x: (k + 0.5) * W / (1 << d), y: top + d * gap }); }
+    const dTop = h - selK, nb = 1 << dTop, bw = W / nb;
+    for (let b = 0; b < nb; b++) svg("rect", { class: "bk", x: b * bw + 3, y: pos[1 << dTop].y - 13, width: bw - 6, height: selK * gap + 26, rx: 10 }, t);
+    for (let i = 2; i <= n; i++) svg("line", { class: "e" + (depthOf(i) <= dTop ? " up" : ""), x1: pos[i >> 1].x, y1: pos[i >> 1].y, x2: pos[i].x, y2: pos[i].y }, t);
+    for (let i = 1; i <= n; i++) svg("circle", { class: depthOf(i) >= dTop ? "bd" : "ud", cx: pos[i].x, cy: pos[i].y, r: 6.5 }, t);
+    document.getElementById("block-note").textContent = nb + " independent blocks of " + ((2 << selK) - 1) + (selK ? " nodes" : " node") + " capture " + fmt(share[selK] * 100, 1) + "% of the variance";
+  }
+  function setK(k) { selK = k; kBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.k === k))); drawBlocks(); redraw(); }
+  const box = document.getElementById("varchart");
+  const redraw = onWidth(box, w => {
+    box.textContent = "";
+    const H = 260, m = { l: 46, r: 10, t: 22, b: 46 }, pw = w - m.l - m.r, ph = H - m.t - m.b;
+    const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": "Share of the limiting variance captured by blocks of height K" }, box);
+    const Y = p => m.t + ph - p * ph, band = pw / share.length, bw = Math.min(24, band - 2);
+    for (const p of [0.25, 0.5, 0.75, 1]) { svg("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(p), y2: Y(p) }, s); svg("text", { x: m.l - 8, y: Y(p) + 4, "text-anchor": "end" }, s, (p * 100) + "%"); }
+    svg("text", { x: m.l - 8, y: Y(0) + 4, "text-anchor": "end" }, s, "0%");
+    share.forEach((p, K) => {
+      const x = m.l + K * band + (band - bw) / 2, hgt = p * ph;
+      svg("path", { class: "bar" + (K === selK ? "" : " dim"), d: topRoundedBar(x, Y(p), bw, hgt) }, s);
+      const hit = svg("rect", { class: "hit", x: m.l + K * band, y: m.t, width: band, height: ph, tabindex: "0", "data-tip": "Blocks of height " + K + " (bottom " + (K + 1) + (K ? " levels" : " level") + "): " + fmt(p * 100, p > 0.999 ? 3 : 1) + "% of the variance" }, s);
+      if (K <= 3) { hit.style.cursor = "pointer"; hit.addEventListener("click", () => setK(K)); }
+      svg("text", { x: x + bw / 2, y: Y(0) + 18, "text-anchor": "middle" }, s, String(K));
+      if (K === 0 || K === 2 || K === 4 || K === selK) svg("text", { class: "val", x: x + bw / 2, y: Y(p) - 6, "text-anchor": "middle" }, s, Math.round(p * 100) + "%");
+    });
+    svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0) }, s);
+    svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, s, "block height K");
+  });
+  setK(2);
+  const t = html("table", null, document.getElementById("var-table"));
+  t.innerHTML = "<thead><tr><th class='n'>K</th><th class='n'>v_K</th><th class='n'>share of v</th></tr></thead>";
+  const tb = html("tbody", null, t);
+  DATA.vK.slice(0, 13).forEach((x, K) => { const tr = html("tr", null, tb); html("td", { class: "n" }, tr, String(K)); html("td", { class: "n" }, tr, x.toFixed(10)); html("td", { class: "n" }, tr, fmt(100 * x / vInf, 4) + "%"); });
+})();
+
+/* ---------- Figure 7: proved tail bounds against the computed gap ---------- */
+(function initTail() {
+  const vInf = DATA.vK[DATA.vK.length - 1], Ks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const ser = [
+    { key: "gap", name: "computed gap v − v_K", f: K => vInf - DATA.vK[K], sw: "sw acc" },
+    { key: "b1", name: "bound (2K² + 9K + 15) / 2^(K+1)", f: K => (2 * K * K + 9 * K + 15) / Math.pow(2, K + 1), sw: "sw dash1" },
+    { key: "b2", name: "bound 28232 / (3 · 4^K)", f: K => 28232 / (3 * Math.pow(4, K)), sw: "sw dash2" }
+  ];
+  const leg = document.getElementById("tail-legend");
+  ser.forEach(S => { const it = html("span", { class: "item" }, leg); html("span", { class: S.sw }, it); it.appendChild(document.createTextNode(S.name)); });
+  const box = document.getElementById("tailchart"), lo = -12, hi = 4;
+  onWidth(box, w => {
+    box.textContent = "";
+    const H = 300, m = { l: 52, r: 14, t: 14, b: 44 }, pw = w - m.l - m.r, ph = H - m.t - m.b;
+    const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": "Variance gap and its two proved upper bounds on a log scale" }, box);
+    const X = K => m.l + K / 10 * pw, Y = v => m.t + ph - (Math.log10(v) - lo) / (hi - lo) * ph;
+    for (let e = lo; e <= hi; e += 4) { svg("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(Math.pow(10, e)), y2: Y(Math.pow(10, e)) }, s);
+      const tx = svg("text", { x: m.l - 8, y: Y(Math.pow(10, e)) + 4, "text-anchor": "end" }, s, "10"); svg("tspan", { dy: -5, "font-size": 9 }, tx, e === 0 ? "0" : String(e).replace("-", "−")); }
+    Ks.forEach(K => { if (K % 2 === 0) svg("text", { x: X(K), y: m.t + ph + 18, "text-anchor": "middle" }, s, String(K)); });
+    svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph }, s);
+    svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, s, "block height K");
+    ser.forEach(S => svg("path", { class: "tl " + S.key, d: Ks.map((K, k) => (k ? "L" : "M") + X(K).toFixed(1) + "," + Y(S.f(K)).toFixed(1)).join("") }, s));
+    Ks.forEach(K => {
+      svg("circle", { class: "dot", cx: X(K), cy: Y(ser[0].f(K)), r: 4 }, s);
+      svg("circle", { class: "hit", cx: X(K), cy: Y(ser[0].f(K)), r: 12, tabindex: "0", "data-tip": "K = " + K + ": gap " + ser[0].f(K).toExponential(2) + ", bounds " + ser[1].f(K).toExponential(2) + " and " + ser[2].f(K).toExponential(2) }, s);
+    });
+  });
+  const t = html("table", null, document.getElementById("tail-table"));
+  t.innerHTML = "<thead><tr><th class='n'>K</th><th class='n'>v − v_K</th><th class='n'>first bound</th><th class='n'>second bound</th></tr></thead>";
+  const tb = html("tbody", null, t);
+  Ks.forEach(K => { const tr = html("tr", null, tb); [String(K), ...ser.map(S => S.f(K).toExponential(3))].forEach(x => html("td", { class: "n" }, tr, x)); });
+})();
+
+/* ---------- Figure 8: peel the mean ---------- */
+(function initPeel() {
+  const rows = DATA.rows, RES = rows[rows.length - 1].s3;
+  const steps = [
+    { key: "s0", ref: () => C, label: "limit c ≈ 0.02755", note: "E I divided by n² settles at c ≈ 0.02755. This is the leading term.", ytitle: "E I / n²" },
+    { key: "s1", ref: () => -BETA, label: "limit −β ≈ −0.19473", note: "With c n² removed, what is left divided by n settles at −β ≈ −0.19473. This is the linear term.", ytitle: "(E I − c n²) / n" },
+    { key: "s2", ref: r => KAPPA * Math.log2(r.n) + RES, label: "reference κ log₂ n − 0.144", note: "With both terms removed the remainder does not settle. It climbs by κ ≈ 0.203 for every extra level, which is the κ log₂ n term.", ytitle: "E I − c n² + β n" },
+    { key: "s3", ref: () => RES, label: "limit −0.1444 (numerical)", note: "After subtracting κ log₂ n the remainder looks flat. The paper proves only that it stays bounded; its convergence to −0.14443… has a newer, unreviewed proof (section 8).", ytitle: "E I − c n² + β n − κ log₂ n" }
+  ];
+  let step = 0; const box = document.getElementById("peel");
+  const redraw = onWidth(box, w => {
+    box.textContent = "";
+    const st = steps[step], H = 310, m = { l: 62, r: 16, t: 26, b: 46 }, pw = w - m.l - m.r, ph = H - m.t - m.b;
+    const ys = rows.map(r => r[st.key]), refs = rows.map(r => st.ref(r));
+    let lo = Math.min(...ys, ...refs), hi = Math.max(...ys, ...refs); const pad = (hi - lo) * 0.08 || 0.01; lo -= pad; hi += pad;
+    const nt = niceTicks(lo, hi, 5), dec = decimalsFor(nt.step);
+    const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": st.ytitle + " against tree height" }, box);
+    const X = h => m.l + (h - 1) / (rows.length - 1) * pw, Y = v => m.t + ph - (v - nt.lo) / (nt.hi - nt.lo) * ph;
+    nt.ticks.forEach(v => { svg("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v) }, s); svg("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, s, fmt(v, dec)); });
+    svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: Y(nt.lo), y2: Y(nt.lo) }, s);
+    const every = w < 520 ? 4 : 2;
+    rows.forEach(r => { if (r.h % every === 0 || r.h === 1) svg("text", { x: X(r.h), y: Y(nt.lo) + 18, "text-anchor": "middle" }, s, String(r.h)); });
+    svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, s, "tree height h   (n = 2^(h+1) − 1 nodes)");
+    svg("text", { class: "axis-title", x: 4, y: 12 }, s, st.ytitle);
+    svg("path", { class: "refline", d: rows.map((r, k) => (k ? "L" : "M") + X(r.h).toFixed(1) + "," + Y(refs[k]).toFixed(1)).join("") }, s);
+    svg("path", { class: "line", d: rows.map((r, k) => (k ? "L" : "M") + X(r.h).toFixed(1) + "," + Y(ys[k]).toFixed(1)).join("") }, s);
+    rows.forEach((r, k) => {
+      svg("circle", { class: "dot", cx: X(r.h), cy: Y(ys[k]), r: 4 }, s);
+      svg("circle", { class: "hit", cx: X(r.h), cy: Y(ys[k]), r: 13, tabindex: "0", "data-tip": "h = " + r.h + ", n = " + fmtInt(r.n) + ": " + fmt(ys[k], 5) }, s);
+    });
+  });
+  function setStep(k) {
+    step = k;
+    document.querySelectorAll("#fig-peel .steps button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step === k)));
+    document.getElementById("peel-note").textContent = steps[k].note;
+    document.getElementById("peel-ref").textContent = steps[k].label;
+    redraw();
+  }
+  document.querySelectorAll("#fig-peel .steps button").forEach(b => b.addEventListener("click", () => setStep(+b.dataset.step)));
+  setStep(0);
+  const t = html("table", null, document.getElementById("peel-table"));
+  t.innerHTML = "<thead><tr><th class='n'>h</th><th class='n'>n</th><th class='n'>E I (exact)</th><th class='n'>÷ n²</th><th class='n'>(− c n²) ÷ n</th><th class='n'>+ β n</th><th class='n'>− κ log₂ n</th></tr></thead>";
+  const tb = html("tbody", null, t);
+  rows.forEach(r => { const tr = html("tr", null, tb); [String(r.h), fmtInt(r.n), r.EI < 1e6 ? fmt(r.EI, 4) : fmtInt(r.EI), fmt(r.s0, 7), fmt(r.s1, 6), fmt(r.s2, 5), fmt(r.s3, 5)].forEach(x => html("td", { class: "n" }, tr, x)); });
+})();
+
+/* ---------- Figure 9: three statistics on 7 nodes ---------- */
+(function initThree() {
+  const sets = [
+    { title: "Cross-level inversions (this paper)", data: [48, 24, 8], varc: "variance 9/20", quiet: false, labels: true },
+    { title: "All inversions in the level-order reading", data: [1, 5, 12, 17, 16, 12, 8, 5, 3, 1], varc: "variance 18/5", quiet: true },
+    { title: "q-hook statistic of Björner and Wachs", data: [1, 3, 5, 8, 11, 12, 12, 11, 8, 5, 3, 1], varc: "variance 23/4", quiet: true }
+  ];
+  const host = document.getElementById("panels");
+  sets.forEach(S => {
+    const p = html("div", { class: "panel" }, host); html("h3", null, p, S.title);
+    const box = html("div", { class: "chart" }, p); html("div", { class: "pv" }, p, S.varc);
+    onWidth(box, w => {
+      box.textContent = "";
+      const H = 210, m = { l: 30, r: 6, t: 18, b: 40 }, pw = w - m.l - m.r, ph = H - m.t - m.b, ymax = 50, nx = 12;
+      const s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": S.title + ": number of heaps by value" }, box);
+      const Y = v => m.t + ph - v / ymax * ph, band = pw / nx, bw = Math.min(24, band - 2);
+      for (const v of [25, 50]) { svg("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v) }, s); svg("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, s, String(v)); }
+      svg("text", { x: m.l - 6, y: Y(0) + 4, "text-anchor": "end" }, s, "0");
+      for (let k = 0; k < nx; k++) {
+        const v = S.data[k] || 0, x = m.l + k * band + (band - bw) / 2;
+        if (v) svg("path", { class: "bar" + (S.quiet ? " quiet" : ""), d: topRoundedBar(x, Y(v), bw, v / ymax * ph) }, s);
+        svg("rect", { class: "hit", x: m.l + k * band, y: m.t, width: band, height: ph, tabindex: v ? "0" : "-1", "data-tip": "Value " + k + ": " + v + " of 80 heaps" }, s);
+        if (k % (w < 260 ? 3 : 2) === 0 || nx <= 6) svg("text", { x: x + bw / 2, y: Y(0) + 16, "text-anchor": "middle" }, s, String(k));
+        if (S.labels && v) svg("text", { class: "val", x: x + bw / 2, y: Y(v) - 5, "text-anchor": "middle" }, s, String(v));
+      }
+      svg("line", { class: "base", x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0) }, s);
+      svg("text", { class: "axis-title", x: m.l + pw / 2, y: H - 4, "text-anchor": "middle" }, s, "value of the statistic");
+    });
+  });
+  const t = html("table", null, document.getElementById("three-table"));
+  let head = "<thead><tr><th>Statistic</th>"; for (let k = 0; k < 12; k++) head += "<th class='n'>" + k + "</th>"; t.innerHTML = head + "</tr></thead>";
+  const tb = html("tbody", null, t);
+  sets.forEach(S => { const tr = html("tr", null, tb); html("td", null, tr, S.title); for (let k = 0; k < 12; k++) html("td", { class: "n" }, tr, String(S.data[k] || 0)); });
+})();
+</script>
+</body>
+</html>

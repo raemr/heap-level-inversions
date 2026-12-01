@@ -177,6 +177,12 @@
         "-m",
         "inversions.incomplete_trees",
         "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.backgrounder",
+        "--verify"
       ]
     ],
     "repair": [
@@ -1127,6 +1133,16 @@
         "--verify"
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/backgrounder.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.backgrounder",
+        "--verify"
+      ],
+      "reason": "Checks that every paper reference in the backgrounder page resolves to a LaTeX label and that quoted constants still appear in the paper; the full build runs in .github/workflows/backgrounder.yml."
     }
   },
   "manuscripts": {
