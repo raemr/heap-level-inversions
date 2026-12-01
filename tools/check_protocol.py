@@ -3,13 +3,17 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-required = ['AGENTS.md', 'CLAUDE.md', 'RESEARCH.md', 'README.md',
+required = ['AGENTS.md', 'RESEARCH.md', 'README.md',
             'docs/chatgpt-project-instructions.md', '.github/pull_request_template.md']
 for track in ('inversions', 'repair', 'xy'):
     required += [track+'/README.md', track+'/AGENTS.md']
 for name in required:
     assert (ROOT/name).is_file(), f'Missing {name}'
     assert (ROOT/name).read_text().strip(), f'Empty {name}'
+# AGENTS.md is the only agent instruction file; a CLAUDE.md would be a second policy.
+stray = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob('CLAUDE.md')
+               if '.git' not in p.parts and '.claude' not in p.parts)
+assert not stray, f'Use AGENTS.md, not CLAUDE.md: {stray}'
 manifest = json.loads((ROOT/'verification.json').read_text())
 registered = {key for key in manifest['script_inventory']}
 actual = {str(p.relative_to(ROOT)) for track in ('inversions', 'repair', 'xy')
