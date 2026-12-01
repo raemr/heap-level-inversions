@@ -168,5 +168,18 @@
         }
       ]
     }
-  ]
+  ],
+  "backgrounder_probe": {
+    "source": "separately supplied PR #8 files",
+    "original_source_errors": [],
+    "wrong_html_constant_errors": [],
+    "missing_label_rejected": true,
+    "synthetic_aux_number_change_recognized": true,
+    "overlapping_output": {
+      "argument": "--out inversions",
+      "exception": "FileNotFoundError",
+      "source_tex_retained": false
+    },
+    "scope": "disposable-directory probe; no TeX build or deployment"
+  }
 }

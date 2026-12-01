@@ -916,5 +916,30 @@
         "log": ".verify-logs/review-1.log"
       }
     ]
+  },
+  "pr8": {
+    "head": "ab7b4910a39fbf7c53efd47c1634518d7627bf08",
+    "state_at_review": "open",
+    "probe": {
+      "source": "separately supplied PR #8 files",
+      "original_source_errors": [],
+      "wrong_html_constant_errors": [],
+      "missing_label_rejected": true,
+      "synthetic_aux_number_change_recognized": true,
+      "overlapping_output": {
+        "argument": "--out inversions",
+        "exception": "FileNotFoundError",
+        "source_tex_retained": false
+      },
+      "scope": "disposable-directory probe; no TeX build or deployment"
+    },
+    "upstream_ci": "all seven check runs successful",
+    "full_tex_build_browser_and_deploy_executed": false,
+    "verified_file_blobs": {
+      "inversions/backgrounder.py": "80128a71905b243f9ac783355464b8af417a7a72",
+      "inversions/site/index.html": "1a1e0081ec9c7b3e8e755651a2274031ef4af7b3",
+      "inversions/paper/heap-inversions.tex": "49843f10012a84052d9862fc62997c145a4492cf",
+      ".github/workflows/backgrounder.yml": "8bdeca5ce9097fdd70f9f3583b845eb1ff50e2ab"
+    }
   }
 }

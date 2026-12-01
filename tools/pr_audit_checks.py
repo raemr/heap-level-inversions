@@ -118,8 +118,67 @@ def verify():
             'complete_mean_preprocessing': allocations}
 
 
+def backgrounder_probe(source):
+    """Probe a separately fetched PR #8 snapshot, using disposable inputs only.
+
+    The synthetic aux file tests plumbing, not actual TeX numbering. The real
+    upstream PDF supplies pdfinfo input; source deletion is confined to a new
+    TemporaryDirectory. Nothing is deployed.
+    """
+    import importlib.util
+    from pathlib import Path
+    import shutil
+    import tempfile
+
+    source = Path(source).resolve()
+    spec = importlib.util.spec_from_file_location('audited_backgrounder',
+                                                 source/'inversions/backgrounder.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    html = (source/'inversions/site/index.html').read_text()
+    tex = (source/'inversions/paper/heap-inversions.tex').read_text()
+    _, original_errors = module.source_checks(html, tex)
+    assert not original_errors
+    _, wrong_constant_errors = module.source_checks(html.replace('0.0275451', '9.9999999'), tex)
+    _, missing_label_errors = module.source_checks(html+'<span data-ref="absent">1</span>', tex)
+    assert missing_label_errors
+    assert module.aux_numbers('\\newlabel{sample}{{123}{1}}')['sample'] == '123'
+    with tempfile.TemporaryDirectory(prefix='pr8-audit-disposable-') as temporary:
+        root = Path(temporary)/'source'
+        paper = root/'inversions/paper/heap-inversions'
+        site = root/'inversions/site/index.html'
+        paper.parent.mkdir(parents=True)
+        site.parent.mkdir(parents=True)
+        site.write_text(html)
+        paper.with_suffix('.tex').write_text(tex)
+        paper.with_suffix('.aux').write_text('\n'.join(
+            '\\newlabel{'+label+'}{{1}{1}}' for label in module.REF.findall(html)))
+        baseline_pdf = Path(__file__).resolve().parents[1]/'inversions/paper/heap-inversions.pdf'
+        shutil.copyfile(baseline_pdf, paper.with_suffix('.pdf'))
+        failure = None
+        with patch.object(module, 'ROOT', root), patch.object(module, 'SITE', site), \
+                patch.object(module, 'PAPER', paper):
+            try:
+                module.build(root/'inversions')
+            except (Exception, SystemExit) as error:
+                failure = type(error).__name__
+        retained = paper.with_suffix('.tex').exists()
+    return {'source': 'separately supplied PR #8 files',
+            'original_source_errors': original_errors,
+            'wrong_html_constant_errors': wrong_constant_errors,
+            'missing_label_rejected': bool(missing_label_errors),
+            'synthetic_aux_number_change_recognized': True,
+            'overlapping_output': {'argument': '--out inversions',
+                                   'exception': failure, 'source_tex_retained': retained},
+            'scope': 'disposable-directory probe; no TeX build or deployment'}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify', action='store_true', required=True)
-    parser.parse_args()
-    print(json.dumps(verify(), indent=2))
+    parser.add_argument('--backgrounder-source', help='optional pinned PR #8 snapshot root')
+    args = parser.parse_args()
+    result = verify()
+    if args.backgrounder_source:
+        result['backgrounder_probe'] = backgrounder_probe(args.backgrounder_source)
+    print(json.dumps(result, indent=2))
