@@ -4,7 +4,9 @@ See notes/incomplete-trees.md. Levels are depths from the root. For n nodes
 let H=floor(log2 n), m=n-2^H+1 last-level nodes and alpha=m/2^H in (0,1].
 
 * complete_mean(n): exact E I(n) by exponential path races grouped by
-  spine/perfect-subtree path profiles (O(H^4) arithmetic operations).
+  spine/perfect-subtree path profiles: O(H^4) arithmetic for the spine
+  profiles plus O(H) perfect-subtree means of O(k^5) each, so O(H^6)
+  arithmetic operations and no Theta(n) preprocessing.
 * direct_pair_mean(n): independent pair-by-pair race sum (small n only).
 * leading(alpha): F(alpha)=c+(1/3-D/2)alpha(1-alpha)/(1+alpha)^2.
 * limit_variance(alpha, K, L): block-variance approximation V_K(alpha).
@@ -40,6 +42,15 @@ def subtree_sizes(n):
     for v in range(n-1, 0, -1):
         sizes[(v-1)//2] += sizes[v]
     return sizes
+
+
+def subtree_size(n, v):
+    """Size of v's subtree in the n-node complete tree, in O(log n) steps."""
+    size, lo, hi = 0, v, v
+    while lo < n:
+        size += min(hi, n-1)-lo+1
+        lo, hi = 2*lo+1, 2*hi+2
+    return size
 
 
 def fill(n):
@@ -92,14 +103,13 @@ def complete_mean(n, exact=True, by_height=False):
     """
     H = n.bit_length()-1
     one, zero = (Fraction(1), Fraction(0)) if exact else (1.0, 0.0)
-    sizes = subtree_sizes(n)
     spine = [n-1]
     while spine[-1]:
         spine.append((spine[-1]-1)//2)
     spine.reverse()
 
     def perfect_height(v):
-        return sizes[v].bit_length()-1  # sizes[v]=2^(k+1)-1
+        return subtree_size(n, v).bit_length()-1  # size 2^(k+1)-1
 
     def off_child(i):
         """Root of the perfect subtree hanging off spine[i], or None."""
@@ -122,7 +132,7 @@ def complete_mean(n, exact=True, by_height=False):
         k = perfect_height(o)
         ys = perfect_rates(k)
         ykeys = [-(k-q+1) if by_height else a+q for q in range(len(ys)+1)]
-        spine_rates = [sizes[v] for v in spine[a+1:]]
+        spine_rates = [subtree_size(n, v) for v in spine[a+1:]]
         # X profiles: (rates, list of (step, level key, count)); a smaller
         # key is a shallower level (depth, or minus height).
         profiles = [(spine_rates,
@@ -310,6 +320,10 @@ def monte_carlo(n, trials, seed):
 
 def verify():
     checks = {}
+    # 0. O(log n) subtree sizes used by complete_mean agree with the array.
+    for n in range(1, 300):
+        assert [subtree_size(n, v) for v in range(n)] == subtree_sizes(n), n
+    checks['subtree_size_n_lt_300'] = True
     # 1. Brute force (factorial enumeration via distribution) and frontier DP.
     for n in range(1, 61):
         if n <= 30 or n % 7 == 0:

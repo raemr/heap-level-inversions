@@ -130,7 +130,8 @@ density bound lambda_s and ignores that S'_s is rarely below S_r when r>>s.
 
 ## 2. Exact finite data and the next-order term
 
-`complete_mean(n)` computes E I(n) exactly with O(H^4) rational operations:
+`complete_mean(n)` computes E I(n) exactly with O(H^6) rational operations
+(see Cost accounting):
 pairs inside perfect subtrees use the perfect-tree race sum; pairs with LCA on
 the spine group into path profiles (spine prefix, branch depth, perfect
 suffix), and one forward visit-probability lattice per profile gives all
@@ -149,7 +150,12 @@ with G(n)=(F(alpha_n)n^2-E I(n))/n,
 | min G | 0.1846 | 0.1914 | 0.1937 | 0.1942 |
 | max G | 0.4025 | 0.5040 | 0.6055 | 0.6611 |
 
-**Second order is Theta(n log n), not a periodic multiple of n.** Exact data
+**Conjectured worst-case second-order scale: Theta(n log n) along non-dyadic
+fill fractions (not proved).** The leading-mean proof gives only
+O(n log^2 n). Along perfect n (alpha=1) the established expansion gives
+F n^2-E I=beta n-kappa log2 n+O(1)=Theta(n), so the claim is not about all n;
+it concerns subsequences with fixed non-dyadic alpha, such as alpha=1/3.
+The orbit slopes below are numerical (binary64, H<=24), not limits. Exact data
 give 0<G(n) for 2<=n<=4096 (E I lies below F n^2), and max G grows by about
 0.05 per level;
 along perfect n, G->beta=0.19473 as known. But for fixed rational alpha with
@@ -214,8 +220,10 @@ so V_14 is low by an estimated 4e-7 at alpha=1/3; no tail bound is proved):
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | V_14 | 0.003349 | 0.010446 | 0.013228 | 0.013655 | 0.013576 | 0.012531 | 0.010695 | 0.008422 | 0.005930 | 0.003349 |
 
-The maximum is near alpha=1/3, about 4.08v. Like F, V is a nonconstant
-periodic function of log2(n+1), with a larger relative amplitude.
+The maximum of V_14 is near alpha=1/3, about 4.08v. If V exists, these
+values suggest it is a nonconstant periodic function of log2(n+1) with a
+larger relative amplitude than F; existence, continuity and nonconstancy of
+V are numerical observations here, not proved.
 
 Monte Carlo (exact integer-ticket sampler, seeds 20261130+n, 8000 trials):
 
@@ -266,11 +274,17 @@ these estimators are about 0.03 and 0.05). Transfer of the [block proof](varianc
 
 ## Cost accounting
 
-complete_mean: O(H^4) rational additions/multiplications per n (O(H) LCAs on
-the spine, O(H) profiles each, an O(H^2) lattice per profile) plus the
-O(H^5) perfect-subtree sums, which are memo-free here. Rationals have
-denominators dividing products of rate sums; a 4096-node mean has about 350
-digits. Space O(H^2). The sampler uses a Fenwick tree: O(n log n) word
+complete_mean, input the integer n: O(H^4) rational additions/multiplications
+for the spine profiles (O(H) LCAs on the spine, O(H) profiles each, an O(H^2)
+lattice per profile), plus O(H) calls to perfect_mean_by_pairs on perfect
+subtrees of height k<=H at O(k^5) operations each, so O(H^6) operations in
+total. Subtree sizes are computed per spine vertex from array-index intervals
+in O(H) steps each; there is no Theta(n) preprocessing (an earlier version
+built an n-entry size array; corrected after the 2026-11-30 audit, finding F1).
+Space: O(H^2) for the lattices plus the path-state memo inside
+perfect_mean_by_pairs. These are arithmetic-operation counts; rational
+operands grow with H (denominators divide products of rate sums; a
+4096-node mean has about 350 digits), and bit costs are not bounded here. The sampler uses a Fenwick tree: O(n log n) word
 operations per draw, exact integer tickets.
 
 ## Reproduction
