@@ -1,0 +1,172 @@
+{
+  "status": "exact finite checks passed; no asymptotic certification",
+  "label_order_moments": [
+    {
+      "n": 1,
+      "heap_count": 1,
+      "mean": "0",
+      "variance": "0",
+      "ideal_states": 2
+    },
+    {
+      "n": 2,
+      "heap_count": 1,
+      "mean": "0",
+      "variance": "0",
+      "ideal_states": 3
+    },
+    {
+      "n": 3,
+      "heap_count": 2,
+      "mean": "0",
+      "variance": "0",
+      "ideal_states": 5
+    },
+    {
+      "n": 4,
+      "heap_count": 3,
+      "mean": "1/3",
+      "variance": "2/9",
+      "ideal_states": 7
+    },
+    {
+      "n": 5,
+      "heap_count": 8,
+      "mean": "3/4",
+      "variance": "11/16",
+      "ideal_states": 11
+    },
+    {
+      "n": 6,
+      "heap_count": 20,
+      "mean": "1/2",
+      "variance": "9/20",
+      "ideal_states": 16
+    },
+    {
+      "n": 7,
+      "heap_count": 80,
+      "mean": "1/2",
+      "variance": "9/20",
+      "ideal_states": 26
+    },
+    {
+      "n": 8,
+      "heap_count": 210,
+      "mean": "176/105",
+      "variance": "22154/11025",
+      "ideal_states": 36
+    },
+    {
+      "n": 9,
+      "heap_count": 896,
+      "mean": "103/32",
+      "variance": "36105/7168",
+      "ideal_states": 56
+    },
+    {
+      "n": 10,
+      "heap_count": 3360,
+      "mean": "418/105",
+      "variance": "81056/11025",
+      "ideal_states": 81
+    },
+    {
+      "n": 11,
+      "heap_count": 19200,
+      "mean": "417/80",
+      "variance": "213293/19200",
+      "ideal_states": 131
+    },
+    {
+      "n": 12,
+      "heap_count": 79200,
+      "mean": "9151/1980",
+      "variance": "36914459/3920400",
+      "ideal_states": 183
+    },
+    {
+      "n": 13,
+      "heap_count": 506880,
+      "mean": "461/96",
+      "variance": "1582267/168960",
+      "ideal_states": 287
+    },
+    {
+      "n": 14,
+      "heap_count": 2745600,
+      "mean": "159/40",
+      "variance": "5095331/686400",
+      "ideal_states": 417
+    },
+    {
+      "n": 15,
+      "heap_count": 21964800,
+      "mean": "159/40",
+      "variance": "5095331/686400",
+      "ideal_states": 677
+    },
+    {
+      "n": 16,
+      "heap_count": 108108000,
+      "mean": "360421/51975",
+      "variance": "41286032609/2701400625",
+      "ideal_states": 937
+    },
+    {
+      "n": 19,
+      "heap_count": 48881664000,
+      "mean": "51679/2880",
+      "variance": "9053623183/141004800",
+      "ideal_states": 3407
+    },
+    {
+      "n": 23,
+      "heap_count": 299677188096000,
+      "mean": "562627/21120",
+      "variance": "230340159065569/1872982425600",
+      "ideal_states": 17603
+    },
+    {
+      "n": 31,
+      "heap_count": 74836825861835980800000,
+      "mean": "75059/3520",
+      "variance": "42293847026385701/520533032448000",
+      "ideal_states": 458330
+    }
+  ],
+  "classical_seven": {
+    "mean": "5",
+    "variance": "16/3"
+  },
+  "alias_queries_with_negatives_and_ties": 2835,
+  "complete_mean_preprocessing": [
+    {
+      "n": 255,
+      "size_arrays": [
+        {
+          "requested_n": 255,
+          "list_length": 255
+        }
+      ]
+    },
+    {
+      "n": 1023,
+      "size_arrays": [
+        {
+          "requested_n": 1023,
+          "list_length": 1023
+        }
+      ]
+    },
+    {
+      "n": 4095,
+      "size_arrays": [
+        {
+          "requested_n": 4095,
+          "list_length": 4095
+        }
+      ]
+    }
+  ]
+}

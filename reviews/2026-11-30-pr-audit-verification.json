@@ -1,0 +1,920 @@
+{
+  "upstream": "639a88c44ee7a48ddd511f74e3cd2401aa99ffd8",
+  "method": "separate-session AI audit; connector snapshot, not git checkout",
+  "snapshot": {
+    "verified_file_blobs": 264
+  },
+  "migration": {
+    "preexisting_inversion_artifacts_manuscript_and_reviews": {
+      "checked": 49,
+      "mismatches": []
+    },
+    "repair_result_blobs": [
+      {
+        "path": "repair/results/arbitrary-swaps.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/closed-forms.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/compact-mean.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/downward-expansion.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/linear-repair.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/maximum-inversions.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-certificate-crosscheck.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-certificate.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-clt.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-exponential-moment-fine.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-exponential-moment.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-limit-exploratory.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-localization.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/repair-optimality.json",
+        "equal": true
+      },
+      {
+        "path": "repair/results/transport-sign.json",
+        "equal": true
+      }
+    ]
+  },
+  "upstream_checks": [
+    {
+      "name": "verify-artifacts",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149879"
+    },
+    {
+      "name": "verify-inversions",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149878"
+    },
+    {
+      "name": "verify-repair",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149824"
+    },
+    {
+      "name": "verify-protocol",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149705"
+    },
+    {
+      "name": "verify-review",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149666"
+    },
+    {
+      "name": "verify-xy",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874020/job/142237149534"
+    },
+    {
+      "name": "verify-papers",
+      "conclusion": "success",
+      "url": "https://github.com/raemr/heap-level-inversions/actions/runs/46528874116/job/142237149265"
+    }
+  ],
+  "local_paper": {
+    "returncode": 1,
+    "reason": "Missing pdflatex.fmt",
+    "toolchain": "pdfTeX 1.40.26 (TeX Live 2025/dev/Debian)",
+    "scope": "scratch-copy build"
+  },
+  "paper_wrapper_probe": {
+    "returncode": 0,
+    "input": "invalid stale PDF",
+    "builder": "controlled stub copying authentic upstream PDF and writing empty log",
+    "interpretation": "wrapper does not check committed PDF freshness; not a TeX build"
+  },
+  "mean_report_regeneration": {
+    "identical": true,
+    "command": "python3 -m inversions.mean_constant_limit --verify"
+  },
+  "token64": {
+    "command": "python3 -m inversions.token_variance --max-height 64 --exact-height 16",
+    "variance_rows_identical": true,
+    "extrapolation_rows_identical": true,
+    "v_enclosure_identical": true,
+    "residual_h2_to_40_rerun": false
+  },
+  "limitations": [
+    "No full 4096-mean digest regeneration",
+    "No full incomplete-tree Monte Carlo schedule",
+    "No all-h<=40 mixed residual regeneration",
+    "No repair fine certificate",
+    "No external human peer review or comprehensive novelty audit"
+  ],
+  "python": "3.12.14",
+  "baseline_routine_suite": {
+    "checks": [
+      {
+        "track": "protocol",
+        "command": [
+          "python3",
+          "tools/check_protocol.py"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/protocol-0.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.heap_level_inversions",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-0.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.heapify_uniformity"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-1.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.limit_constant",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-2.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.perfect_ary",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-3.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.rank_swaps",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-4.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.sharp_variance",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-5.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.concentration",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-6.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.sample_inversions",
+          "--verify",
+          "--heights",
+          "7",
+          "--trials",
+          "2"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-7.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.mean_products",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-8.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.mean_correction",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-9.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.logarithmic_mean",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-10.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.mean_constant_probe",
+          "--verify",
+          "--json"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-11.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.mean_constant_limit",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-12.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.kappa_product",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-13.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.inversion_conventions"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-14.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.covariance_races",
+          "--verify",
+          "--nodes",
+          "5",
+          "7",
+          "15",
+          "31"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-15.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.variance_limit",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-16.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.variance_certificate",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-17.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.finite_size_variance",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-18.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.weighted_inversions",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-19.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.variance_residual",
+          "--verify",
+          "--heights",
+          "2",
+          "3"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-20.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.mixed_covariance",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-21.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.finite_variance_orbits",
+          "--verify",
+          "--heights",
+          "3"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-22.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.token_variance",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-23.log"
+      },
+      {
+        "track": "inversions",
+        "command": [
+          "python3",
+          "-m",
+          "inversions.incomplete_trees",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/inversions-24.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.closed_forms",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-0.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.compact_mean",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-1.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.downward_expansion",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-2.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.linear_repair",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-3.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.maximum_inversions",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-4.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.repair_certificate",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-5.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.repair_clt",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-6.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.repair_exponential_moment",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-7.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.repair_localization",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-8.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.repair_optimality",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-9.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.transport_sign",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-10.log"
+      },
+      {
+        "track": "repair",
+        "command": [
+          "python3",
+          "-m",
+          "repair.arbitrary_swaps",
+          "--max-height",
+          "3",
+          "--output",
+          "{tmp}/arbitrary-swaps.json"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/repair-11.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.bounded_relations",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-0.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_adaptive_runs",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-1.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_block_certificates",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-2.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_buckets",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-3.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_drift_discovery",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-4.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_gap_aggregation",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-5.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_lattice",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-6.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_merge_frontier",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-7.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_merge_obstructions",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-8.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_monotone_gaps",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-9.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_one_progression",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-10.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_order_transforms",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-11.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_partition",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-12.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_progression_cover",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-13.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_progression_stability",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-14.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_projection",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-15.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_quadratic_axis",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-16.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_rank_two",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-17.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_rank_two_discovery",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-18.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_ranks",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-19.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_repair",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-20.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_runs",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-21.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.sumset_unordered_drift",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-22.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.xy_selection",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-23.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.drop_method_checks",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-24.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.subset_sum_transfer",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-25.log"
+      },
+      {
+        "track": "xy",
+        "command": [
+          "python3",
+          "-m",
+          "xy.subset_sum_transfer_audit",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/xy-26.log"
+      },
+      {
+        "track": "review",
+        "command": [
+          "python3",
+          "-c",
+          "import json, review_checks; print(json.dumps(review_checks.verify()))"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/review-0.log"
+      },
+      {
+        "track": "artifacts",
+        "command": [
+          "python3",
+          "validate_artifacts.py"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/artifacts-0.log"
+      }
+    ]
+  },
+  "updated_review_track": {
+    "checks": [
+      {
+        "track": "review",
+        "command": [
+          "python3",
+          "-c",
+          "import json, review_checks; print(json.dumps(review_checks.verify()))"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/review-0.log"
+      },
+      {
+        "track": "review",
+        "command": [
+          "python3",
+          "-m",
+          "tools.pr_audit_checks",
+          "--verify"
+        ],
+        "returncode": 0,
+        "log": ".verify-logs/review-1.log"
+      }
+    ]
+  }
+}

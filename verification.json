@@ -425,6 +425,12 @@
         "python3",
         "-c",
         "import json, review_checks; print(json.dumps(review_checks.verify()))"
+      ],
+      [
+        "python3",
+        "-m",
+        "tools.pr_audit_checks",
+        "--verify"
       ]
     ],
     "artifacts": [
