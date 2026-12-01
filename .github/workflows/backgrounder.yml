@@ -1,0 +1,43 @@
+name: Deploy backgrounder
+on:
+  push:
+    branches: [main]
+    paths:
+      - inversions/paper/**
+      - inversions/site/**
+      - inversions/backgrounder.py
+      - .github/workflows/backgrounder.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: backgrounder
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install TeX and PDF utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended poppler-utils
+      - run: sh inversions/paper/build.sh
+      - run: python3 -m inversions.backgrounder --verify --out _site
+      - name: Push to raemr/heap-inversions (served by GitHub Pages)
+        env:
+          DEPLOY_KEY: ${{ secrets.BACKGROUNDER_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          git clone -q git@github.com:raemr/heap-inversions.git pub
+          rsync -a --delete --exclude .git _site/ pub/
+          cd pub
+          git add -A
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Rebuild from heap-level-inversions@${GITHUB_SHA::7}"
+          git push -q origin HEAD:main

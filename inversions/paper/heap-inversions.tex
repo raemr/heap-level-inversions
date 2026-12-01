@@ -280,7 +280,7 @@ Geometric summation of \eqref{eq:meanerror} yields
 This proves the coarser $O(Bh^2)$ mean remainder and allows the centering used
 in \eqref{eq:clt}. The following refinement proves \eqref{eq:mean}.
 
-\subsection{The genuine logarithmic term}
+\subsection{The genuine logarithmic term}\label{sec:logterm}
 For unit weights we prove \eqref{eq:logmean} by identifying
 \begin{equation}\label{eq:kappaintegral}
  \kappa=\frac23\int_0^\infty\rho(x)^2\,dx>0,
@@ -369,7 +369,7 @@ Equation \eqref{eq:deltaJ} consequently becomes
 Finally $\sum_{K\ge h}K2^{-K}=2^{1-h}(h+1)$ in the mean remainder gives
 $R_h=\kappa(h+1)+O(1)$ and proves \eqref{eq:logmean}.
 
-\subsection{A single-product expression for \texorpdfstring{$\kappa$}{kappa}}
+\subsection{A single-product expression for \texorpdfstring{$\kappa$}{kappa}}\label{sec:kappaprod}
 The integral in \eqref{eq:kappaintegral} equals the product in
 \eqref{eq:kappaproduct}. Put $q=1/2$ and
 $(a;q)_\infty=\prod_{j\ge0}(1-aq^j)$, so the product is
@@ -566,7 +566,7 @@ full and conditional statistics is bounded in limsup by $|t|$ times the square
 root of that remainder. Apply \eqref{eq:fixedK}, then let $K\to\infty$, to obtain
 the scalar CLT. The mean estimate gives the stated centering.
 
-\subsection{Nondegeneracy and joint convergence}
+\subsection{Nondegeneracy and joint convergence}\label{sec:positivity}
 Averaging the root clock in $W_K$ converts each descendant profile into its
 height-$(K-1)$ counterpart; its own contribution becomes a constant. Hence
 \begin{equation}\label{eq:increment}
@@ -595,7 +595,7 @@ $a^T\Sigma a=v(\sum_i a_iw^{(i)})$, strict positivity proves the stated
 linear-independence criterion. The remaining rate and geometric-tail
 estimates in Theorem~\ref{thm:main} are established below.
 
-\subsection{A quantitative but nonoptimal rate}
+\subsection{A quantitative but nonoptimal rate}\label{sec:rate}
 We prove \eqref{eq:rate} for each fixed nonzero array $w$ using the iid
 Berry--Esseen theorem \cite{berry}. Constants and the threshold in $n$
 depend on $w$.
@@ -630,7 +630,7 @@ the CDF sandwich converts this squared error into its cube root, giving
 $n^{-1/9}(\log n)^{4/9}$. Obtaining a sharper rate requires stronger residual
 control or a Gaussian comparison that avoids this smoothing loss.
 
-\section{A geometric remainder for the variance series}
+\section{A geometric remainder for the variance series}\label{sec:tail}
 We give the details because the sharper remainder supports the numerical
 certificate and the second-order reduction.
 
