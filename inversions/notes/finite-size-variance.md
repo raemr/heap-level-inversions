@@ -1,5 +1,9 @@
 # Finite-size variance: exact data, not yet a second-order theorem
 
+Sections 4 and 6 are author proofs with AI checks, not completed human proof
+review. They remain outside the manuscript pending the
+[prioritized review](review-and-publication-plan.md).
+
 The target is an expansion
 
 $$\operatorname{Var}(I_h)=vn^3-\gamma n^2+o(n^2),\qquad n=2^{h+1}-1.$$

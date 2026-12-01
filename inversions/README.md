@@ -17,6 +17,11 @@ The mathematical question is how much disagreement remains between depth order
 and a uniformly chosen ancestor-respecting label order. This is a probabilistic
 combinatorics question; no algorithmic application is established.
 
+For every complete heap shape, **level means depth from the root**. Subtree
+height defines a separate comparison statistic on incomplete trees; it does
+not replace I. The three newer author proofs remain outside the manuscript
+pending human review. See the [review priorities and publication plan](notes/review-and-publication-plan.md).
+
 Standard Floyd bottom-up construction on a uniform random permutation produces
 this uniform heap law. Thus I also measures the output's residual depth disorder.
 See the [uniformity proof](notes/heapify-uniformity.md).
@@ -74,6 +79,7 @@ branching investigations, classical connections, and later corrections.
 
 | Topic | Note |
 |---|---|
+| Human review priorities, level convention and manuscript decisions | [Review and publication plan](notes/review-and-publication-plan.md) |
 | Definitions, counting recurrence, symmetry groups | [Definitions](notes/definitions-and-recurrence.md) |
 | Exact formulas and the scope of the mean refinement | [Parameter status](notes/parameter-status.md) |
 | Floyd construction and uniform sampling | [Equal-fiber proof](notes/heapify-uniformity.md) |
