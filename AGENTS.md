@@ -2,8 +2,10 @@
 
 This is the canonical workflow for all agents and contributors. Read RESEARCH.md,
 the selected track's README.md and AGENTS.md, and relevant pinned reviews before
-working. CLAUDE.md is a pointer, not a second policy. Track rules supplement these
-rules. Owner instructions in the current session take precedence.
+working. Track rules supplement these rules. Owner instructions in the current
+session take precedence. Historical project memory and review summaries are in
+docs/legacy-project-memory.md; it is context, not current workflow, so read the
+pinned reviews before relying on their verdicts.
 
 ## Start each task
 
