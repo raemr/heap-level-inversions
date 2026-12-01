@@ -7,6 +7,7 @@ Author self-reviews never count as external or independent proof review.
 
 | Review | Scope | Type |
 |---|---|---|
+| [PRs #1–#8 adversarial audit](2026-11-30-pr-audit-639a88c.md) | Merged PRs at 639a88c plus PR #8 at ab7b491; one P1 and four P2 findings | Separate-session AI audit; not external human peer review |
 | [Repository migration](migration-self-review.md) | Track layout, verification and provenance | Author self-review |
 | [Pass 16: main 76067b6..6a368c4 and the imported repair proofs](2026-11-11-pass-16-6a368c4.md) | Repair exponential-moment theorem and CLT (proved, independently reviewed); manuscript prior-art paragraph; mean-constant conjecture; xy transfer notes; consolidation | Independent review (standing reviewer), tag `review/pass-16-6a368c4` |
 
