@@ -11,3 +11,5 @@ paper/*.toc
 *.out
 *.toc
 .verify-logs/
+_site/
+.backgrounder-*/

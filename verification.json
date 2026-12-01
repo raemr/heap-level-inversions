@@ -94,6 +94,12 @@
       [
         "python3",
         "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
         "inversions.kappa_product",
         "--verify"
       ],
@@ -159,6 +165,24 @@
         "--verify",
         "--heights",
         "3"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.incomplete_trees",
+        "--verify"
+      ],
+      [
+        "python3",
+        "-m",
+        "inversions.backgrounder",
+        "--verify"
       ]
     ],
     "repair": [
@@ -407,6 +431,12 @@
         "python3",
         "-c",
         "import json, review_checks; print(json.dumps(review_checks.verify()))"
+      ],
+      [
+        "python3",
+        "-m",
+        "tools.pr_audit_checks",
+        "--verify"
       ]
     ],
     "artifacts": [
@@ -528,6 +558,16 @@
         "--verify"
       ],
       "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/mean_constant_limit.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.mean_constant_limit",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; certified d_K, beta, C_h and numerical checks of the constant-term proof (a few seconds)."
     },
     "inversions/mean_constant_probe.py": {
       "kind": "routine",
@@ -1079,6 +1119,36 @@
         "--verify"
       ],
       "reason": "Exact reproducible checks for the preserved drop-transfer investigation."
+    },
+    "inversions/token_variance.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; exact h<=10 cross-checked against stored independent variances (about 2 s)."
+    },
+    "inversions/incomplete_trees.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.incomplete_trees",
+        "--verify"
+      ],
+      "reason": "Required deterministic checks; bounded smoke parameters where documented."
+    },
+    "inversions/backgrounder.py": {
+      "kind": "routine",
+      "command": [
+        "python3",
+        "-m",
+        "inversions.backgrounder",
+        "--verify"
+      ],
+      "reason": "Checks that every paper reference in the backgrounder page resolves to a LaTeX label and that quoted constants still appear in the paper; the full build runs in .github/workflows/backgrounder.yml."
     }
   },
   "manuscripts": {
@@ -1110,6 +1180,139 @@
         "repair/results/arbitrary-swaps.json"
       ],
       "reason": "Full artifact regeneration; height-5 optimum independently checked by routine repair_optimality."
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "inversions.token_variance",
+        "--verify",
+        "--extended"
+      ],
+      "reason": "Regenerates inversions/results/token-variance.json (Var to h=64, a_h, b_h, rho_h to h=40); tens of minutes. Required when changing that artifact or the gamma extrapolation."
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "inversions.incomplete_trees",
+        "--trials",
+        "8000",
+        "--mc",
+        "1151",
+        "1279",
+        "1364",
+        "1535",
+        "1791",
+        "2047",
+        "4607",
+        "5119",
+        "5460",
+        "5631",
+        "6143",
+        "6655",
+        "7167",
+        "7679",
+        "8191"
+      ],
+      "reason": "Monte Carlo variance and shape evidence for incomplete trees (about 15 CPU-minutes); stdout is inversions/results/incomplete-trees-mc.json."
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "inversions.incomplete_trees",
+        "--exact-max",
+        "4096",
+        "--orbits",
+        "--variance-alphas",
+        "24",
+        "--block-height",
+        "14",
+        "--cutoff",
+        "56",
+        "--exact-variance",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "80"
+      ],
+      "reason": "Regenerates inversions/results/incomplete-trees.json (several CPU-minutes); routine --verify rechecks its stored exact entries."
     }
   ]
 }

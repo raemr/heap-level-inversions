@@ -45,12 +45,22 @@ The b-ary extension, including b^2 c_b -> 1/2, is a secondary result.
 The additive Gaussian step is covered by an existing bifurcating Markov chain
 theorem after an explicit embedding. The heap-specific pair-to-additive
 reduction and refinements are the narrower candidates for a contribution.
-A sharp finite-size variance expansion and extensions to incomplete trees remain open.
+A sharp finite-size variance expansion remains open.
+A four-token height-index race gives exact Var(I) through h=16 and certified
+enclosures through h=64; they suggest Var(I)=vn^3-gamma n^2+O(n) with
+gamma approximately 0.02225871492404766493 (**conjecture**; see the
+[finite-size note](notes/finite-size-variance.md)).
+For complete trees with a
+partial last level, E[I]/n^2 is proved to follow a nonconstant periodic function
+F of the fill fraction (between c and about 2.28c); the variance limit and CLT
+there are conjectures ([incomplete trees](notes/incomplete-trees.md)).
 
-Numerical checks also suggest that the bounded remainder in the unit-weight
-mean expansion tends to approximately -0.1444. **This is a conjecture, not a
-proved constant term.** See the [finite-height enclosures and exact cutoff-limit
-reduction](notes/mean-constant-conjecture.md).
+The bounded remainder in the unit-weight mean expansion converges:
+E[I]=cn^2-beta*n+kappa*log_2(n)+C+o(1), C=8d-beta-c (author proof, not yet
+independently reviewed, not in the manuscript). Its value
+C=-0.1444306965001281... is **numerical evidence, not certified**; beta and
+the finite-height residuals through h=60 are certified. See the
+[constant-term note](notes/mean-constant-conjecture.md).
 
 A bounded-weight extension gives joint Gaussian limits for finitely many
 height-weighted counts. Every nonzero bounded real array has positive limiting
@@ -70,7 +80,7 @@ branching investigations, classical connections, and later corrections.
 | Mean limit and exponential clocks | [Mean](notes/limiting-mean.md) |
 | Product formula and certified constant | [q-series](notes/mean-q-series.md) |
 | Logarithmic mean correction | [Sharp mean](notes/logarithmic-mean.md) |
-| Mean constant-term evidence and open proof target | [Bounded residual conjecture](notes/mean-constant-conjecture.md) |
+| Convergence of the mean constant term; certified beta and C_h; uncertified value of C | [Mean constant term](notes/mean-constant-conjecture.md) |
 | Single-product form of the logarithmic coefficient | [kappa product](notes/kappa-product.md) |
 | Positivity for signed weights | [Strict positivity](notes/signed-positivity.md) |
 | Linear mean correction and CLT centering | [Mean correction](notes/mean-correction.md) |
@@ -87,6 +97,7 @@ branching investigations, classical connections, and later corrections.
 | Block proof dependency checks | [Proof audit](notes/block-proof-audit.md) |
 | Independent joint-probability checks | [Covariance races](notes/covariance-races.md) |
 | Branching-factor extension | [b-ary trees](notes/branching-factor.md) |
+| Partial last level: periodic mean, conjectured variance/CLT | [Incomplete trees](notes/incomplete-trees.md) |
 | Exact finite variance data | [Finite-size data](notes/finite-size-variance.md) |
 | Open problems and literature | [Research questions](notes/literature-and-next-steps.md) |
 | Historical weaker variance proof | [Original concentration argument](notes/concentration.md) |
@@ -115,6 +126,7 @@ python3 -m inversions.mean_products --verify
 python3 -m inversions.mean_correction --verify
 python3 -m inversions.logarithmic_mean --verify
 python3 -m inversions.mean_constant_probe --verify --json
+python3 -m inversions.mean_constant_limit --verify
 python3 -m inversions.kappa_product --verify
 python3 -m inversions.inversion_conventions
 python3 -m inversions.covariance_races --verify --nodes 5 7 15 31
@@ -124,6 +136,8 @@ python3 -m inversions.finite_size_variance --verify
 python3 -m inversions.weighted_inversions --verify
 python3 -m inversions.variance_residual --verify --heights 2 3
 python3 -m inversions.mixed_covariance --verify
+python3 -m inversions.incomplete_trees --verify
+python3 -m inversions.token_variance --verify
 python3 validate_artifacts.py
 ```
 
@@ -134,7 +148,9 @@ The distribution checks include brute force through eight nodes and independent
 counting identities through 31. The swap-distance check uses a separate graph
 search through eight nodes. Exact means through 32,767 nodes and variances through 511 nodes are stored
 in `results/`. The 511-node variance
-agrees exactly between the frontier and marked-path-orbit calculations. Historical sampling artifacts are outside the manuscript reproduction evidence;
+agrees exactly between the frontier and marked-path-orbit calculations. The
+four-token race reproduces those variances exactly and stores exact variances
+through h=16 and certified enclosures through h=64 in `results/token-variance.json`. Historical sampling artifacts are outside the manuscript reproduction evidence;
 the exact checks and analytic certificates support the reported conclusions.
 
 ## Status

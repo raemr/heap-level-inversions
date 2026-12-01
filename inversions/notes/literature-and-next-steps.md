@@ -30,20 +30,27 @@ they do not replace the proofs. Historical samples are only diagnostics.
    isolates the quadratic residual and mixed covariance through n=511, but
    convergence of their combined normalization remains unproved. A new
    [height-index calculation](mixed-covariance-compression.md) extends the mixed
-   term a_h through h=32 without enumerating vertices; b_h still needs control.
+   term a_h through h=32 without enumerating vertices. A four-token race
+   (2026-11-30) now gives the full variance through h=64 and a_h, b_h
+   through h=40; gamma is extrapolated, not proved. The remaining analytic
+   step is the root-level increment in the finite-size note, section 6.
 3. Improve the [quantitative Gaussian rate](quantitative-clt.md). A rate is
    now proved; an n^(-1/2) rate remains open. Skewness observations alone do
    not imply a Kolmogorov-distance bound.
-4. Determine whether the bounded remainder after subtracting the logarithmic
-   mean term converges to a constant. [Certified finite-height residuals and
-   an exact cutoff-limit equivalence](mean-constant-conjecture.md) support a
-   numerical conjecture near -0.1444 but do not prove convergence. The
-   remainder before subtracting the logarithm diverges; do not conflate
-   those two statements. The proof target is convergence of
-   4^K(c-c_KK)-(kappa/8)K, not just boundedness.
-5. Investigate incomplete last levels and their fill fraction, or unbounded
-   and h-dependent weight arrays. The current theorem covers perfect binary
-   shapes and fixed bounded arrays only.
+4. Certify the mean constant term. Convergence of the remainder after
+   subtracting the logarithmic term is now proved (author proof, awaiting
+   review) in the [constant-term note](mean-constant-conjecture.md), with
+   C~-0.14443069650012810561 as numerical evidence. Open: an explicit bound
+   on |d_K-d| (which would certify C) and the observed rate
+   d_K-d~((integral rho^2)/28)K2^-K. The remainder before subtracting the
+   logarithm diverges; do not conflate those two statements.
+5. Incomplete last levels: the [incomplete-tree note](incomplete-trees.md)
+   proves E[I]=F(alpha)n^2+O(n log^2 n) with F nonconstant and periodic in
+   log2(n+1), and records a Theta(n log n) digital second-order term, a
+   conjectured variance limit V(alpha) and CLT with exact and Monte Carlo
+   evidence. Open: the two-type block proof, positivity of V, and the
+   digital second-order law. Unbounded and h-dependent weight arrays remain
+   uninvestigated.
 
 Resolved targets include the [4^(-K) block tail](variance-tail.md), the
 [variance certificate](variance-certificate.md), the [logarithmic mean](logarithmic-mean.md),
