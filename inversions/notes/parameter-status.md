@@ -40,7 +40,11 @@ correction with O(log^2 n) remainder, and now the explicit positive logarithmic
 term with bounded remainder. The latest refinement keeps c and beta unchanged.
 It identifies a new asymptotic term; it is not merely a more accurate numerical
 estimate of the same coefficients. The pre-logarithmic remainder diverges.
-Convergence of the final bounded remainder to a constant is still unproved.
+The manuscript proves only that the final remainder is bounded. Its
+convergence to a constant C=8d-beta-c is now proved in the
+[constant-term note](mean-constant-conjecture.md) (author proof, not yet
+independently reviewed, not in the manuscript); the value
+C~-0.1444306965 is numerical evidence, not certified.
 
 For arbitrary fixed bounded height weights the improved remainder is O(log n),
 but a single logarithmic coefficient is not asserted without further structure

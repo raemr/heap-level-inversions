@@ -29,6 +29,9 @@ page images, PDF, date and page count come from the build. Every push to main
 that touches the paper or the site runs `.github/workflows/backgrounder.yml`,
 which rebuilds and pushes to the public `raemr/heap-inversions` repository
 using the `BACKGROUNDER_DEPLOY_KEY` secret (a write deploy key on that repository).
-Edit the page here, never in that repository. Cite new paper results by
+Numbers the page quotes are `<span data-const="name">` elements; `--verify`
+checks each against the authoritative values in `inversions/backgrounder.py`
+at the digits shown, checks the paper still quotes c, beta, kappa and v, and
+refuses `--out` paths that overlap the sources. Edit the page here, never in that repository. Cite new paper results by
 `\label`, not by number; `--verify` fails on a missing label. Page prose that
 describes results is not regenerated and must be updated by hand.
