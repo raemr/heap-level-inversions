@@ -1,8 +1,9 @@
 # Exponential growth of the bad-unit exponential moment
 
 Status: computer-assisted proof with integer interval certificates below;
-author self-check only, awaiting adversarial review. This is not a numbered
-review pass. It does not assert novelty or an algorithm-independent time lower
+author proof, adversarially reviewed in AI [pass 16](../../reviews/2026-11-11-pass-16-6a368c4.md),
+which reproduced both certificate constants and found no gap. That reviewer is a
+model instance, not an external human referee. This note is not itself a review pass. It does not assert novelty or an algorithm-independent time lower
 bound. The probabilistic limit arguments in Sections 3-4 require review in
 addition to the arithmetic certificate.
 

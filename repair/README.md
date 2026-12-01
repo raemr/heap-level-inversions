@@ -8,7 +8,7 @@ Start with [the claim and proof-status table](notes/repair-proof-status.md).
 The model permits arbitrary swaps without requiring intermediate heap validity.
 The optimum S, downward bound D and fast planner cost R are different quantities.
 The planner is not optimal on every heap. An expected-linear exact optimizer has
-not been established. New exponential-moment and CLT proofs await review.
+not been established. The exponential-moment and CLT proofs were checked in AI pass 16 (no gap found; same-model reviewer, not external human review).
 
 | Question | Canonical note | Status |
 |---|---|---|
@@ -16,8 +16,8 @@ not been established. New exponential-moment and CLT proofs await review.
 | Transport sign and leading constant | [Transport sign](notes/transport-sign.md) | Previously reviewed proof |
 | Mean correction | [Downward expansion](notes/downward-expansion.md) | Previously reviewed proof |
 | Localized repair excess / planner | [Localization](notes/repair-localization.md) | Previously reviewed proof; general planner optimality false |
-| Exponential moment | [Moment proof](notes/repair-exponential-moment.md) | Author proof, awaiting adversarial review |
-| Repair fluctuations | [CLT](notes/repair-clt.md) | Author proof, awaiting adversarial review |
+| Exponential moment | [Moment proof](notes/repair-exponential-moment.md) | Author proof; adversarially reviewed in AI pass 16 (no gap found; same-model reviewer, not external human review), [pass 16](../reviews/2026-11-11-pass-16-6a368c4.md) |
+| Repair fluctuations | [CLT](notes/repair-clt.md) | Author proof; adversarially reviewed in AI pass 16 (no gap found; same-model reviewer, not external human review), [pass 16](../reviews/2026-11-11-pass-16-6a368c4.md) |
 
 ## Reproduce
 

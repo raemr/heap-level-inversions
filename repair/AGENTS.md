@@ -5,7 +5,9 @@ pinned reviews. State the swap model and whether intermediate heap validity is
 required. Distinguish the optimum S, lower bound D and planner cost R. The fast
 planner is not universally optimal. Exact finite agreement does not imply
 asymptotic optimality; no expected-linear exact optimizer is established.
-The exponential-moment and CLT author proofs remain awaiting adversarial review.
+The exponential-moment and CLT author proofs were adversarially reviewed in AI
+pass 16 (reviews/2026-11-11-pass-16-6a368c4.md), which found no gap. That
+reviewer is a model instance, not an external human referee; keep that distinction.
 
 Run `python3 verify.py --track repair` and `python3 verify.py --track review`
 from the root. Optional SciPy experiments are explicitly separate. A repair
