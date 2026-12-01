@@ -44,8 +44,8 @@ and no intermediate heap constraint:
 | P(R_h=S_h)->1 | Not established; the earlier suggested conjecture was retracted. Sample failure rates 0.7%, 1.3%, 1.8% at h=12,14,16 are Monte Carlo, not limiting probabilities |
 | P1 exact excess characterization | Section 2 checked below against the two existing deterministic lemmas; author self-check, not a new independent pass |
 | O(n+2^beta poly(h)) exact-repair runtime | Withdrawn: shared good-edge capacities require additional state; no such runtime is proved |
-| sup_h E[2^beta_h]<infinity | False by the [computer-assisted exponential-moment proof](repair-exponential-moment.md); author proof and arithmetic certificates awaiting review |
-| CLT for D_h,S_h,R_h with common strictly positive variance | New author proof in [repair CLT](repair-clt.md), awaiting adversarial review |
+| sup_h E[2^beta_h]<infinity | False by the [computer-assisted exponential-moment proof](repair-exponential-moment.md); author proof and arithmetic certificates, no gap found in AI pass 16 |
+| CLT for D_h,S_h,R_h with common strictly positive variance | Author proof in [repair CLT](repair-clt.md), no gap found in AI pass 16 |
 | Var(D_h)/n, Var(S_h)/n, Var(R_h)/n converge to sigma_D^2 | New L2 proof and uniform second-moment defect bound in [repair CLT](repair-clt.md); not inferred from the CLT alone |
 | Numerical value of sigma_D^2 | Not certified or numerically claimed; constructive block formula and error bounds in repair-clt Section 5 |
 | Elementary/single-product evaluations, novelty | Not established |
@@ -124,7 +124,7 @@ and conditioning on the remaining exponential sum. Their inequalities and
 constants are unchanged. No empirical absence of rare events is used as a
 tail certificate.
 
-## Repair fluctuation theorem: new author proof, awaiting review
+## Repair fluctuation theorem: author proof, reviewed in AI pass 16
 
 [repair-clt.md](repair-clt.md) now supplies the previously missing steps.
 The stopped-address sampler gives
@@ -202,5 +202,5 @@ not justify discarding capacity usage from a dynamic-programming state, and
 no FPT or expected-time claim is inferred from exactness. The claimed
 2^beta poly(h) runtime has been withdrawn in P1 addendum 2. The new
 exponential-moment note gives a reproducible proof of exponential growth,
-stronger than that addendum's Monte Carlo/Gaussian heuristic; it is awaiting
-review and is recorded under its own author reproduction commands above.
+stronger than that addendum's Monte Carlo/Gaussian heuristic; it was
+reviewed in AI pass 16 (no gap found) and is recorded under its own author reproduction commands above.

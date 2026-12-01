@@ -1,6 +1,8 @@
 # A fluctuation theorem for downward movers and heap repair
 
-Status: author proof, awaiting adversarial review. This note claims the CLT,
+Status: author proof, adversarially reviewed in AI
+[pass 16](../../reviews/2026-11-11-pass-16-6a368c4.md) with no gap found (a model
+instance, not an external human referee). This note claims the CLT,
 strict positivity, and variance convergence with the arguments below; its
 finite checks are diagnostics, not proofs. It is not an independent review
 pass. No novelty claim or certified numerical value of the variance is made.
